@@ -1,5 +1,11 @@
 **/.DS_Store
 
+# file to ignore in all directories
+.DS_Store
+*.csv
+*.parquet
+*.xlxs
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
