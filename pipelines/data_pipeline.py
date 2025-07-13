@@ -1,0 +1,108 @@
+"""Main data processing pipeline."""
+
+import sys
+from pathlib import Path
+sys.path.append(str(Path(__file__).parent.parent))
+
+from src.data_processing.transformers.player_transformer import PlayerTransformer
+from src.data_processing.transformers.match_transformer import MatchTransformer
+from src.data_processing.transformers.lineup_transformer import LineupTransformer
+from src.data_processing.feature_engineering.team_features import TeamFeatureEngineer
+from config import Settings
+
+
+class DataPipeline:
+    """Orchestrate the complete data processing pipeline."""
+    
+    def __init__(self):
+        self.settings = Settings()
+        self.settings.ensure_directories()
+        
+        self.player_transformer = PlayerTransformer()
+        self.match_transformer = MatchTransformer()
+        self.lineup_transformer = LineupTransformer()
+        self.feature_engineer = TeamFeatureEngineer()
+    
+    def run_transformations(self):
+        """Run all data transformations in sequence."""
+        print("\n=== Starting Data Processing Pipeline ===\n")
+        
+        # 1. Transform player data
+        print("Step 1: Processing player data...")
+        pldf = self.player_transformer.transform()
+        print(f"✓ Processed {len(pldf)} player records")
+        
+        # 2. Transform match data
+        print("\nStep 2: Processing match data...")
+        mdf, ydf = self.match_transformer.transform()
+        print(f"✓ Processed {len(mdf)} matches")
+        print(f"✓ Generated {len(ydf)} outcome records")
+        
+        # 3. Transform lineup data
+        print("\nStep 3: Processing lineup data...")
+        ldf = self.lineup_transformer.transform()
+        print(f"✓ Processed {len(ldf)} lineup records")
+        
+        # 4. Engineer features
+        print("\nStep 4: Engineering features...")
+        xdf = self.feature_engineer.engineer_features()
+        print(f"✓ Generated {len(xdf)} feature records")
+        
+        print("\n=== Pipeline Complete ===")
+        print(f"\nProcessed data saved to: {self.settings.PROCESSED_VERSION_DIR}")
+        
+        # Print summary statistics
+        print("\nData Summary:")
+        print(f"- Players: {pldf['player_name'].nunique()}")
+        print(f"- Years: {pldf['year'].min()} - {pldf['year'].max()}")
+        print(f"- Matches: {len(mdf)}")
+        print(f"- Feature dimensions: {xdf.shape}")
+        
+        return {
+            'pldf': pldf,
+            'mdf': mdf,
+            'ydf': ydf,
+            'ldf': ldf,
+            'xdf': xdf
+        }
+    
+    def validate_output(self):
+        """Validate the output data."""
+        print("\nValidating output data...")
+        
+        # Check if all required files exist
+        required_files = [
+            "pldf_processed.parquet",
+            "mdf_processed.parquet",
+            "ydf.parquet",
+            "ldf_processed.parquet",
+            "xdf.parquet",
+            "rid_map.json",
+            "mid_map.json",
+            "match_team_lookup.json",
+            "round_match_team_lookup.json"
+        ]
+        
+        all_exist = True
+        for filename in required_files:
+            filepath = self.settings.PROCESSED_VERSION_DIR / filename
+            if not filepath.exists():
+                print(f"✗ Missing: {filename}")
+                all_exist = False
+            else:
+                print(f"✓ Found: {filename}")
+        
+        return all_exist
+
+
+if __name__ == "__main__":
+    pipeline = DataPipeline()
+    
+    # Run the pipeline
+    data = pipeline.run_transformations()
+    
+    # Validate output
+    if pipeline.validate_output():
+        print("\n✓ All output files created successfully!")
+    else:
+        print("\n✗ Some output files are missing!")

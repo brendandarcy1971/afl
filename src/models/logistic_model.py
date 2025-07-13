@@ -1,0 +1,86 @@
+"""Logistic regression model with L1 regularization."""
+
+import numpy as np
+from sklearn.metrics import log_loss as skl_log_loss
+from typing import Optional
+
+from .base_model import BaseModel
+
+
+class LogisticModelL1(BaseModel):
+    """Logistic regression with L1 regularization and custom training."""
+    
+    def __init__(self, 
+                 eta: float = 0.01, 
+                 batch_size: int = 32, 
+                 tau_max: int = 1000, 
+                 random_state: Optional[int] = None, 
+                 l1: float = 0.0):
+        self.eta = eta
+        self.batch_size = batch_size
+        self.tau_max = tau_max
+        self.random_state = random_state
+        self.l1 = l1
+        self.coef_ = None
+        self.loss_history_ = []
+        self.top30_acc_history_ = []
+    
+    def fit(self, X: np.ndarray, y: np.ndarray) -> None:
+        """Train the model using mini-batch gradient descent with L1 regularization."""
+        n_samples, n_features = X.shape
+        rng = np.random.default_rng(self.random_state)
+        
+        if self.coef_ is None:
+            self.coef_ = np.zeros(n_features)
+        
+        self.top30_acc_history_ = []
+        self.loss_history_ = []
+        
+        for t in range(1, self.tau_max + 1):
+            # Sample batch
+            batch_indices = rng.choice(n_samples, self.batch_size, replace=False)
+            X_batch = X[batch_indices]
+            y_batch = y[batch_indices]
+            
+            # Forward pass
+            predictions = self.sigmoid(np.dot(X_batch, self.coef_))
+            
+            # Select top 30% most confident predictions for gradient
+            confidence = np.abs(predictions - 0.5)
+            top_k = max(1, int(self.batch_size * 0.2))
+            top_indices = np.argsort(confidence)[-top_k:]
+            
+            # Gradient calculation on top-k
+            X_top = X_batch[top_indices]
+            y_top = y_batch[top_indices]
+            pred_top = predictions[top_indices]
+            errors = y_top - pred_top
+            
+            # Update weights
+            grad = -np.dot(X_top.T, errors) / top_k
+            l1_grad = self.l1 * np.sign(self.coef_)
+            self.coef_ -= self.eta * (grad + l1_grad)
+            
+            # Track metrics
+            full_preds = self.sigmoid(np.dot(X, self.coef_))
+            clipped_preds = np.clip(full_preds, 1e-15, 1 - 1e-15)
+            loss = skl_log_loss(y, clipped_preds)
+            self.loss_history_.append(loss)
+            
+            # Top-30% accuracy on batch
+            confidence = np.abs(predictions - 0.5)
+            top_k = max(1, int(self.batch_size * 0.3))
+            top_indices = np.argsort(confidence)[-top_k:]
+            top_preds = (predictions[top_indices] >= 0.5).astype(int)
+            top_true = y_batch[top_indices]
+            top_acc = np.mean(top_preds == top_true)
+            self.top30_acc_history_.append(top_acc)
+    
+    def predict_proba(self, X: np.ndarray) -> np.ndarray:
+        """Predict probabilities."""
+        return self.sigmoid(np.dot(X, self.coef_))
+    
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        """Make binary predictions."""
+        proba = self.predict_proba(X)
+        return (proba >= 0.5).astype(int)
