@@ -1,14 +1,20 @@
-.PHONY: help setup scrape process train clean test all
+.PHONY: help setup scrape process train clean test all benchmark benchmark-train export-csv report-all model-analysis
 
 help:
 	@echo "AFL Data Analysis - Available commands:"
-	@echo "  make setup      - Install dependencies and create directories"
-	@echo "  make scrape     - Scrape new data from AFL website"
-	@echo "  make process    - Process raw data into features"
-	@echo "  make train      - Train the prediction model"
-	@echo "  make test       - Run tests"
-	@echo "  make clean      - Clean processed data"
-	@echo "  make all        - Run complete pipeline"
+	@echo "  make setup          - Install dependencies and create directories"
+	@echo "  make scrape         - Scrape new data from AFL website"
+	@echo "  make process        - Process raw data into features"
+	@echo "  make train          - Train the prediction model"
+	@echo "  make test           - Run tests"
+	@echo "  make validate       - Validate data processing only"
+	@echo "  make clean          - Clean processed data"
+	@echo "  make all            - Run complete pipeline"
+	@echo "  make benchmark      - Generate benchmarking report"
+	@echo "  make benchmark-train- Train model with benchmarking"
+	@echo "  make export-csv     - Export metrics to CSV"
+	@echo "  make model-analysis - Detailed model architecture & feature analysis"
+	@echo "  make report-all     - Generate all reports"
 
 setup:
 	pip install -r requirements.txt
@@ -35,3 +41,25 @@ all: setup process train
 
 validate:
 	python scripts/process_data.py --validate-only
+
+# Benchmarking and reporting
+benchmark:
+	@echo "Running model benchmarking against naive baselines..."
+	./scripts/benchmark_report.sh
+
+benchmark-train:
+	@echo "Running full training with benchmarking..."
+	./scripts/train_and_benchmark.sh
+
+export-csv:
+	@echo "Exporting metrics to CSV..."
+	./scripts/export_metrics_csv.sh
+
+model-analysis:
+	@echo "Running detailed model analysis..."
+	./scripts/detailed_model_report.sh
+
+# Generate all reports
+report-all: benchmark export-csv model-analysis
+	@echo "📊 All reports generated!"
+	@echo "📁 Check reports/ directory for outputs"
