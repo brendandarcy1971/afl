@@ -53,14 +53,15 @@ class MatchTransformer:
         
         return mdf
     
-    def create_mid_mapping(self, df: pd.DataFrame) -> Dict[int, int]:
+    def create_mid_mapping(self, df: pd.DataFrame) -> pd.DataFrame:
         """Create match ID mapping."""
         # Sort by date to assign game numbers
         df['date'] = pd.to_datetime(df['date'])
         df = df.sort_values('date')
         
         # Create game number within each round
-        df['game_num'] = df.groupby('rid')['date'].rank(method='first').astype(int)
+        df['game_num'] = df.groupby('rid')['date'].rank(method='first')
+        df['game_num'] = df['game_num'].fillna(1).astype(int)
         df['mid_c'] = df['rid_c'] * 100 + df['game_num']
         
         # Create mapping
@@ -74,14 +75,15 @@ class MatchTransformer:
             json.dump(midc_to_mid, f)
         
         self.mid_map = midc_to_mid
-        return midc_to_mid
+        return df
     
     def create_team_lookups(self, df: pd.DataFrame) -> None:
         """Create match-team lookup tables."""
         # Match-team lookup
         match_team_lookup = {
-            row["mid"]: (row["team_1_team_name"], row["team_2_team_name"])
+            int(row["mid"]): (row["team_1_team_name"], row["team_2_team_name"])
             for _, row in df.iterrows()
+            if not pd.isna(row["mid"])
         }
         
         # Round-match-team lookup
@@ -89,12 +91,17 @@ class MatchTransformer:
         for _, row in df.iterrows():
             rid = row["rid"]
             mid = row["mid"]
+            
+            # Skip rows with NaN values
+            if pd.isna(rid) or pd.isna(mid):
+                continue
+                
             teams = (row["team_1_team_name"], row["team_2_team_name"])
             
-            if rid not in round_match_team_lookup:
-                round_match_team_lookup[rid] = {}
+            if int(rid) not in round_match_team_lookup:
+                round_match_team_lookup[int(rid)] = {}
             
-            round_match_team_lookup[rid][mid] = teams
+            round_match_team_lookup[int(rid)][int(mid)] = teams
         
         # Save lookups
         lookup_path = self.settings.PROCESSED_VERSION_DIR / "match_team_lookup.json"
@@ -169,7 +176,7 @@ class MatchTransformer:
         
         # Create MID mapping
         print("Creating MID mapping...")
-        self.create_mid_mapping(df)
+        df = self.create_mid_mapping(df)  # Return the modified DataFrame
         df['mid'] = df['mid_c'].map(self.mid_map)
         
         # Create team lookups

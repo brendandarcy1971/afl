@@ -55,7 +55,8 @@ class LineupTransformer:
         df = df.sort_values('date')
         
         # Create lineup number within each round
-        df['lineup_num'] = df.groupby('rid')['date'].rank(method='first').astype(int)
+        df['lineup_num'] = df.groupby('rid')['date'].rank(method='first')
+        df['lineup_num'] = df['lineup_num'].fillna(1).astype(int)
         df['lid_c'] = df['rid_c'] * 100 + df['lineup_num']
         
         # Create mapping

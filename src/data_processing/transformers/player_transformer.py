@@ -77,7 +77,9 @@ class PlayerTransformer:
                     .str.extract(r"(\d+\.?\d*)")[0]
                     .fillna("")
                 )
-                df[col] = pd.to_numeric(df[col], errors="coerce").astype("Int64")
+                # Convert to float first, then to Int64 to handle decimal values
+                df[col] = pd.to_numeric(df[col], errors="coerce")
+                df[col] = df[col].round().astype("Int64")
         
         return df
     

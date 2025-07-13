@@ -69,6 +69,6 @@ class TestPlayerTransformer:
         
         assert processed['year'].dtype == 'Int64'
         assert processed['kicks'].iloc[0] == 15
-        assert processed['kicks'].iloc[1] == 20  # Extracts integer part
+        assert processed['kicks'].iloc[1] == 20  # 20.5 rounded to 20
         assert pd.isna(processed['kicks'].iloc[2])
         assert pd.isna(processed['marks'].iloc[2])
