@@ -1,0 +1,871 @@
+"""
+Reporting pipeline for generating comprehensive model and data analysis reports.
+
+This pipeline generates various reports including:
+- Model architecture analysis
+- Feature importance reports
+- Performance metrics
+- Data distribution analysis
+- Benchmarking summaries
+"""
+
+import pandas as pd
+import numpy as np
+import json
+import joblib
+from datetime import datetime
+from pathlib import Path
+from typing import Dict, Tuple, Optional, Any
+
+from config.columns import FEATURE_COLS, FEATURE_CONTINUOUS, FEATURE_BINARY
+from config.settings import Settings
+
+
+class ReportingPipeline:
+    """Generates comprehensive reports for the AFL prediction model."""
+    
+    def __init__(self):
+        """Initialize the reporting pipeline."""
+        self.settings = Settings()
+        self.reports_dir = self.settings.BASE_DIR / 'reports'
+        self.reports_dir.mkdir(exist_ok=True)
+        
+        # Report paths
+        self.timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+        self.detailed_report_path = self.reports_dir / f'detailed_model_report_{self.timestamp}.txt'
+        self.benchmark_report_path = self.reports_dir / f'benchmark_report_{self.timestamp}.txt'
+        self.csv_report_path = self.reports_dir / 'model_metrics.csv'
+        
+        # Data and model holders
+        self.model = None
+        self.xdf = None
+        self.ydf = None
+        self.metrics = None
+        
+    def run(self, report_types: Optional[list] = None) -> Dict[str, Any]:
+        """
+        Run the reporting pipeline.
+        
+        Args:
+            report_types: List of report types to generate. 
+                         Options: ['detailed', 'benchmark', 'csv', 'all']
+                         Default is ['all']
+        
+        Returns:
+            Dictionary with report paths and status
+        """
+        if report_types is None:
+            report_types = ['all']
+            
+        if 'all' in report_types:
+            report_types = ['detailed', 'benchmark', 'csv']
+            
+        print("=" * 60)
+        print("AFL DATA ANALYSIS - REPORTING PIPELINE")
+        print("=" * 60)
+        print(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
+        
+        # Load data and model
+        if not self._load_model_and_data():
+            return {'status': 'failed', 'error': 'Could not load model or data'}
+            
+        results = {}
+        
+        # Generate requested reports
+        if 'detailed' in report_types:
+            results['detailed'] = self._generate_detailed_report()
+            
+        if 'benchmark' in report_types:
+            results['benchmark'] = self._generate_benchmark_report()
+            
+        if 'csv' in report_types:
+            results['csv'] = self._export_metrics_csv()
+            
+        print("\n✅ Reporting pipeline completed successfully")
+        print(f"📁 Reports saved to: {self.reports_dir}")
+        
+        return {
+            'status': 'success',
+            'reports': results,
+            'reports_dir': str(self.reports_dir)
+        }
+        
+    def _load_model_and_data(self) -> bool:
+        """Load trained model and data for analysis."""
+        print("Loading model and data...")
+        
+        # Load full dataset
+        try:
+            self.ydf = pd.read_parquet(self.settings.PROCESSED_VERSION_DIR / 'ydf.parquet')
+            self.xdf = pd.read_parquet(self.settings.PROCESSED_VERSION_DIR / 'xdf.parquet')
+            print(f"✓ Loaded full dataset: {len(self.ydf):,} matches")
+        except Exception as e:
+            print(f"✗ Could not load full dataset: {e}")
+            return False
+        
+        # Load trained model
+        try:
+            self.model = joblib.load(self.settings.PROCESSED_VERSION_DIR / 'model.pkl')
+            print(f"✓ Loaded trained model")
+        except Exception as e:
+            print(f"✗ Could not load model: {e}")
+            return False
+        
+        # Load metrics
+        try:
+            with open(self.settings.PROCESSED_VERSION_DIR / 'model_metrics.json', 'r') as f:
+                self.metrics = json.load(f)
+            print(f"✓ Loaded model metrics")
+        except Exception as e:
+            print(f"✗ Could not load metrics: {e}")
+            return False
+            
+        return True
+        
+    def _generate_detailed_report(self) -> str:
+        """Generate comprehensive model analysis report."""
+        print("\nGenerating detailed model report...")
+        
+        try:
+            with open(self.detailed_report_path, 'w') as f:
+                # Header
+                f.write("=" * 80 + "\n")
+                f.write("AFL DATA ANALYSIS - COMPREHENSIVE MODEL REPORT\n")
+                f.write("=" * 80 + "\n")
+                f.write(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n\n")
+                
+                # Model Architecture
+                try:
+                    self._write_model_architecture(f)
+                except Exception as e:
+                    f.write(f"Error writing model architecture: {e}\n\n")
+                
+                # Feature Analysis
+                try:
+                    self._write_feature_analysis(f)
+                except Exception as e:
+                    f.write(f"Error writing feature analysis: {e}\n\n")
+                
+                # Performance Metrics
+                try:
+                    self._write_performance_metrics(f)
+                except Exception as e:
+                    f.write(f"Error writing performance metrics: {e}\n\n")
+                
+                # Data Coverage
+                try:
+                    self._write_data_coverage(f)
+                except Exception as e:
+                    f.write(f"Error writing data coverage: {e}\n\n")
+                
+                # Feature Importance
+                try:
+                    self._write_feature_importance(f)
+                except Exception as e:
+                    f.write(f"Error writing feature importance: {e}\n\n")
+                
+                # Calibration Analysis
+                try:
+                    self._write_calibration_analysis(f)
+                except Exception as e:
+                    f.write(f"Error writing calibration analysis: {e}\n\n")
+                
+                # Benchmark Summary
+                try:
+                    self._write_benchmark_summary(f)
+                except Exception as e:
+                    f.write(f"Error writing benchmark summary: {e}\n\n")
+                    
+            print(f"✓ Detailed report saved to: {self.detailed_report_path}")
+            return str(self.detailed_report_path)
+            
+        except Exception as e:
+            print(f"✗ Error generating detailed report: {e}")
+            raise
+        
+    def _write_model_architecture(self, f):
+        """Write model architecture section."""
+        f.write("🏗️ MODEL ARCHITECTURE\n")
+        f.write("=" * 40 + "\n")
+        
+        # Get the logistic regression component
+        if hasattr(self.model, 'steps'):
+            # Pipeline model
+            logistic_model = self.model.steps[-1][1]
+            poly_features = self.model.steps[0][1]
+            
+            f.write(f"Model Type:             Custom Logistic Regression Pipeline\n")
+            f.write(f"Feature Engineering:    PolynomialFeatures (degree={poly_features.degree})\n")
+            f.write(f"Interaction Only:       {poly_features.interaction_only}\n")
+            f.write(f"Include Bias:           {poly_features.include_bias}\n")
+        else:
+            logistic_model = self.model
+            f.write(f"Model Type:             Logistic Regression\n")
+            
+        f.write(f"Regularization:         L1 (Lasso)\n")
+        f.write(f"Penalty Strength (C):   {getattr(logistic_model, 'C', 'N/A')}\n")
+        f.write(f"Solver:                 {getattr(logistic_model, 'solver', 'N/A')}\n")
+        f.write(f"Max Iterations:         {getattr(logistic_model, 'max_iter', 'N/A')}\n")
+        
+        if hasattr(logistic_model, 'coef_'):
+            # Handle both 1D and 2D coefficient arrays
+            if len(logistic_model.coef_.shape) == 1:
+                num_features = logistic_model.coef_.shape[0]
+                non_zero = np.sum(logistic_model.coef_ != 0)
+            else:
+                num_features = logistic_model.coef_.shape[1]
+                non_zero = np.sum(logistic_model.coef_ != 0)
+            
+            f.write(f"Number of Features:     {num_features}\n")
+            f.write(f"Non-zero Coefficients:  {non_zero} ({non_zero/num_features*100:.1f}%)\n")
+            
+        f.write("\n")
+        
+    def _write_feature_analysis(self, f):
+        """Write feature analysis section."""
+        f.write("📊 FEATURE ANALYSIS\n")
+        f.write("=" * 40 + "\n")
+        
+        # Get actual features from xdf
+        if hasattr(self, 'xdf') and self.xdf is not None:
+            actual_features = [col for col in self.xdf.columns if col not in ['rid', 'mid']]
+            f.write(f"Total Features Used:    {len(actual_features)}\n")
+            
+            # Analyze feature types
+            continuous_features = [col for col in actual_features if 'net_' in col or 'travel' in col]
+            binary_features = []  # Update based on actual binary features if any
+            
+            f.write(f"Continuous Features:    {len(continuous_features)}\n")
+            f.write(f"Binary Features:        {len(binary_features)}\n\n")
+            
+            # Feature categories based on actual columns
+            categories = {
+                'Player Stats': [col for col in actual_features if 'disposal' in col],
+                'Fantasy Score': [col for col in actual_features if 'fantasy' in col],
+                'Team Metrics': [col for col in actual_features if 'team_' in col],
+                'Experience': [col for col in actual_features if 'inexperience' in col],
+                'Match Context': [col for col in actual_features if 'travel' in col]
+            }
+            
+            f.write("Feature Categories:\n")
+            for category, features in categories.items():
+                f.write(f"  {category}: {len(features)} features\n")
+                if features:
+                    for feat in features:
+                        f.write(f"    - {feat}\n")
+        else:
+            # Fallback to original approach
+            f.write(f"Total Features Used:    {len(FEATURE_COLS)}\n")
+            f.write(f"Continuous Features:    {len(FEATURE_CONTINUOUS)}\n")
+            f.write(f"Binary Features:        {len(FEATURE_BINARY)}\n\n")
+            
+        f.write("\n")
+        
+    def _write_performance_metrics(self, f):
+        """Write performance metrics section."""
+        f.write("🎯 PERFORMANCE METRICS\n")
+        f.write("=" * 40 + "\n")
+        
+        if self.metrics:
+            # Training performance
+            if 'train_accuracy' in self.metrics:
+                f.write("Training Set Performance:\n")
+                f.write(f"  Accuracy:    {self.metrics['train_accuracy']:.4f}\n")
+                if 'train_log_loss' in self.metrics:
+                    f.write(f"  Log Loss:    {self.metrics['train_log_loss']:.4f}\n")
+                f.write("\n")
+                
+            # Test performance
+            if 'test_accuracy' in self.metrics:
+                f.write("Test Set Performance:\n")
+                f.write(f"  Accuracy:    {self.metrics['test_accuracy']:.4f}\n")
+                if 'test_log_loss' in self.metrics:
+                    f.write(f"  Log Loss:    {self.metrics['test_log_loss']:.4f}\n")
+                f.write("\n")
+                
+            # Top performer analysis
+            if 'top_10_percent_accuracy' in self.metrics:
+                f.write("High Confidence Predictions:\n")
+                f.write(f"  Top 10% Accuracy: {self.metrics['top_10_percent_accuracy']:.2f}%\n")
+                if 'top_30_percent_accuracy' in self.metrics:
+                    f.write(f"  Top 30% Accuracy: {self.metrics['top_30_percent_accuracy']:.2f}%\n")
+                f.write("\n")
+                
+        # Performance comparison
+        if self.metrics and 'train_accuracy' in self.metrics and 'test_accuracy' in self.metrics:
+            f.write("Model Generalization:\n")
+            acc_diff = self.metrics['train_accuracy'] - self.metrics['test_accuracy']
+            f.write(f"  Train-Test Accuracy Gap: {acc_diff:.4f}")
+            if acc_diff < 0.01:
+                f.write(" ✅ Excellent generalization\n")
+            elif acc_diff < 0.03:
+                f.write(" ✓ Good generalization\n")
+            else:
+                f.write(" ⚠️ Possible overfitting\n")
+                
+        f.write("\n")
+        
+    def _write_data_coverage(self, f):
+        """Write data coverage section."""
+        f.write("📅 DATA COVERAGE\n")
+        f.write("=" * 40 + "\n")
+        
+        # Load additional data for coverage analysis
+        try:
+            matches_df = pd.read_parquet(self.settings.PROCESSED_VERSION_DIR / 'mdf_processed.parquet')
+            players_df = pd.read_parquet(self.settings.PROCESSED_VERSION_DIR / 'pldf_processed.parquet')
+            
+            f.write(f"Total Matches:          {len(matches_df):,}\n")
+            f.write(f"Total Players:          {len(players_df):,}\n")
+            f.write(f"Total Performance Rows: {len(self.ydf):,}\n")
+            
+            # Year range
+            if 'year' in matches_df.columns:
+                f.write(f"Year Range:             {matches_df['year'].min()}-{matches_df['year'].max()}\n")
+                
+            # Team coverage
+            if 'home_team' in matches_df.columns:
+                unique_teams = pd.concat([matches_df['home_team'], matches_df['away_team']]).nunique()
+                f.write(f"Unique Teams:           {unique_teams}\n")
+                
+        except Exception as e:
+            f.write(f"Could not load additional data for coverage analysis: {e}\n")
+            
+        f.write("\n")
+        
+    def _write_feature_importance(self, f):
+        """Write feature importance section."""
+        f.write("🏆 TOP FEATURES BY IMPORTANCE\n")
+        f.write("=" * 40 + "\n")
+        
+        if hasattr(self.model, 'steps'):
+            logistic_model = self.model.steps[-1][1]
+        else:
+            logistic_model = self.model
+            
+        if hasattr(logistic_model, 'coef_'):
+            # Get feature importances (absolute values of coefficients)
+            # Handle both 1D and 2D coefficient arrays
+            if len(logistic_model.coef_.shape) == 1:
+                feature_importance = np.abs(logistic_model.coef_)
+            else:
+                feature_importance = np.abs(logistic_model.coef_[0])
+            
+            # Create feature names (accounting for polynomial features)
+            if hasattr(self.model, 'steps'):
+                poly_features = self.model.steps[0][1]
+                # Features were transformed before training (binned and one-hot encoded)
+                # The model expects 29 features:
+                # - 6 continuous features binned and one-hot encoded
+                # - 1 binary feature (away_team_travel)
+                
+                # Define the actual transformed feature names based on the binning process
+                transformed_features = [
+                    'away_team_travel',  # Binary feature (only once)
+                    'net_fantasy6_binned_(-2.22-(-0.66]',
+                    'net_fantasy6_binned_(-0.66--0.21]',
+                    'net_fantasy6_binned_(-0.21-0.165]',
+                    'net_fantasy6_binned_(0.165-0.659]',
+                    'net_fantasy6_binned_(0.659-2.76]',
+                    'net_disposal6_binned_(-2.36-(-0.695]',
+                    'net_disposal6_binned_(-0.695--0.254]',
+                    'net_disposal6_binned_(-0.254-0.119]',
+                    'net_disposal6_binned_(0.119-0.608]',
+                    'net_disposal6_binned_(0.608-2.78]',
+                    'net_inexperience_binned_(-1.48-(-0.458]',
+                    'net_inexperience_binned_(-0.458--0.152]',
+                    'net_inexperience_binned_(-0.152-0.121]',
+                    'net_inexperience_binned_(0.121-0.464]',
+                    'net_inexperience_binned_(0.464-2.51]',
+                    'net_team_margin_binned_(-1.69-(-0.595]',
+                    'net_team_margin_binned_(-0.595--0.175]',
+                    'net_team_margin_binned_(-0.175-0.174]',
+                    'net_team_margin_binned_(0.174-0.593]',
+                    'net_team_margin_binned_(0.593-1.74]',
+                    'net_team_shot_margin_binned_(-2.15-(-0.556]',
+                    'net_team_shot_margin_binned_(-0.556--0.135]',
+                    'net_team_shot_margin_binned_(-0.135-0.135]',
+                    'net_team_shot_margin_binned_(0.135-0.563]',
+                    'net_team_shot_margin_binned_(0.563-2.08]',
+                    'net_team_more_shots_binned_1',
+                    'net_team_more_shots_binned_2',
+                    'net_team_more_shots_binned_3'
+                ]
+                
+                if len(transformed_features) == poly_features.n_features_in_:
+                    feature_names = poly_features.get_feature_names_out(transformed_features)
+                else:
+                    # Fallback to generic names if mismatch
+                    n_features = poly_features.n_features_in_
+                    feature_names = poly_features.get_feature_names_out([f'x{i}' for i in range(n_features)])
+            else:
+                feature_names = FEATURE_COLS
+                
+            # Sort by importance
+            importance_df = pd.DataFrame({
+                'feature': feature_names,
+                'importance': feature_importance
+            }).sort_values('importance', ascending=False)
+            
+            # Top 20 features
+            f.write("Top 20 Most Important Features:\n")
+            for idx, row in importance_df.head(20).iterrows():
+                f.write(f"  {row['feature']:<50} {row['importance']:.4f}\n")
+                
+            # Feature type breakdown (only if using original features)
+            if not hasattr(self.model, 'steps'):
+                f.write("\nImportance by Feature Type:\n")
+                continuous_importance = importance_df[importance_df['feature'].isin(FEATURE_CONTINUOUS)]['importance'].sum()
+                binary_importance = importance_df[importance_df['feature'].isin(FEATURE_BINARY)]['importance'].sum()
+                total_importance = importance_df['importance'].sum()
+                
+                f.write(f"  Continuous Features: {continuous_importance:.2f} ({continuous_importance/total_importance*100:.1f}%)\n")
+                f.write(f"  Binary Features:     {binary_importance:.2f} ({binary_importance/total_importance*100:.1f}%)\n")
+            
+        f.write("\n")
+        
+    def _write_calibration_analysis(self, f):
+        """Write calibration analysis section."""
+        f.write("📈 CALIBRATION ANALYSIS\n")
+        f.write("=" * 40 + "\n")
+        
+        try:
+            # Use test predictions if available
+            test_pred_path = self.settings.PROCESSED_VERSION_DIR / 'test_predictions.json'
+            if test_pred_path.exists():
+                with open(test_pred_path, 'r') as pred_file:
+                    test_predictions = json.load(pred_file)
+                
+                # Extract predictions and actuals
+                if isinstance(test_predictions, dict):
+                    if 'y_prob' in test_predictions and 'y_true' in test_predictions:
+                        y_pred_proba = np.array(test_predictions['y_prob'])
+                        y_test = np.array(test_predictions['y_true'])
+                    else:
+                        raise ValueError("Test predictions format not recognized")
+                else:
+                    y_pred_proba = np.array([p['predicted_probability'] for p in test_predictions])
+                    y_test = np.array([p['actual'] for p in test_predictions])
+                
+                # Calibration bins
+                n_bins = 10
+                bin_edges = np.linspace(0, 1, n_bins + 1)
+                bin_centers = (bin_edges[:-1] + bin_edges[1:]) / 2
+                
+                f.write("Calibration by Probability Bins:\n")
+                f.write("Bin Range    | Predicted | Actual | Count | Calibration\n")
+                f.write("-" * 55 + "\n")
+                
+                for i in range(n_bins):
+                    mask = (y_pred_proba >= bin_edges[i]) & (y_pred_proba < bin_edges[i+1])
+                    if mask.sum() > 0:
+                        actual_prob = y_test[mask].mean()
+                        predicted_prob = y_pred_proba[mask].mean()
+                        calibration = actual_prob / predicted_prob if predicted_prob > 0 else 0
+                        
+                        f.write(f"{bin_edges[i]:.1f}-{bin_edges[i+1]:.1f}    | "
+                               f"{predicted_prob:9.3f} | {actual_prob:6.3f} | "
+                               f"{mask.sum():5d} | {calibration:11.3f}\n")
+                        
+                # Overall calibration
+                f.write("\nOverall Calibration Metrics:\n")
+                overall_predicted = y_pred_proba.mean()
+                overall_actual = y_test.mean()
+                f.write(f"  Mean Predicted Probability: {overall_predicted:.4f}\n")
+                f.write(f"  Mean Actual Win Rate:       {overall_actual:.4f}\n")
+                f.write(f"  Calibration Ratio:          {overall_actual/overall_predicted:.4f}")
+                
+                if abs(overall_actual/overall_predicted - 1) < 0.05:
+                    f.write(" ✅ Well calibrated\n")
+                else:
+                    f.write(" ⚠️ Calibration could be improved\n")
+            else:
+                f.write("No test predictions available for calibration analysis.\n")
+                    
+        except Exception as e:
+            f.write(f"Could not perform calibration analysis: {str(e)}\n")
+            
+        f.write("\n")
+        
+    def _write_benchmark_summary(self, f):
+        """Write benchmark summary section."""
+        f.write("⚡ BENCHMARK SUMMARY\n")
+        f.write("=" * 40 + "\n")
+        
+        # Check for benchmark file
+        benchmark_file = self.reports_dir / 'benchmark_summary.txt'
+        if benchmark_file.exists():
+            f.write("Latest Benchmark Results:\n")
+            with open(benchmark_file, 'r') as bf:
+                lines = bf.readlines()
+                # Extract key metrics
+                for line in lines:
+                    if 'Processing Time:' in line or 'Training Time:' in line or 'Memory Usage:' in line:
+                        f.write(f"  {line.strip()}\n")
+        else:
+            f.write("No benchmark results available. Run 'make benchmark' to generate.\n")
+            
+        f.write("\n")
+        
+    def _generate_benchmark_report(self) -> str:
+        """Generate comprehensive benchmark report comparing model to baselines."""
+        print("\nGenerating benchmark report...")
+        
+        try:
+            with open(self.benchmark_report_path, 'w') as f:
+                # Header
+                f.write("=" * 80 + "\n")
+                f.write("AFL DATA ANALYSIS - BENCHMARK REPORT\n")
+                f.write("=" * 80 + "\n")
+                f.write(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n\n")
+                
+                # Dataset overview
+                self._write_dataset_overview(f)
+                
+                # Baseline estimators
+                self._write_baseline_estimators(f)
+                
+                # Model performance comparison
+                self._write_model_comparison(f)
+                
+                # Confidence-based performance
+                self._write_confidence_performance(f)
+                
+                # Lift chart
+                self._write_lift_chart(f)
+                
+                # Summary
+                self._write_benchmark_summary_section(f)
+                
+            print(f"✓ Benchmark report saved to: {self.benchmark_report_path}")
+            return str(self.benchmark_report_path)
+            
+        except Exception as e:
+            print(f"✗ Error generating benchmark report: {e}")
+            raise
+            
+    def _write_dataset_overview(self, f):
+        """Write dataset overview section for benchmark report."""
+        f.write("📊 DATASET OVERVIEW\n")
+        f.write("=" * 40 + "\n")
+        
+        # Load test predictions to get test set statistics
+        test_pred_path = self.settings.PROCESSED_VERSION_DIR / 'test_predictions.json'
+        if test_pred_path.exists():
+            try:
+                with open(test_pred_path, 'r') as pred_file:
+                    test_predictions = json.load(pred_file)
+                    
+                if isinstance(test_predictions, dict) and 'y_true' in test_predictions:
+                    y_test = np.array(test_predictions['y_true'])
+                    f.write(f"Test set size: {len(y_test):,}\n")
+                    f.write(f"Test home wins: {y_test.sum():,} ({y_test.mean():.1%})\n")
+                    f.write(f"Test away wins: {len(y_test) - y_test.sum():,} ({1 - y_test.mean():.1%})\n")
+                    
+                    # Also show full dataset for context
+                    if hasattr(self, 'ydf') and self.ydf is not None and 'home_team_won' in self.ydf.columns:
+                        home_team_won = self.ydf['home_team_won']
+                        if hasattr(home_team_won, 'dtype') and str(home_team_won.dtype) == 'boolean':
+                            y_full = home_team_won.fillna(False).astype(int)
+                        else:
+                            y_full = home_team_won.fillna(0).astype(int)
+                        f.write(f"\nFull dataset: {len(y_full):,} matches ({len(y_test)/len(y_full)*100:.1f}% used for testing)\n")
+                else:
+                    f.write("Test predictions format not recognized.\n")
+            except Exception as e:
+                f.write(f"Could not load test data: {e}\n")
+        else:
+            f.write("Test predictions not available.\n")
+            
+        f.write("\n")
+        
+    def _write_baseline_estimators(self, f):
+        """Write baseline estimator comparison using test set data."""
+        f.write("🎯 NAIVE BASELINE ESTIMATORS (Test Set)\n")
+        f.write("=" * 40 + "\n")
+        
+        # Load test predictions to get test set home win rate
+        test_pred_path = self.settings.PROCESSED_VERSION_DIR / 'test_predictions.json'
+        if test_pred_path.exists():
+            try:
+                with open(test_pred_path, 'r') as pred_file:
+                    test_predictions = json.load(pred_file)
+                    
+                if isinstance(test_predictions, dict) and 'y_true' in test_predictions:
+                    y_test = np.array(test_predictions['y_true'])
+                    home_win_rate = y_test.mean()
+                    
+                    baselines = {
+                        'Always Home Wins': home_win_rate,
+                        'Always Away Wins': 1 - home_win_rate,
+                        'Random Prediction': 0.5,
+                        'Majority Class': max(home_win_rate, 1 - home_win_rate)
+                    }
+                    
+                    # Find best baseline
+                    best_baseline = max(baselines.items(), key=lambda x: x[1])
+                    
+                    for name, acc in sorted(baselines.items(), key=lambda x: x[1], reverse=True):
+                        marker = "👑" if name == best_baseline[0] else "  "
+                        f.write(f"{marker} {name:20s}: {self._format_percentage(acc)}\n")
+                else:
+                    f.write("Test predictions format not recognized.\n")
+            except Exception as e:
+                f.write(f"Could not load test data: {e}\n")
+        else:
+            f.write("Test predictions not available.\n")
+            
+        f.write("\n")
+        
+    def _write_model_comparison(self, f):
+        """Write model performance comparison."""
+        f.write("🤖 MODEL PERFORMANCE\n")
+        f.write("=" * 40 + "\n")
+        
+        if self.metrics:
+            if 'test_accuracy' in self.metrics:
+                f.write(f"Test Accuracy:          {self._format_percentage(self.metrics['test_accuracy'])}\n")
+            if 'train_accuracy' in self.metrics:
+                f.write(f"Train Accuracy:         {self._format_percentage(self.metrics['train_accuracy'])}\n")
+            if 'test_log_loss' in self.metrics:
+                f.write(f"Log Loss (Test):        {self.metrics['test_log_loss']:.4f}\n")
+            if 'train_log_loss' in self.metrics:
+                f.write(f"Log Loss (Train):       {self.metrics['train_log_loss']:.4f}\n")
+                
+            # Overfitting check
+            if 'train_accuracy' in self.metrics and 'test_accuracy' in self.metrics:
+                train_test_gap = abs(self.metrics['train_accuracy'] - self.metrics['test_accuracy'])
+                if train_test_gap > 0.05:
+                    f.write(f"⚠️  Train-Test Gap:      {train_test_gap:.1%} (possible overfitting)\n")
+                else:
+                    f.write(f"✅ Train-Test Gap:      {train_test_gap:.1%} (good generalization)\n")
+                    
+        f.write("\n")
+        
+    def _write_confidence_performance(self, f):
+        """Write confidence-based performance metrics."""
+        if self.metrics and 'top_10_percent_accuracy' in self.metrics:
+            f.write("🎯 CONFIDENCE-BASED PERFORMANCE\n")
+            f.write("=" * 40 + "\n")
+            f.write(f"Top 10% Confidence:     {self.metrics['top_10_percent_accuracy']:.1f}%\n")
+            if 'top_30_percent_accuracy' in self.metrics:
+                f.write(f"Top 30% Confidence:     {self.metrics['top_30_percent_accuracy']:.1f}%\n")
+            f.write("\n")
+            
+    def _write_lift_chart(self, f):
+        """Write lift chart analysis."""
+        f.write("📊 CUMULATIVE ACCURACY LIFT CHART\n")
+        f.write("=" * 65 + "\n")
+        
+        # Try to load test predictions
+        test_pred_path = self.settings.PROCESSED_VERSION_DIR / 'test_predictions.json'
+        if test_pred_path.exists():
+            try:
+                with open(test_pred_path, 'r') as pred_file:
+                    test_predictions = json.load(pred_file)
+                    
+                # Extract data
+                if isinstance(test_predictions, dict) and 'y_true' in test_predictions and 'y_prob' in test_predictions:
+                    y_true = np.array(test_predictions['y_true'])
+                    y_prob = np.array(test_predictions['y_prob'])
+                    
+                    # Calculate cumulative accuracy
+                    accuracy, volumes = self._calculate_cumulative_accuracy(y_true, y_prob)
+                    
+                    f.write("Top %  | Accuracy | Volume  | Chart\n")
+                    f.write("-------|----------|---------|" + "-" * 35 + "\n")
+                    
+                    # Display results
+                    max_acc = max(accuracy)
+                    chart_width = 30
+                    
+                    for i in range(len(accuracy)):
+                        percentile = (i + 1) * 10
+                        acc = accuracy[i]
+                        vol = volumes[i]
+                        
+                        # Create bar chart
+                        bar_length = int((acc - 50) / (max_acc - 50) * chart_width) if max_acc > 50 else 0
+                        bar_length = max(0, bar_length)
+                        bar = "█" * bar_length
+                        
+                        # Format accuracy with color coding
+                        acc_str = self._format_percentage(acc/100, use_emoji=True)
+                        
+                        f.write(f"{percentile:4d}%  | {acc_str:8s} | {vol:7,} | {bar}\n")
+                        
+                    # Baseline reference
+                    baseline_acc = y_true.mean() * 100
+                    f.write("-------|----------|---------|" + "-" * 35 + "\n")
+                    f.write(f"Baseline (home wins): {baseline_acc:.1f}%\n")
+                    f.write(f"Overall model accuracy: {accuracy[-1]:.1f}%\n")
+                    
+                    # Calculate lift
+                    if len(accuracy) >= 3:
+                        top_10_lift = accuracy[0] - baseline_acc
+                        top_30_lift = accuracy[2] - baseline_acc
+                        
+                        f.write(f"\nLift Analysis:\n")
+                        f.write(f"Top 10% lift: {top_10_lift:+.1f} percentage points\n")
+                        f.write(f"Top 30% lift: {top_30_lift:+.1f} percentage points\n")
+                else:
+                    f.write("Test predictions format not recognized.\n")
+            except Exception as e:
+                f.write(f"Could not generate lift chart: {e}\n")
+        else:
+            f.write("Test predictions not available. Run training to generate.\n")
+            
+        f.write("\n")
+        
+    def _write_benchmark_summary_section(self, f):
+        """Write benchmark summary section."""
+        f.write("📋 SUMMARY\n")
+        f.write("=" * 40 + "\n")
+        
+        if self.metrics and 'test_accuracy' in self.metrics:
+            model_acc = self.metrics['test_accuracy']
+            
+            # Load test predictions to get test set baseline
+            test_pred_path = self.settings.PROCESSED_VERSION_DIR / 'test_predictions.json'
+            if test_pred_path.exists():
+                try:
+                    with open(test_pred_path, 'r') as pred_file:
+                        test_predictions = json.load(pred_file)
+                        
+                    if isinstance(test_predictions, dict) and 'y_true' in test_predictions:
+                        y_test = np.array(test_predictions['y_true'])
+                        home_win_rate = y_test.mean()
+                        majority_baseline = max(home_win_rate, 1 - home_win_rate)
+                        
+                        improvement = model_acc - majority_baseline
+                        f.write(f"Model Accuracy (Test):  {model_acc:.1%}\n")
+                        f.write(f"Best Baseline (Test):   {majority_baseline:.1%}\n")
+                        f.write(f"Improvement:            {improvement:+.1%}\n")
+                        
+                        if improvement > 0:
+                            f.write("\n✅ Model outperforms naive baselines on test set\n")
+                        else:
+                            f.write("\n❌ Model does not outperform naive baselines on test set\n")
+                    else:
+                        f.write("Could not calculate test set baseline.\n")
+                except Exception as e:
+                    f.write(f"Error loading test data: {e}\n")
+            else:
+                f.write("Test predictions not available for baseline comparison.\n")
+        else:
+            f.write("Insufficient data for summary.\n")
+            
+        f.write("\n")
+        
+    def _format_percentage(self, value, use_emoji=False):
+        """Format value as percentage with optional emoji."""
+        if use_emoji:
+            if value >= 0.6:
+                return f"🟢 {value:.1%}"
+            elif value >= 0.55:
+                return f"🟡 {value:.1%}"
+            else:
+                return f"🔴 {value:.1%}"
+        else:
+            return f"{value:.1%}"
+            
+    def _calculate_cumulative_accuracy(self, y_true, y_prob, percentiles=10):
+        """Calculate cumulative accuracy for lift chart."""
+        sorted_indices = np.argsort(y_prob)[::-1]
+        sorted_y_true = y_true[sorted_indices]
+        sorted_y_prob = y_prob[sorted_indices]
+        
+        data_size = len(y_true)
+        
+        accuracy = []
+        volume = []
+        
+        for percentile in range(1, percentiles + 1):
+            # Use exact percentiles to ensure we include all samples at 100%
+            if percentile == percentiles:
+                # For 100%, use all samples
+                end_index = data_size
+            else:
+                # For other percentiles, use proportional calculation
+                end_index = int((percentile / percentiles) * data_size)
+            
+            y_top = sorted_y_true[:end_index]
+            prob_top = sorted_y_prob[:end_index]
+            
+            # Convert probs to predictions using 0.5 threshold
+            y_pred = (prob_top >= 0.5).astype(int)
+            
+            acc = (y_top == y_pred).mean()
+            accuracy.append(acc * 100)  # percent
+            volume.append(len(y_top))
+            
+        return accuracy, volume
+        
+    def _export_metrics_csv(self) -> str:
+        """Export model metrics to CSV format."""
+        print("\nExporting metrics to CSV...")
+        
+        # Prepare metrics data
+        metrics_data = []
+        
+        if self.metrics:
+            # Add test metrics
+            if 'test' in self.metrics:
+                for metric, value in self.metrics['test'].items():
+                    metrics_data.append({
+                        'dataset': 'test',
+                        'metric': metric,
+                        'value': value,
+                        'timestamp': self.timestamp
+                    })
+                    
+            # Add train metrics
+            if 'train' in self.metrics:
+                for metric, value in self.metrics['train'].items():
+                    metrics_data.append({
+                        'dataset': 'train',
+                        'metric': metric,
+                        'value': value,
+                        'timestamp': self.timestamp
+                    })
+                    
+        # Convert to DataFrame and save
+        if metrics_data:
+            metrics_df = pd.DataFrame(metrics_data)
+            metrics_df.to_csv(self.csv_report_path, index=False)
+            print(f"✓ Metrics CSV saved to: {self.csv_report_path}")
+        else:
+            print("✗ No metrics available to export")
+            
+        return str(self.csv_report_path)
+        
+    def generate_ascii_chart(self, data: list, title: str, width: int = 50, height: int = 20) -> str:
+        """Generate ASCII chart for visualization."""
+        if not data:
+            return "No data available for chart"
+            
+        # Normalize data
+        max_val = max(data)
+        min_val = min(data)
+        range_val = max_val - min_val if max_val != min_val else 1
+        
+        # Create chart
+        chart = [title.center(width)]
+        chart.append("=" * width)
+        
+        # Scale data to fit height
+        scaled_data = [(val - min_val) / range_val * (height - 3) for val in data]
+        
+        # Create chart rows
+        for row in range(height - 3, -1, -1):
+            line = ""
+            for val in scaled_data:
+                if val >= row:
+                    line += "█"
+                else:
+                    line += " "
+            chart.append(line)
+            
+        chart.append("-" * len(data))
+        
+        return "\n".join(chart)
