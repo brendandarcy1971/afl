@@ -31,6 +31,7 @@ import pandas as pd
 import numpy as np
 import json
 from pathlib import Path
+import joblib
 
 def load_data_and_metrics():
     """Load data and model metrics for analysis."""
@@ -59,9 +60,24 @@ def load_data_and_metrics():
             metrics = json.load(f)
     except FileNotFoundError:
         print("❌ Model metrics not found. Please run training first.")
-        return None, None, None
+        return None, None, None, None
     
-    return y, metrics, data_source
+    # Try to load test predictions if available
+    test_predictions = None
+    try:
+        # Check if test predictions were saved as separate file
+        import os
+        test_pred_path = 'data/processed/v1/test_predictions.json'
+        if os.path.exists(test_pred_path):
+            with open(test_pred_path, 'r') as f:
+                test_predictions = json.load(f)
+            print("✅ Loaded test predictions from file")
+        else:
+            print("⚠️  Test predictions file not found. Run 'make train' to generate.")
+    except Exception as e:
+        print(f"⚠️  Could not load test predictions: {e}")
+    
+    return y, metrics, data_source, test_predictions
 
 def calculate_baselines(y):
     """Calculate various baseline accuracies."""
@@ -94,9 +110,89 @@ def format_percentage(value, use_icons=True):
         else:
             return f"{value:.1%} (Fair)"
 
+def calculate_cumulative_accuracy(y_true, y_prob, percentiles=10):
+    """Calculate cumulative accuracy for lift chart."""
+    y_true = np.asarray(y_true)
+    y_prob = np.asarray(y_prob)
+
+    sorted_indices = np.argsort(y_prob)[::-1]
+    sorted_y_true = y_true[sorted_indices]
+    sorted_y_prob = y_prob[sorted_indices]
+
+    data_size = len(y_true)
+    group_size = data_size // percentiles
+
+    accuracy = []
+    volume = []
+
+    for percentile in range(1, percentiles + 1):
+        end_index = min(percentile * group_size, data_size)
+
+        y_top = sorted_y_true[:end_index]
+        prob_top = sorted_y_prob[:end_index]
+
+        # Convert probs to predictions using 0.5 threshold
+        y_pred = (prob_top >= 0.5).astype(int)
+
+        acc = (y_top == y_pred).mean()
+        accuracy.append(acc * 100)  # percent
+        volume.append(len(y_top))
+
+    return accuracy, volume
+
+def print_ascii_lift_chart(y_true, y_prob, percentiles=10):
+    """Print an ASCII lift chart showing cumulative accuracy by confidence percentile."""
+    accuracy, volumes = calculate_cumulative_accuracy(y_true, y_prob, percentiles)
+    
+    print("\n📊 CUMULATIVE ACCURACY LIFT CHART")
+    print("=" * 65)
+    print("Top %  | Accuracy | Volume  | Chart")
+    print("-------|----------|---------|" + "-" * 35)
+    
+    # Calculate chart scale
+    max_acc = max(accuracy)
+    min_acc = min(accuracy)
+    chart_width = 30
+    
+    for i in range(percentiles):
+        percentile = (i + 1) * (100 // percentiles)
+        acc = accuracy[i]
+        vol = volumes[i]
+        
+        # Create bar chart
+        bar_length = int((acc - 50) / (max_acc - 50) * chart_width) if max_acc > 50 else 0
+        bar_length = max(0, bar_length)
+        bar = "█" * bar_length
+        
+        # Color code the accuracy
+        if acc >= 60:
+            acc_str = f"🟢 {acc:5.1f}%"
+        elif acc >= 55:
+            acc_str = f"🟡 {acc:5.1f}%"
+        else:
+            acc_str = f"🔴 {acc:5.1f}%"
+        
+        print(f"{percentile:4d}%  | {acc_str} | {vol:7,} | {bar}")
+    
+    # Print baseline reference
+    baseline_acc = y_true.mean() * 100  # home win rate
+    print("-------|----------|---------|" + "-" * 35)
+    print(f"Baseline (home wins): {baseline_acc:.1f}%")
+    print(f"Overall model accuracy: {accuracy[-1]:.1f}%")
+    
+    # Calculate lift
+    if percentiles >= 3:
+        top_10_lift = accuracy[0] - baseline_acc
+        top_30_lift = accuracy[2] - baseline_acc if percentiles >= 3 else 0
+        
+        print(f"\nLift Analysis:")
+        print(f"Top 10% lift: {top_10_lift:+.1f} percentage points")
+        if percentiles >= 3:
+            print(f"Top 30% lift: {top_30_lift:+.1f} percentage points")
+
 def main():
     # Load data and metrics
-    y, metrics, data_source = load_data_and_metrics()
+    y, metrics, data_source, test_predictions = load_data_and_metrics()
     if y is None:
         return 1
     
@@ -150,6 +246,48 @@ def main():
         print(f"Top 10% Confidence:     {metrics['top_10_percent_accuracy']:.1f}%")
         if 'top_30_percent_accuracy' in metrics:
             print(f"Top 30% Confidence:     {metrics['top_30_percent_accuracy']:.1f}%")
+        print()
+    
+    # Generate lift chart using actual test data if available
+    if test_predictions is not None:
+        print("\n📊 CUMULATIVE ACCURACY LIFT CHART (Actual Test Data)")
+        print("=" * 65)
+        
+        # Extract test data
+        y_true_test = np.array(test_predictions['y_true'])
+        y_prob_test = np.array(test_predictions['y_prob'])
+        
+        # Generate lift chart with actual data
+        print_ascii_lift_chart(y_true_test, y_prob_test)
+        print()
+    else:
+        # Fall back to demo if no test predictions available
+        print("\n📊 CUMULATIVE ACCURACY LIFT CHART (Demo)")
+        print("=" * 65)
+        print("Note: Using simulated predictions for demonstration purposes")
+        print("Run 'make train' to generate real test predictions.")
+        print()
+        
+        # Create demo predictions that show realistic lift pattern
+        import sys
+        sys.path.append('.')
+        from src.utils.demo_lift_chart import generate_realistic_demo_predictions
+        
+        # Use actual model metrics
+        model_accuracy = model_acc  # From metrics (0.564)
+        baseline_accuracy = 0.571  # Home win rate
+        top_10_accuracy = metrics.get('top_10_percent_accuracy', 61.8) / 100  # Convert to decimal
+        
+        # Generate realistic demo data
+        demo_y_true, demo_y_prob = generate_realistic_demo_predictions(
+            n_samples=1000,
+            model_accuracy=model_accuracy,
+            baseline_accuracy=baseline_accuracy,
+            top_10_accuracy=top_10_accuracy,
+            seed=42
+        )
+        
+        print_ascii_lift_chart(demo_y_true, demo_y_prob)
         print()
     
     print("⚖️  MODEL vs BASELINES COMPARISON")

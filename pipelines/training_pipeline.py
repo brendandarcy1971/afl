@@ -118,6 +118,20 @@ class TrainingPipeline:
             y_train
         )
         
+        # Save test predictions for lift chart
+        test_predictions = {
+            'y_true': y_test.tolist(),
+            'y_prob': self.model.predict_proba(X_test.values).tolist(),
+            'y_pred': self.model.predict(X_test.values).tolist()
+        }
+        
+        # Save test predictions to file
+        import json
+        test_pred_path = self.settings.PROCESSED_VERSION_DIR / "test_predictions.json"
+        with open(test_pred_path, 'w') as f:
+            json.dump(test_predictions, f)
+        print(f"Test predictions saved to: {test_pred_path}")
+        
         return self.model, metrics
     
     def save_model(self, model, metrics):

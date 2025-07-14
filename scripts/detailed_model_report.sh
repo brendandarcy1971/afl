@@ -255,6 +255,86 @@ def analyze_feature_definitions():
     for stat, weight in sorted(fantasy_weights.items(), key=lambda x: x[1], reverse=True):
         print(f"• {stat:25s}: {weight:4.1f} points")
 
+def calculate_cumulative_accuracy(y_true, y_prob, percentiles=10):
+    """Calculate cumulative accuracy for lift chart."""
+    y_true = np.asarray(y_true)
+    y_prob = np.asarray(y_prob)
+
+    sorted_indices = np.argsort(y_prob)[::-1]
+    sorted_y_true = y_true[sorted_indices]
+    sorted_y_prob = y_prob[sorted_indices]
+
+    data_size = len(y_true)
+    group_size = data_size // percentiles
+
+    accuracy = []
+    volume = []
+
+    for percentile in range(1, percentiles + 1):
+        end_index = min(percentile * group_size, data_size)
+
+        y_top = sorted_y_true[:end_index]
+        prob_top = sorted_y_prob[:end_index]
+
+        # Convert probs to predictions using 0.5 threshold
+        y_pred = (prob_top >= 0.5).astype(int)
+
+        acc = (y_top == y_pred).mean()
+        accuracy.append(acc * 100)  # percent
+        volume.append(len(y_top))
+
+    return accuracy, volume
+
+def print_ascii_lift_chart(y_true, y_prob, percentiles=10):
+    """Print an ASCII lift chart showing cumulative accuracy by confidence percentile."""
+    accuracy, volumes = calculate_cumulative_accuracy(y_true, y_prob, percentiles)
+    
+    print("\n📊 CUMULATIVE ACCURACY LIFT CHART")
+    print("=" * 65)
+    print("Top %  | Accuracy | Volume  | Chart")
+    print("-------|----------|---------|" + "-" * 35)
+    
+    # Calculate chart scale
+    max_acc = max(accuracy)
+    min_acc = min(accuracy)
+    chart_width = 30
+    
+    for i in range(percentiles):
+        percentile = (i + 1) * (100 // percentiles)
+        acc = accuracy[i]
+        vol = volumes[i]
+        
+        # Create bar chart
+        bar_length = int((acc - 50) / (max_acc - 50) * chart_width) if max_acc > 50 else 0
+        bar_length = max(0, bar_length)
+        bar = "█" * bar_length
+        
+        # Color code the accuracy
+        if acc >= 60:
+            acc_str = f"🟢 {acc:5.1f}%"
+        elif acc >= 55:
+            acc_str = f"🟡 {acc:5.1f}%"
+        else:
+            acc_str = f"🔴 {acc:5.1f}%"
+        
+        print(f"{percentile:4d}%  | {acc_str} | {vol:7,} | {bar}")
+    
+    # Print baseline reference
+    baseline_acc = y_true.mean() * 100  # home win rate
+    print("-------|----------|---------|" + "-" * 35)
+    print(f"Baseline (home wins): {baseline_acc:.1f}%")
+    print(f"Overall model accuracy: {accuracy[-1]:.1f}%")
+    
+    # Calculate lift
+    if percentiles >= 3:
+        top_10_lift = accuracy[0] - baseline_acc
+        top_30_lift = accuracy[2] - baseline_acc if percentiles >= 3 else 0
+        
+        print(f"\nLift Analysis:")
+        print(f"Top 10% lift: {top_10_lift:+.1f} percentage points")
+        if percentiles >= 3:
+            print(f"Top 30% lift: {top_30_lift:+.1f} percentage points")
+
 def main():
     print("🏈 AFL Model Comprehensive Analysis")
     print("=" * 50)
@@ -273,6 +353,56 @@ def main():
     
     # Feature definitions
     analyze_feature_definitions()
+    
+    # Generate lift chart if possible
+    try:
+        print()
+        print("📊 MODEL LIFT ANALYSIS")
+        print("=" * 40)
+        
+        # Try to load test predictions first
+        test_predictions = None
+        import os
+        test_pred_path = 'data/processed/v1/test_predictions.json'
+        if os.path.exists(test_pred_path):
+            with open(test_pred_path, 'r') as f:
+                test_predictions = json.load(f)
+            print("Using actual test predictions")
+            
+            # Extract test data
+            y_true_test = np.array(test_predictions['y_true'])
+            y_prob_test = np.array(test_predictions['y_prob'])
+            
+            # Generate lift chart with actual data
+            print_ascii_lift_chart(y_true_test, y_prob_test)
+        else:
+            # Fall back to demo
+            print("Note: Using simulated predictions for demonstration")
+            print("Run 'make train' to generate real test predictions.")
+            
+            # Import demo generator
+            import sys
+            sys.path.append('.')
+            from src.utils.demo_lift_chart import generate_realistic_demo_predictions
+            
+            # Use actual model metrics
+            model_accuracy = metrics['test_accuracy']  # From loaded metrics
+            baseline_accuracy = 0.571  # Home win rate
+            top_10_accuracy = metrics.get('top_10_percent_accuracy', 61.8) / 100  # Convert to decimal
+            
+            # Generate realistic demo data
+            demo_y_true, demo_y_prob = generate_realistic_demo_predictions(
+                n_samples=1000,
+                model_accuracy=model_accuracy,
+                baseline_accuracy=baseline_accuracy,
+                top_10_accuracy=top_10_accuracy,
+                seed=42
+            )
+            
+            print_ascii_lift_chart(demo_y_true, demo_y_prob)
+            
+    except Exception as e:
+        print(f"⚠️  Could not generate lift chart: {e}")
     
     # Performance summary
     print()
