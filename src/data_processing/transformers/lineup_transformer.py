@@ -48,7 +48,7 @@ class LineupTransformer:
         
         return ldf
     
-    def create_lid_mapping(self, df: pd.DataFrame) -> Dict[int, int]:
+    def create_lid_mapping(self, df: pd.DataFrame) -> pd.DataFrame:
         """Create lineup ID mapping."""
         # Sort by date to assign lineup numbers
         df['date'] = pd.to_datetime(df['date'])
@@ -70,7 +70,7 @@ class LineupTransformer:
             json.dump(lidc_to_lid, f)
         
         self.lid_map = lidc_to_lid
-        return lidc_to_lid
+        return df
     
     def transform(self, save: bool = True) -> pd.DataFrame:
         """Complete transformation pipeline for lineup data."""
@@ -93,7 +93,7 @@ class LineupTransformer:
         
         # Create LID mapping
         print("Creating LID mapping...")
-        self.create_lid_mapping(df)
+        df = self.create_lid_mapping(df)
         df['lid'] = df['lid_c'].map(self.lid_map)
         
         if save:

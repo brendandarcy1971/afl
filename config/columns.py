@@ -39,6 +39,7 @@ FEATURE_COLS = [
     'net_fantasy6',
     'net_disposal6',
     'net_inexperience',
+    'net_team_won',
     'net_team_margin',
     'net_team_more_shots',
     'net_team_shot_margin',
@@ -53,6 +54,7 @@ FEATURE_CONTINUOUS = [
     'net_fantasy6',
     'net_disposal6',
     'net_inexperience',
+    'net_team_won',
     'net_team_margin',
     'net_team_more_shots',
     'net_team_shot_margin'

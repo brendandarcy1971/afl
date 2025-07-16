@@ -164,6 +164,12 @@ class ReportingPipeline:
                 except Exception as e:
                     f.write(f"Error writing feature importance: {e}\n\n")
                 
+                # Cross-Validation Results
+                try:
+                    self._write_cv_results(f)
+                except Exception as e:
+                    f.write(f"Error writing cross-validation results: {e}\n\n")
+                
                 # Calibration Analysis
                 try:
                     self._write_calibration_analysis(f)
@@ -226,38 +232,47 @@ class ReportingPipeline:
         f.write("📊 FEATURE ANALYSIS\n")
         f.write("=" * 40 + "\n")
         
-        # Get actual features from xdf
-        if hasattr(self, 'xdf') and self.xdf is not None:
-            actual_features = [col for col in self.xdf.columns if col not in ['rid', 'mid']]
-            f.write(f"Total Features Used:    {len(actual_features)}\n")
-            
-            # Analyze feature types
-            continuous_features = [col for col in actual_features if 'net_' in col or 'travel' in col]
-            binary_features = []  # Update based on actual binary features if any
-            
-            f.write(f"Continuous Features:    {len(continuous_features)}\n")
-            f.write(f"Binary Features:        {len(binary_features)}\n\n")
-            
-            # Feature categories based on actual columns
-            categories = {
-                'Player Stats': [col for col in actual_features if 'disposal' in col],
-                'Fantasy Score': [col for col in actual_features if 'fantasy' in col],
-                'Team Metrics': [col for col in actual_features if 'team_' in col],
-                'Experience': [col for col in actual_features if 'inexperience' in col],
-                'Match Context': [col for col in actual_features if 'travel' in col]
-            }
-            
-            f.write("Feature Categories:\n")
-            for category, features in categories.items():
-                f.write(f"  {category}: {len(features)} features\n")
-                if features:
-                    for feat in features:
-                        f.write(f"    - {feat}\n")
+        # Calculate actual model features after transformation
+        # Model uses: 1 bias + 7 continuous × 5 bins (drop='first') + 1 binary
+        
+        # Get expected model features
+        expected_model_features = len(FEATURE_CONTINUOUS) * 5 + len(FEATURE_BINARY) + 1  # +1 for bias
+        
+        # Get actual model features if available
+        if hasattr(self.model, 'steps') and len(self.model.steps) > 1:
+            logistic_model = self.model.steps[-1][1]
+            if hasattr(logistic_model, 'coef_'):
+                actual_model_features = len(logistic_model.coef_[0]) if len(logistic_model.coef_.shape) > 1 else len(logistic_model.coef_)
+            else:
+                actual_model_features = expected_model_features
         else:
-            # Fallback to original approach
-            f.write(f"Total Features Used:    {len(FEATURE_COLS)}\n")
-            f.write(f"Continuous Features:    {len(FEATURE_CONTINUOUS)}\n")
-            f.write(f"Binary Features:        {len(FEATURE_BINARY)}\n\n")
+            actual_model_features = expected_model_features
+            
+        f.write(f"Raw Input Features:     {len(FEATURE_COLS)}\n")
+        f.write(f"  Continuous Features:  {len(FEATURE_CONTINUOUS)}\n")
+        f.write(f"  Binary Features:      {len(FEATURE_BINARY)}\n\n")
+        
+        f.write("Model Features (After Transformation):\n")
+        f.write(f"  Total Model Features: {actual_model_features}\n")
+        f.write(f"  Bias Term:            1\n")
+        f.write(f"  Binned Continuous:    {len(FEATURE_CONTINUOUS)} × 5 bins = {len(FEATURE_CONTINUOUS) * 5}\n")
+        f.write(f"  Binary Features:      {len(FEATURE_BINARY)}\n\n")
+        
+        # Feature categories based on original feature types
+        categories = {
+            'Player Stats': [col for col in FEATURE_CONTINUOUS if 'disposal' in col],
+            'Fantasy Score': [col for col in FEATURE_CONTINUOUS if 'fantasy' in col],
+            'Team Metrics': [col for col in FEATURE_CONTINUOUS if 'team_' in col],
+            'Experience': [col for col in FEATURE_CONTINUOUS if 'inexperience' in col],
+            'Match Context': FEATURE_BINARY
+        }
+        
+        f.write("Raw Feature Categories:\n")
+        for category, features in categories.items():
+            f.write(f"  {category}: {len(features)} features\n")
+            if features:
+                for feat in features:
+                    f.write(f"    - {feat}\n")
             
         f.write("\n")
         
@@ -359,45 +374,22 @@ class ReportingPipeline:
                 # - 6 continuous features binned and one-hot encoded
                 # - 1 binary feature (away_team_travel)
                 
-                # Define the actual transformed feature names based on the binning process
-                transformed_features = [
-                    'away_team_travel',  # Binary feature (only once)
-                    'net_fantasy6_binned_(-2.22-(-0.66]',
-                    'net_fantasy6_binned_(-0.66--0.21]',
-                    'net_fantasy6_binned_(-0.21-0.165]',
-                    'net_fantasy6_binned_(0.165-0.659]',
-                    'net_fantasy6_binned_(0.659-2.76]',
-                    'net_disposal6_binned_(-2.36-(-0.695]',
-                    'net_disposal6_binned_(-0.695--0.254]',
-                    'net_disposal6_binned_(-0.254-0.119]',
-                    'net_disposal6_binned_(0.119-0.608]',
-                    'net_disposal6_binned_(0.608-2.78]',
-                    'net_inexperience_binned_(-1.48-(-0.458]',
-                    'net_inexperience_binned_(-0.458--0.152]',
-                    'net_inexperience_binned_(-0.152-0.121]',
-                    'net_inexperience_binned_(0.121-0.464]',
-                    'net_inexperience_binned_(0.464-2.51]',
-                    'net_team_margin_binned_(-1.69-(-0.595]',
-                    'net_team_margin_binned_(-0.595--0.175]',
-                    'net_team_margin_binned_(-0.175-0.174]',
-                    'net_team_margin_binned_(0.174-0.593]',
-                    'net_team_margin_binned_(0.593-1.74]',
-                    'net_team_shot_margin_binned_(-2.15-(-0.556]',
-                    'net_team_shot_margin_binned_(-0.556--0.135]',
-                    'net_team_shot_margin_binned_(-0.135-0.135]',
-                    'net_team_shot_margin_binned_(0.135-0.563]',
-                    'net_team_shot_margin_binned_(0.563-2.08]',
-                    'net_team_more_shots_binned_1',
-                    'net_team_more_shots_binned_2',
-                    'net_team_more_shots_binned_3'
-                ]
+                # Define the actual transformed feature names using config labels
+                transformed_features = ['away_team_travel']  # Binary feature first
+                
+                # Add binned continuous features using config labels
+                bin_labels = self.settings.BIN_LABELS[1:]  # Skip first label due to drop='first'
+                for col in FEATURE_CONTINUOUS:
+                    for label in bin_labels:
+                        transformed_features.append(f'{col}_binned_{label}')
                 
                 if len(transformed_features) == poly_features.n_features_in_:
-                    feature_names = poly_features.get_feature_names_out(transformed_features)
+                    # PolynomialFeatures with include_bias=True adds a bias term
+                    # Add '1' (bias) at the beginning to match coefficient order
+                    feature_names = ['1'] + transformed_features
                 else:
                     # Fallback to generic names if mismatch
-                    n_features = poly_features.n_features_in_
-                    feature_names = poly_features.get_feature_names_out([f'x{i}' for i in range(n_features)])
+                    feature_names = ['1'] + transformed_features
             else:
                 feature_names = FEATURE_COLS
                 
@@ -407,9 +399,9 @@ class ReportingPipeline:
                 'importance': feature_importance
             }).sort_values('importance', ascending=False)
             
-            # Top 20 features
-            f.write("Top 20 Most Important Features:\n")
-            for idx, row in importance_df.head(20).iterrows():
+            # All features
+            f.write("All Features by Importance:\n")
+            for idx, row in importance_df.iterrows():
                 f.write(f"  {row['feature']:<50} {row['importance']:.4f}\n")
                 
             # Feature type breakdown (only if using original features)
@@ -422,6 +414,120 @@ class ReportingPipeline:
                 f.write(f"  Continuous Features: {continuous_importance:.2f} ({continuous_importance/total_importance*100:.1f}%)\n")
                 f.write(f"  Binary Features:     {binary_importance:.2f} ({binary_importance/total_importance*100:.1f}%)\n")
             
+        f.write("\n")
+        
+    def _write_cv_results(self, f):
+        """Write cross-validation results section."""
+        f.write("📊 CROSS-VALIDATION RESULTS\n")
+        f.write("=" * 40 + "\n")
+        
+        # Check if CV results are available
+        cv_data = self.metrics.get('cross_validation', {})
+        cv_comparison = self.metrics.get('cv_vs_single_split', {})
+        
+        if not cv_data:
+            f.write("Cross-validation was not performed for this model.\n")
+            f.write("Run training with cross-validation enabled to see CV results.\n\n")
+            return
+        
+        # CV Setup Information
+        cv_type = cv_data.get('cv_type', 'unknown')
+        n_folds = cv_data.get('n_folds', 0)
+        f.write(f"CV Type: {cv_type.title()}\n")
+        f.write(f"Number of Folds: {n_folds}\n\n")
+        
+        # CV Performance Statistics
+        cv_stats = cv_data.get('cv_statistics', {})
+        if cv_stats:
+            f.write("Cross-Validation Performance:\n")
+            
+            # Validation accuracy
+            if 'val_accuracy' in cv_stats:
+                acc = cv_stats['val_accuracy']
+                f.write(f"  Validation Accuracy: {acc['mean']:.4f} ± {acc['std']:.4f}\n")
+                f.write(f"    Range: [{acc['min']:.4f}, {acc['max']:.4f}]\n")
+                f.write(f"    95% CI: [{acc['confidence_interval_lower']:.4f}, {acc['confidence_interval_upper']:.4f}]\n")
+            
+            # Validation log loss
+            if 'val_log_loss' in cv_stats:
+                loss = cv_stats['val_log_loss']
+                f.write(f"  Validation Log Loss: {loss['mean']:.4f} ± {loss['std']:.4f}\n")
+                f.write(f"    Range: [{loss['min']:.4f}, {loss['max']:.4f}]\n")
+            
+            # Top percentile accuracies
+            if 'top_10_percent_accuracy' in cv_stats:
+                top10 = cv_stats['top_10_percent_accuracy']
+                f.write(f"  Top 10% Accuracy: {top10['mean']:.2f}% ± {top10['std']:.2f}%\n")
+            
+            if 'top_30_percent_accuracy' in cv_stats:
+                top30 = cv_stats['top_30_percent_accuracy']
+                f.write(f"  Top 30% Accuracy: {top30['mean']:.2f}% ± {top30['std']:.2f}%\n")
+            
+            f.write("\n")
+        
+        # Feature Stability Analysis
+        feature_stability = cv_data.get('feature_stability', {})
+        if feature_stability:
+            overall_stability = feature_stability.get('overall_stability', {})
+            f.write("Feature Stability Analysis:\n")
+            f.write(f"  Overall Stability Score: {overall_stability.get('mean_cv_coefficient', 0):.4f}\n")
+            f.write(f"  Stable Features: {overall_stability.get('stable_features', 0)}\n")
+            f.write(f"  Unstable Features: {overall_stability.get('unstable_features', 0)}\n")
+            
+            # Show most stable and unstable features
+            feature_stats = feature_stability.get('feature_stats', {})
+            if feature_stats:
+                # Sort by CV coefficient (lower = more stable)
+                sorted_features = sorted(feature_stats.items(), key=lambda x: x[1]['cv_coefficient'])
+                
+                f.write("\n  Most Stable Features (low CV coefficient):\n")
+                for feature, stats in sorted_features[:5]:
+                    f.write(f"    {feature}: {stats['cv_coefficient']:.4f}\n")
+                
+                f.write("\n  Most Unstable Features (high CV coefficient):\n")
+                for feature, stats in sorted_features[-5:]:
+                    f.write(f"    {feature}: {stats['cv_coefficient']:.4f}\n")
+            
+            f.write("\n")
+        
+        # CV vs Single Split Comparison
+        if cv_comparison:
+            f.write("Cross-Validation vs Single Split Comparison:\n")
+            for metric, comparison in cv_comparison.items():
+                f.write(f"  {metric.replace('_', ' ').title()}:\n")
+                f.write(f"    Single Split: {comparison['single_split_value']:.4f}\n")
+                f.write(f"    CV Mean: {comparison['cv_mean']:.4f} ± {comparison['cv_std']:.4f}\n")
+                f.write(f"    Difference: {comparison['difference']:+.4f}\n")
+                f.write(f"    Z-Score: {comparison['z_score']:+.2f}\n")
+                f.write(f"    Assessment: {comparison['interpretation']}\n")
+                if comparison['within_2_std']:
+                    f.write("    ✓ Within 2 standard deviations\n")
+                else:
+                    f.write("    ⚠ Outside 2 standard deviations\n")
+                f.write("\n")
+        
+        # CV Analysis Summary
+        cv_analysis = cv_data.get('cv_analysis', {})
+        if cv_analysis:
+            overall_stability = cv_analysis.get('overall_stability', {})
+            stability_interpretation = overall_stability.get('interpretation', 'Unknown')
+            f.write(f"Overall Model Stability: {stability_interpretation}\n")
+            f.write(f"Stability Score: {overall_stability.get('stability_score', 0):.4f}\n")
+            
+            # Performance consistency
+            if 'val_accuracy' in cv_analysis:
+                acc_analysis = cv_analysis['val_accuracy']
+                cv_coeff = acc_analysis.get('cv_coefficient', 0)
+                f.write(f"Performance Consistency (CV coefficient): {cv_coeff:.4f}\n")
+                if cv_coeff < 0.1:
+                    f.write("  ✓ Very consistent performance across folds\n")
+                elif cv_coeff < 0.2:
+                    f.write("  ✓ Good consistency across folds\n")
+                elif cv_coeff < 0.3:
+                    f.write("  ⚠ Moderate consistency across folds\n")
+                else:
+                    f.write("  ❌ Poor consistency across folds\n")
+        
         f.write("\n")
         
     def _write_calibration_analysis(self, f):
@@ -525,6 +631,9 @@ class ReportingPipeline:
                 # Baseline estimators
                 self._write_baseline_estimators(f)
                 
+                # Cross-validation baseline comparisons
+                self._write_cv_baseline_comparisons(f)
+                
                 # Model performance comparison
                 self._write_model_comparison(f)
                 
@@ -615,6 +724,194 @@ class ReportingPipeline:
         else:
             f.write("Test predictions not available.\n")
             
+        f.write("\n")
+        
+    def _write_cv_baseline_comparisons(self, f):
+        """Write cross-validation baseline comparisons."""
+        f.write("🔄 CROSS-VALIDATION BASELINE COMPARISONS\n")
+        f.write("=" * 40 + "\n")
+        
+        # Check if CV results are available
+        cv_data = self.metrics.get('cross_validation', {}) if self.metrics else {}
+        cv_comparison = self.metrics.get('cv_vs_single_split', {}) if self.metrics else {}
+        
+        if not cv_data:
+            f.write("Cross-validation was not performed for this model.\n")
+            f.write("Run training with cross-validation enabled to see CV baseline comparisons.\n\n")
+            return
+        
+        # CV vs Single Split Comparison
+        if cv_comparison:
+            f.write("Performance Comparison: CV vs Single Train/Test Split\n")
+            f.write("-" * 50 + "\n")
+            
+            # Accuracy comparison
+            if 'test_accuracy' in cv_comparison:
+                acc_comp = cv_comparison['test_accuracy']
+                f.write(f"Single Split Accuracy:    {acc_comp.get('single_split_value', 0):.4f}\n")
+                f.write(f"CV Mean Accuracy:         {acc_comp.get('cv_mean', 0):.4f}\n")
+                f.write(f"CV Std Accuracy:          {acc_comp.get('cv_std', 0):.4f}\n")
+                f.write(f"Difference:               {acc_comp.get('difference', 0):.4f}\n")
+                f.write(f"Z-Score:                  {acc_comp.get('z_score', 0):.4f}\n")
+                
+                # Statistical significance
+                interpretation = acc_comp.get('interpretation', 'Unknown')
+                if 'within expected range' in interpretation.lower():
+                    f.write("Statistical Significance: ✗ No significant difference (within expected range)\n")
+                else:
+                    f.write("Statistical Significance: ✓ Significant difference detected\n")
+                
+                # Range checks
+                if acc_comp.get('within_1_std', False):
+                    f.write("Within 1 Std Dev:         ✓ Yes\n")
+                else:
+                    f.write("Within 1 Std Dev:         ✗ No\n")
+                
+                if acc_comp.get('within_2_std', False):
+                    f.write("Within 2 Std Dev:         ✓ Yes\n")
+                else:
+                    f.write("Within 2 Std Dev:         ✗ No\n")
+            
+            f.write("\n")
+            
+            # Log loss comparison
+            if 'test_log_loss' in cv_comparison:
+                loss_comp = cv_comparison['test_log_loss']
+                f.write("Log Loss Comparison:\n")
+                f.write("-" * 20 + "\n")
+                f.write(f"Single Split Log Loss:    {loss_comp.get('single_split_value', 0):.4f}\n")
+                f.write(f"CV Mean Log Loss:         {loss_comp.get('cv_mean', 0):.4f}\n")
+                f.write(f"CV Std Log Loss:          {loss_comp.get('cv_std', 0):.4f}\n")
+                f.write(f"Difference:               {loss_comp.get('difference', 0):.4f}\n")
+                f.write(f"Z-Score:                  {loss_comp.get('z_score', 0):.4f}\n")
+                
+                # Statistical significance
+                interpretation = loss_comp.get('interpretation', 'Unknown')
+                if 'within expected range' in interpretation.lower():
+                    f.write("Statistical Significance: ✗ No significant difference (within expected range)\n")
+                else:
+                    f.write("Statistical Significance: ✓ Significant difference detected\n")
+                
+                f.write("\n")
+        
+        # CV Baseline Performance
+        cv_stats = cv_data.get('cv_statistics', {})
+        if cv_stats:
+            f.write("Cross-Validation Baseline Performance:\n")
+            f.write("-" * 40 + "\n")
+            
+            # Compare to naive baselines across all folds
+            if 'val_accuracy' in cv_stats:
+                acc = cv_stats['val_accuracy']
+                f.write(f"CV Accuracy Mean:         {acc['mean']:.4f} ± {acc['std']:.4f}\n")
+                f.write(f"CV Accuracy Range:        [{acc['min']:.4f}, {acc['max']:.4f}]\n")
+                f.write(f"CV Accuracy 95% CI:       [{acc['confidence_interval_lower']:.4f}, {acc['confidence_interval_upper']:.4f}]\n")
+                
+                # Improvement over random
+                random_baseline = 0.5
+                improvement = acc['mean'] - random_baseline
+                f.write(f"Improvement over Random:  {improvement:.4f} ({improvement/random_baseline*100:+.1f}%)\n")
+                
+                # Consistency check
+                if acc['std'] < 0.02:
+                    f.write("Consistency:              ✓ High (low variance across folds)\n")
+                elif acc['std'] < 0.05:
+                    f.write("Consistency:              ⚠ Moderate (some variance across folds)\n")
+                else:
+                    f.write("Consistency:              ✗ Low (high variance across folds)\n")
+            
+            f.write("\n")
+            
+            # Feature stability across folds
+            feature_stability = cv_data.get('feature_stability', {})
+            if feature_stability:
+                f.write("Feature Stability Across Folds:\n")
+                f.write("-" * 35 + "\n")
+                
+                if 'top_features_consistency' in feature_stability:
+                    top_consistency = feature_stability['top_features_consistency']
+                    f.write(f"Top Features Consistency: {top_consistency:.4f}")
+                    if top_consistency > 0.8:
+                        f.write(" ✓ High consistency\n")
+                    elif top_consistency > 0.6:
+                        f.write(" ⚠ Moderate consistency\n")
+                    else:
+                        f.write(" ✗ Low consistency\n")
+                
+                if 'coefficient_variance' in feature_stability:
+                    coef_var = feature_stability['coefficient_variance']
+                    f.write(f"Coefficient Variance:     {coef_var:.4f}")
+                    if coef_var < 0.1:
+                        f.write(" ✓ Low variance (stable)\n")
+                    elif coef_var < 0.3:
+                        f.write(" ⚠ Moderate variance\n")
+                    else:
+                        f.write(" ✗ High variance (unstable)\n")
+                
+                # Most stable features
+                if 'most_stable_features' in feature_stability:
+                    stable_features = feature_stability['most_stable_features']
+                    f.write(f"\nMost Stable Features (top 5):\n")
+                    for i, (feature, stability) in enumerate(stable_features[:5], 1):
+                        f.write(f"  {i}. {feature}: {stability:.4f}\n")
+                
+                f.write("\n")
+        
+        # CV Recommendations
+        self._write_cv_recommendations(f, cv_data, cv_comparison)
+        
+        f.write("\n")
+        
+    def _write_cv_recommendations(self, f, cv_data, cv_comparison):
+        """Write recommendations based on CV analysis."""
+        f.write("💡 CROSS-VALIDATION RECOMMENDATIONS\n")
+        f.write("=" * 40 + "\n")
+        
+        recommendations = []
+        
+        # Check accuracy stability
+        cv_stats = cv_data.get('cv_statistics', {})
+        if 'val_accuracy' in cv_stats:
+            acc = cv_stats['val_accuracy']
+            if acc['std'] > 0.05:
+                recommendations.append("⚠️ High variance in CV accuracy - consider feature engineering or regularization")
+            elif acc['std'] < 0.02:
+                recommendations.append("✅ Low variance in CV accuracy - model shows good stability")
+        
+        # Check feature stability
+        feature_stability = cv_data.get('feature_stability', {})
+        if 'coefficient_variance' in feature_stability:
+            coef_var = feature_stability['coefficient_variance']
+            if coef_var > 0.3:
+                recommendations.append("⚠️ High coefficient variance - consider stronger regularization")
+            elif coef_var < 0.1:
+                recommendations.append("✅ Low coefficient variance - features are stable across folds")
+        
+        # Check CV vs single split
+        if cv_comparison and 'test_accuracy' in cv_comparison:
+            acc_comp = cv_comparison['test_accuracy']
+            interpretation = acc_comp.get('interpretation', 'Unknown')
+            if 'within expected range' not in interpretation.lower():
+                if acc_comp.get('cv_mean', 0) > acc_comp.get('single_split_value', 0):
+                    recommendations.append("✅ CV shows higher accuracy than single split - more reliable estimate")
+                else:
+                    recommendations.append("⚠️ CV shows lower accuracy than single split - possible overfitting in single split")
+            else:
+                recommendations.append("✅ CV and single split results are consistent - good validation")
+        
+        # General recommendations
+        cv_type = cv_data.get('cv_type', 'unknown')
+        if cv_type == 'timeseries':
+            recommendations.append("✅ Time-series CV used - respects temporal structure of AFL data")
+        elif cv_type == 'stratified':
+            recommendations.append("✅ Stratified CV used - maintains class balance across folds")
+        
+        if recommendations:
+            for rec in recommendations:
+                f.write(f"{rec}\n")
+        else:
+            f.write("No specific recommendations - CV analysis looks good.\n")
+        
         f.write("\n")
         
     def _write_model_comparison(self, f):

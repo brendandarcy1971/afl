@@ -13,18 +13,22 @@ from sklearn.model_selection import train_test_split
 
 from src.models.logistic_model import LogisticModelL1
 from src.models.model_utils import ModelEvaluator
+from pipelines.cross_validation_pipeline import CrossValidationPipeline
 from config import Settings, FEATURE_CONTINUOUS, FEATURE_BINARY
 
 
 class TrainingPipeline:
     """Orchestrate model training pipeline."""
     
-    def __init__(self):
+    def __init__(self, use_cross_validation: bool = False, cv_type: str = "stratified"):
         self.settings = Settings()
         self.scaler = StandardScaler()
         self.ohe = OneHotEncoder(drop='first', sparse_output=False)
         self.model = None
         self.evaluator = ModelEvaluator()
+        self.use_cross_validation = use_cross_validation
+        self.cv_type = cv_type
+        self.cv_results = None
     
     def load_data(self):
         """Load feature and target data."""
@@ -66,7 +70,13 @@ class TrainingPipeline:
         # One-hot encode binned features
         binned_cols = [f'{col}_binned' for col in FEATURE_CONTINUOUS]
         x_binned_encoded = self.ohe.fit_transform(x_final[binned_cols])
-        binned_feature_names = self.ohe.get_feature_names_out(binned_cols)
+        
+        # Create custom feature names using config labels
+        binned_feature_names = []
+        for col in FEATURE_CONTINUOUS:
+            # OneHotEncoder drops the first category, so we skip 'extreme_neg'
+            for label in bin_labels[1:]:  # Skip first label due to drop='first'
+                binned_feature_names.append(f'{col}_binned_{label}')
         
         X_binned_df = pd.DataFrame(
             x_binned_encoded, 
@@ -101,7 +111,7 @@ class TrainingPipeline:
                 batch_size=500, 
                 tau_max=1000, 
                 random_state=self.settings.RANDOM_STATE, 
-                l1=0.0
+                l1=self.settings.L1_REGULARIZATION
             )
         )
         
@@ -166,8 +176,29 @@ class TrainingPipeline:
         print(f"\nFeature shape: {X.shape}")
         print(f"Target shape: {y_array.shape}")
         
-        # Train model
+        # Run cross-validation if requested
+        if self.use_cross_validation:
+            cv_pipeline = CrossValidationPipeline(cv_type=self.cv_type)
+            self.cv_results = cv_pipeline.run_cross_validation(X, y_array)
+            cv_pipeline.save_cv_results()
+        
+        # Train model on full dataset (or regular train/test split)
         model, metrics = self.train_model(X, y_array)
+        
+        # Enhance metrics with CV results if available
+        if self.cv_results:
+            cv_analysis = self.evaluator.evaluate_cv_results(self.cv_results)
+            metrics['cross_validation'] = {
+                'cv_statistics': self.cv_results.get('cv_statistics', {}),
+                'cv_analysis': cv_analysis,
+                'feature_stability': self.cv_results.get('feature_stability', {}),
+                'cv_type': self.cv_type,
+                'n_folds': self.cv_results.get('n_folds', 0)
+            }
+            
+            # Compare CV vs single split
+            cv_comparison = self.evaluator.compare_cv_vs_single_split(self.cv_results, metrics)
+            metrics['cv_vs_single_split'] = cv_comparison
         
         # Save model
         self.save_model(model, metrics)

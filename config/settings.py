@@ -31,6 +31,13 @@ class Settings:
     RANDOM_STATE = 42
     TEST_SIZE = 0.2
     CV_FOLDS = 5
+    L1_REGULARIZATION = 0.5  # L1 penalty strength for feature stability
+    
+    # Cross-validation settings
+    CV_TYPE = "stratified"  # Options: "standard", "stratified", "timeseries"
+    CV_SHUFFLE = True
+    CV_ENABLE_STATISTICAL_TESTS = True
+    CV_CONFIDENCE_LEVEL = 0.95
     
     # Processing settings
     MIN_YEAR_FILTER = 2004

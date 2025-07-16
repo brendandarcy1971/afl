@@ -1,4 +1,4 @@
-.PHONY: help setup scrape process train clean test all benchmark benchmark-train export-csv report-all model-analysis
+.PHONY: help setup scrape process train train-cv clean test all benchmark benchmark-train benchmark-cv export-csv report-all model-analysis
 
 help:
 	@echo "AFL Data Analysis - Available commands:"
@@ -6,12 +6,14 @@ help:
 	@echo "  make scrape         - Scrape new data from AFL website"
 	@echo "  make process        - Process raw data into features"
 	@echo "  make train          - Train the prediction model"
+	@echo "  make train-cv       - Train model with cross-validation"
 	@echo "  make test           - Run tests"
 	@echo "  make validate       - Validate data processing only"
 	@echo "  make clean          - Clean processed data"
 	@echo "  make all            - Run complete pipeline"
 	@echo "  make benchmark      - Generate benchmarking report"
 	@echo "  make benchmark-train- Train model with benchmarking"
+	@echo "  make benchmark-cv   - Generate benchmarking report with cross-validation"
 	@echo "  make export-csv     - Export metrics to CSV"
 	@echo "  make model-analysis - Detailed model architecture & feature analysis"
 	@echo "  make report-all     - Generate all reports"
@@ -28,6 +30,9 @@ process:
 
 train:
 	python pipelines/training_pipeline.py
+
+train-cv:
+	python scripts/train_cv.py
 
 test:
 	python -m pytest tests/
@@ -50,6 +55,10 @@ benchmark:
 benchmark-train:
 	@echo "Running full training with benchmarking..."
 	./scripts/train_and_benchmark.sh
+
+benchmark-cv:
+	@echo "Running benchmarking with cross-validation..."
+	python scripts/benchmark_cv.py
 
 export-csv:
 	@echo "Exporting metrics to CSV..."
