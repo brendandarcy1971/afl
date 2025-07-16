@@ -1,60 +1,51 @@
-#!/bin/bash
+#!/usr/bin/env python3
+"""
+Export Model Metrics to CSV
+Creates CSV file with key performance metrics for easy analysis
+"""
 
-# Export Model Metrics to CSV
-# Creates CSV file with key performance metrics for easy analysis
-
-set -e
-
-# Colors for output
-BLUE='\033[0;34m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-NC='\033[0m' # No Color
-
-# Script directory
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
-
-echo -e "${BLUE}🏈 AFL Model Metrics Export${NC}"
-echo "=" * 40
-
-cd "$PROJECT_ROOT"
-
-# Generate timestamp for CSV
-TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
-CSV_FILE="reports/model_metrics_${TIMESTAMP}.csv"
-
-# Create reports directory if it doesn't exist
-mkdir -p reports
-
-# Create CSV export script
-cat > temp_csv_export.py << 'EOF'
 import pandas as pd
 import numpy as np
 import json
+import argparse
 from datetime import datetime
+from pathlib import Path
+import sys
 
-def main():
+# Add project root to path
+sys.path.append(str(Path(__file__).parent.parent))
+
+from config import Settings
+
+def export_metrics_to_csv(output_path=None, version='latest'):
+    """Export model metrics to CSV format."""
+    
+    settings = Settings()
+    
+    # Determine data directory
+    if version == 'latest':
+        data_dir = settings.PROCESSED_DATA_DIR / 'latest'
+    else:
+        data_dir = settings.PROCESSED_VERSION_DIR
+    
     # Load model metrics
     try:
-        with open('data/processed/v1/model_metrics.json', 'r') as f:
+        metrics_path = data_dir / "model_metrics.json"
+        with open(metrics_path, 'r') as f:
             metrics = json.load(f)
     except FileNotFoundError:
-        print("❌ Model metrics not found. Please run training first.")
-        return 1
+        print(f"❌ Model metrics not found at {metrics_path}. Please run training first.")
+        return None
     
-    # Load target data for baseline calculations - ALWAYS use full dataset
+    # Load target data for baseline calculations
     try:
-        ydf = pd.read_parquet('data/processed/v1/ydf.parquet')
+        ydf = pd.read_parquet(data_dir / "ydf.parquet")
         data_source = "FULL_DATASET"
         total_matches = len(ydf)
         print(f"✅ Using FULL DATASET: {total_matches:,} matches")
     except Exception as e:
         print(f"❌ Could not load full dataset: {e}")
-        ydf = pd.read_csv('data/processed/v1/ydf_sample.csv')
-        data_source = "sample_data_LIMITED"
-        total_matches = len(ydf)
-        print(f"⚠️  Using LIMITED sample: {total_matches} matches")
+        return None
     
     # Calculate home team win rate
     home_team_won = ydf['home_team_won']
@@ -127,49 +118,55 @@ def main():
         ]
     }
     
-    # Create DataFrame and save to CSV
+    # Create DataFrame
     df = pd.DataFrame(metrics_data)
     
-    return df
+    # Determine output path
+    if output_path is None:
+        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+        output_path = settings.BASE_DIR / 'reports' / f'model_metrics_{timestamp}.csv'
+    
+    # Ensure reports directory exists
+    output_path.parent.mkdir(exist_ok=True)
+    
+    # Save to CSV
+    df.to_csv(output_path, index=False)
+    
+    return df, output_path
 
-if __name__ == "__main__":
-    df = main()
-    if df is not None:
-        print("📊 Model Metrics Summary:")
-        print(f"   Model Test Accuracy: {df['model_test_accuracy'].iloc[0]:.1%}")
-        print(f"   Best Baseline: {df['majority_class_baseline'].iloc[0]:.1%}")
-        print(f"   Performance Gap: {df['vs_majority_class'].iloc[0]:+.1%}")
-        print(f"   Data Source: {df['data_source'].iloc[0]}")
-        print(f"   Total Matches: {df['total_matches'].iloc[0]:,}")
-        
-        # Output DataFrame for CSV export
-        print("\n" + df.to_csv(index=False))
-EOF
+def main():
+    """Main entry point for CSV export."""
+    parser = argparse.ArgumentParser(description='Export model metrics to CSV')
+    parser.add_argument('--output', '-o', help='Output CSV file path')
+    parser.add_argument('--version', '-v', default='latest', help='Data version to use (default: latest)')
+    
+    args = parser.parse_args()
+    
+    print("🏈 AFL Model Metrics Export")
+    print("=" * 40)
+    
+    result = export_metrics_to_csv(args.output, args.version)
+    
+    if result is None:
+        return 1
+    
+    df, output_path = result
+    
+    print("\n📊 Model Metrics Summary:")
+    print(f"   Model Test Accuracy: {df['model_test_accuracy'].iloc[0]:.1%}")
+    print(f"   Best Baseline: {df['majority_class_baseline'].iloc[0]:.1%}")
+    print(f"   Performance Gap: {df['vs_majority_class'].iloc[0]:+.1%}")
+    print(f"   Data Source: {df['data_source'].iloc[0]}")
+    print(f"   Total Matches: {df['total_matches'].iloc[0]:,}")
+    
+    print(f"\n✅ CSV export complete!")
+    print(f"📄 Metrics saved to: {output_path}")
+    
+    # Show first few lines
+    print("\nCSV Preview:")
+    print(df.head().to_string())
+    
+    return 0
 
-echo -e "${BLUE}Generating CSV export...${NC}"
-
-# Activate virtual environment
-if [[ -f "venv/bin/activate" ]]; then
-    echo -e "${BLUE}Activating virtual environment...${NC}"
-    source venv/bin/activate
-fi
-
-# Run the export and capture CSV output
-python temp_csv_export.py > temp_output.txt
-
-# Extract the CSV content (everything after the last empty line)
-tail -n +$(grep -n "^$" temp_output.txt | tail -1 | cut -d: -f1) temp_output.txt | tail -n +2 > "$CSV_FILE"
-
-# Show the summary (everything before the CSV)
-head -n $(grep -n "^$" temp_output.txt | tail -1 | cut -d: -f1) temp_output.txt
-
-# Clean up
-rm temp_csv_export.py temp_output.txt
-
-echo ""
-echo -e "${GREEN}📊 CSV export complete!${NC}"
-echo -e "${YELLOW}📄 Metrics saved to: ${CSV_FILE}${NC}"
-
-# Show first few lines of CSV
-echo -e "${BLUE}CSV Preview:${NC}"
-head -3 "$CSV_FILE" | column -t -s ','
+if __name__ == '__main__':
+    sys.exit(main())
