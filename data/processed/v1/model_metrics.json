@@ -1,8 +1,8 @@
 {
-  "test_accuracy": 0.5681818181818182,
-  "test_log_loss": 0.6589148666848159,
-  "train_accuracy": 0.5675505050505051,
-  "train_log_loss": 0.6585187648926861,
-  "top_10_percent_accuracy": 84.81012658227847,
-  "top_30_percent_accuracy": 79.74683544303798
+  "test_accuracy": 0.5673316708229427,
+  "test_log_loss": 0.6806385751635342,
+  "train_accuracy": 0.5672386895475819,
+  "train_log_loss": 0.684721594284274,
+  "top_10_percent_accuracy": 81.25,
+  "top_30_percent_accuracy": 73.75
 }
