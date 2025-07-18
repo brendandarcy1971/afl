@@ -44,6 +44,7 @@ team_cities = {
     "Geelong": "Geelong",
     "Gold Coast": "Gold Coast",
     "GWS": "Sydney",
+    "Greater Western Sydney": "Sydney",
     "Hawthorn": "Melbourne",
     "Kangaroos": "Melbourne",
     "Melbourne": "Melbourne",

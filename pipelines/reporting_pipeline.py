@@ -366,32 +366,22 @@ class ReportingPipeline:
             else:
                 feature_importance = np.abs(logistic_model.coef_[0])
             
-            # Create feature names (accounting for polynomial features)
-            if hasattr(self.model, 'steps'):
-                poly_features = self.model.steps[0][1]
-                # Features were transformed before training (binned and one-hot encoded)
-                # The model expects 29 features:
-                # - 6 continuous features binned and one-hot encoded
-                # - 1 binary feature (away_team_travel)
-                
-                # Define the actual transformed feature names using config labels
-                transformed_features = ['away_team_travel']  # Binary feature first
-                
-                # Add binned continuous features using config labels
-                bin_labels = self.settings.BIN_LABELS[1:]  # Skip first label due to drop='first'
-                for col in FEATURE_CONTINUOUS:
-                    for label in bin_labels:
-                        transformed_features.append(f'{col}_binned_{label}')
-                
-                if len(transformed_features) == poly_features.n_features_in_:
-                    # PolynomialFeatures with include_bias=True adds a bias term
-                    # Add '1' (bias) at the beginning to match coefficient order
-                    feature_names = ['1'] + transformed_features
+            # Create feature names - use the same approach as the trained model
+            try:
+                # Load the one-hot encoder to get the actual feature names
+                ohe_path = self.settings.PROCESSED_VERSION_DIR / 'ohe.pkl'
+                if ohe_path.exists():
+                    import joblib
+                    ohe = joblib.load(ohe_path)
+                    encoded_feature_names = ohe.get_feature_names_out()
+                    # Add binary feature
+                    feature_names = ['1'] + list(encoded_feature_names) + ['away_team_travel']
                 else:
-                    # Fallback to generic names if mismatch
-                    feature_names = ['1'] + transformed_features
-            else:
-                feature_names = FEATURE_COLS
+                    # Fallback to generic names
+                    feature_names = [f'feature_{i}' for i in range(len(feature_importance))]
+            except:
+                # Ultimate fallback
+                feature_names = [f'feature_{i}' for i in range(len(feature_importance))]
                 
             # Sort by importance
             importance_df = pd.DataFrame({

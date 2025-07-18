@@ -1,4 +1,4 @@
-.PHONY: help setup scrape process train train-cv clean test all benchmark benchmark-train benchmark-cv export-csv report-all model-analysis
+.PHONY: help setup scrape process train train-cv clean test all benchmark benchmark-train benchmark-cv export-csv report-all model-analysis predict-round predict-deep predict-compare
 
 help:
 	@echo "AFL Data Analysis - Available commands:"
@@ -17,6 +17,9 @@ help:
 	@echo "  make export-csv     - Export metrics to CSV"
 	@echo "  make model-analysis - Detailed model architecture & feature analysis"
 	@echo "  make report-all     - Generate all reports"
+	@echo "  make predict-round  - Generate Round 20 prediction summary"
+	@echo "  make predict-deep   - Generate Round 20 deep dive analysis"
+	@echo "  make predict-compare- Compare Round 20 vs 21 predictions"
 
 setup:
 	pip install -r requirements.txt
@@ -72,3 +75,16 @@ model-analysis:
 report-all: benchmark export-csv model-analysis
 	@echo "📊 All reports generated!"
 	@echo "📁 Check reports/ directory for outputs"
+
+# Prediction pipelines
+predict-round:
+	@echo "🏈 Generating Round 20 prediction summary..."
+	./scripts/predict_round_summary.sh summary-20
+
+predict-deep:
+	@echo "🏈 Generating Round 20 deep dive analysis..."
+	./scripts/predict_round_summary.sh deep-20
+
+predict-compare:
+	@echo "🏈 Comparing Round 20 vs 21 predictions..."
+	./scripts/predict_round_summary.sh compare

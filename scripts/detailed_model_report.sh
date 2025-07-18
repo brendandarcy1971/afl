@@ -27,7 +27,7 @@ cd "$PROJECT_ROOT"
 
 # Run the reporting pipeline
 echo -e "${GREEN}Running detailed model analysis...${NC}"
-python -c "
+python3 -c "
 import sys
 sys.path.append('.')
 from pipelines.reporting_pipeline import ReportingPipeline

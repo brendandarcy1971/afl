@@ -27,7 +27,7 @@ cd "$PROJECT_ROOT"
 
 # Run the reporting pipeline for benchmark report
 echo -e "${GREEN}Running benchmark analysis...${NC}"
-python -c "
+python3 -c "
 import sys
 sys.path.append('.')
 from pipelines.reporting_pipeline import ReportingPipeline

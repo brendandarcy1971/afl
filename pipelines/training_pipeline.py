@@ -37,57 +37,68 @@ class TrainingPipeline:
         y = pd.read_parquet(self.settings.PROCESSED_VERSION_DIR / "ydf.parquet")
         
         # Filter for matches after a certain point (for model stability)
-        x = x[x['mid'] > 300]
-        y = y[y['mid'] > 300]
+        # Ensure both have same index by using merge on mid
+        x_filtered = x[x['mid'] > 300].reset_index(drop=True)
+        y_filtered = y[y['mid'] > 300].reset_index(drop=True)
         
-        return x, y
+        # Verify they have the same rows
+        print(f"X shape after filtering: {x_filtered.shape}")
+        print(f"Y shape after filtering: {y_filtered.shape}")
+        
+        return x_filtered, y_filtered
     
     def prepare_features(self, x: pd.DataFrame) -> pd.DataFrame:
-        """Prepare features for modeling."""
+        """Prepare features for modeling - FIXED to bin raw values."""
         print("Preparing features...")
         
         # Extract continuous and binary features
-        x_cont = x[FEATURE_CONTINUOUS].fillna(0)
+        # Data is already filtered, so no need to filter again
+        x_cont = x[FEATURE_CONTINUOUS]
         x_bin = x[FEATURE_BINARY].fillna(0).astype(int)
         
-        # Scale continuous features
-        x_cont_scaled = self.scaler.fit_transform(x_cont)
-        x_cont_scaled_df = pd.DataFrame(x_cont_scaled, columns=FEATURE_CONTINUOUS)
-        
-        # Bin continuous features
+        # *** CRITICAL FIX: Bin RAW continuous features BEFORE any scaling ***
         custom_bins = self.settings.CUSTOM_BINS
         bin_labels = self.settings.BIN_LABELS
         
-        x_final = pd.concat([x_cont_scaled_df, x_bin.reset_index(drop=True)], axis=1)
+        print(f"Binning raw feature values...")
+        print(f"Sample raw values: {x_cont.iloc[0].to_dict()}")
         
+        # Apply binning to RAW continuous features
+        x_cont_with_bins = x_cont.copy()
         for col in FEATURE_CONTINUOUS:
-            x_final[f'{col}_binned'] = pd.cut(
-                x_final[col], 
+            x_cont_with_bins[f'{col}_binned'] = pd.cut(
+                x_cont_with_bins[col], 
                 bins=custom_bins, 
                 labels=bin_labels
             )
         
+        # Check binning results
+        print(f"Sample binned values: {x_cont_with_bins.iloc[0][[f'{col}_binned' for col in FEATURE_CONTINUOUS]].to_dict()}")
+        
         # One-hot encode binned features
         binned_cols = [f'{col}_binned' for col in FEATURE_CONTINUOUS]
-        x_binned_encoded = self.ohe.fit_transform(x_final[binned_cols])
+        x_binned_encoded = self.ohe.fit_transform(x_cont_with_bins[binned_cols])
         
-        # Create custom feature names using config labels
-        binned_feature_names = []
-        for col in FEATURE_CONTINUOUS:
-            # OneHotEncoder drops the first category, so we skip 'extreme_neg'
-            for label in bin_labels[1:]:  # Skip first label due to drop='first'
-                binned_feature_names.append(f'{col}_binned_{label}')
+        # Get actual feature names from the one-hot encoder
+        binned_feature_names = self.ohe.get_feature_names_out(binned_cols)
+        
+        print(f"One-hot encoded shape: {x_binned_encoded.shape}")
+        print(f"Expected feature names: {len(binned_feature_names)}")
+        print(f"Actual feature names: {binned_feature_names}")
         
         X_binned_df = pd.DataFrame(
             x_binned_encoded, 
             columns=binned_feature_names, 
-            index=x_final.index
+            index=x_cont_with_bins.index
         )
         
         # Combine with binary features
-        X = pd.concat([X_binned_df, x_final['away_team_travel']], axis=1)
+        X = pd.concat([X_binned_df, x_bin], axis=1)
         
-        return X
+        print(f"Final feature matrix shape: {X.shape}")
+        print(f"Final feature columns: {X.columns.tolist()}")
+        
+        return X, None
     
     def train_model(self, X: pd.DataFrame, y: np.ndarray):
         """Train the logistic regression model."""
@@ -129,9 +140,15 @@ class TrainingPipeline:
         )
         
         # Save test predictions for lift chart
+        y_proba = self.model.predict_proba(X_test.values)
+        if y_proba.ndim == 1:
+            y_proba_list = y_proba.tolist()
+        else:
+            y_proba_list = y_proba[:, 1].tolist()
+            
         test_predictions = {
             'y_true': y_test.tolist(),
-            'y_prob': self.model.predict_proba(X_test.values).tolist(),
+            'y_prob': y_proba_list,
             'y_pred': self.model.predict(X_test.values).tolist()
         }
         
@@ -141,6 +158,12 @@ class TrainingPipeline:
         with open(test_pred_path, 'w') as f:
             json.dump(test_predictions, f)
         print(f"Test predictions saved to: {test_pred_path}")
+        
+        # Save the fitted OneHotEncoder for prediction consistency
+        import joblib
+        ohe_path = self.settings.PROCESSED_VERSION_DIR / "ohe.pkl"
+        joblib.dump(self.ohe, ohe_path)
+        print(f"OneHotEncoder saved to: {ohe_path}")
         
         return self.model, metrics
     
@@ -167,11 +190,26 @@ class TrainingPipeline:
         # Load data
         x, y = self.load_data()
         
+        # Apply mean imputation to handle missing data
+        from sklearn.impute import SimpleImputer
+        imputer = SimpleImputer(strategy='mean')
+        x_imputed = x.copy()
+        x_imputed[FEATURE_CONTINUOUS] = imputer.fit_transform(x[FEATURE_CONTINUOUS])
+        
+        # Save the imputer for later use
+        import joblib
+        imputer_path = self.settings.PROCESSED_VERSION_DIR / "imputer.pkl"
+        joblib.dump(imputer, imputer_path)
+        print(f"Imputer saved to: {imputer_path}")
+        
+        x_filtered = x_imputed
+        y_filtered = y
+        
         # Prepare features
-        X = self.prepare_features(x)
+        X, _ = self.prepare_features(x_filtered)
         
         # Extract target
-        y_array = y['home_team_won'].fillna(False).astype(int).values
+        y_array = y_filtered['home_team_won'].fillna(False).astype(int).values
         
         print(f"\nFeature shape: {X.shape}")
         print(f"Target shape: {y_array.shape}")
