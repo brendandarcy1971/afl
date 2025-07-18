@@ -31,7 +31,7 @@ class Settings:
     RANDOM_STATE = 42
     TEST_SIZE = 0.2
     CV_FOLDS = 5
-    L1_REGULARIZATION = 0.5  # L1 penalty strength for feature stability
+    L1_REGULARIZATION = 0.0  # L1 penalty strength for feature stability
     
     # Cross-validation settings
     CV_TYPE = "stratified"  # Options: "standard", "stratified", "timeseries"
