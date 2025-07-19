@@ -118,11 +118,12 @@ class TrainingPipeline:
         self.model = make_pipeline(
             PolynomialFeatures(degree=1, include_bias=True),
             LogisticModelL1(
-                eta=0.001, 
-                batch_size=500, 
-                tau_max=1000, 
+                eta=self.settings.LEARNING_RATE, 
+                batch_size=self.settings.BATCH_SIZE, 
+                tau_max=self.settings.MAX_ITERATIONS, 
                 random_state=self.settings.RANDOM_STATE, 
-                l1=self.settings.L1_REGULARIZATION
+                l1=self.settings.L1_REGULARIZATION,
+                confidence_percentile=self.settings.CONFIDENCE_PERCENTILE
             )
         )
         

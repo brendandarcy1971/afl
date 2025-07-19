@@ -15,12 +15,14 @@ class LogisticModelL1(BaseModel):
                  batch_size: int = 32, 
                  tau_max: int = 1000, 
                  random_state: Optional[int] = None, 
-                 l1: float = 0.0):
+                 l1: float = 0.0,
+                 confidence_percentile: float = 0.2):
         self.eta = eta
         self.batch_size = batch_size
         self.tau_max = tau_max
         self.random_state = random_state
         self.l1 = l1
+        self.confidence_percentile = confidence_percentile
         self.coef_ = None
         self.loss_history_ = []
         self.top30_acc_history_ = []
@@ -45,9 +47,9 @@ class LogisticModelL1(BaseModel):
             # Forward pass
             predictions = self.sigmoid(np.dot(X_batch, self.coef_))
             
-            # Select top 30% most confident predictions for gradient
+            # Select top k% most confident predictions for gradient
             confidence = np.abs(predictions - 0.5)
-            top_k = max(1, int(self.batch_size * 0.2))
+            top_k = max(1, int(self.batch_size * self.confidence_percentile))
             top_indices = np.argsort(confidence)[-top_k:]
             
             # Gradient calculation on top-k
@@ -67,9 +69,9 @@ class LogisticModelL1(BaseModel):
             loss = skl_log_loss(y, clipped_preds)
             self.loss_history_.append(loss)
             
-            # Top-30% accuracy on batch
+            # Top-k% accuracy on batch  
             confidence = np.abs(predictions - 0.5)
-            top_k = max(1, int(self.batch_size * 0.3))
+            top_k = max(1, int(self.batch_size * 0.3))  # Keep 30% for accuracy tracking
             top_indices = np.argsort(confidence)[-top_k:]
             top_preds = (predictions[top_indices] >= 0.5).astype(int)
             top_true = y_batch[top_indices]

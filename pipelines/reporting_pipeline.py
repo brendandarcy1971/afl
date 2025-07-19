@@ -129,10 +129,10 @@ class ReportingPipeline:
         try:
             with open(self.detailed_report_path, 'w') as f:
                 # Header
-                f.write("=" * 80 + "\n")
-                f.write("AFL DATA ANALYSIS - COMPREHENSIVE MODEL REPORT\n")
-                f.write("=" * 80 + "\n")
-                f.write(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n\n")
+                # f.write("=" * 80 + "\n")
+                # f.write("AFL DATA ANALYSIS - COMPREHENSIVE MODEL REPORT\n")
+                # f.write("=" * 80 + "\n")
+                # f.write(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n\n")
                 
                 # Model Architecture
                 try:
@@ -209,9 +209,10 @@ class ReportingPipeline:
             f.write(f"Model Type:             Logistic Regression\n")
             
         f.write(f"Regularization:         L1 (Lasso)\n")
-        f.write(f"Penalty Strength (C):   {getattr(logistic_model, 'C', 'N/A')}\n")
-        f.write(f"Solver:                 {getattr(logistic_model, 'solver', 'N/A')}\n")
-        f.write(f"Max Iterations:         {getattr(logistic_model, 'max_iter', 'N/A')}\n")
+        f.write(f"L1 Regularization:      {getattr(logistic_model, 'l1', 'N/A')}\n")
+        f.write(f"Learning Rate (eta):    {getattr(logistic_model, 'eta', 'N/A')}\n")
+        f.write(f"Batch Size:             {getattr(logistic_model, 'batch_size', 'N/A')}\n")
+        f.write(f"Max Iterations:         {getattr(logistic_model, 'tau_max', 'N/A')}\n")
         
         if hasattr(logistic_model, 'coef_'):
             # Handle both 1D and 2D coefficient arrays
@@ -260,10 +261,8 @@ class ReportingPipeline:
         
         # Feature categories based on original feature types
         categories = {
-            'Player Stats': [col for col in FEATURE_CONTINUOUS if 'disposal' in col],
-            'Fantasy Score': [col for col in FEATURE_CONTINUOUS if 'fantasy' in col],
+            'Player Stats': [col for col in FEATURE_CONTINUOUS if any(x in col for x in ['inexperience','disposal','fantasy'])],
             'Team Metrics': [col for col in FEATURE_CONTINUOUS if 'team_' in col],
-            'Experience': [col for col in FEATURE_CONTINUOUS if 'inexperience' in col],
             'Match Context': FEATURE_BINARY
         }
         
