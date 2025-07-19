@@ -35,12 +35,15 @@ class LogisticModelL1(BaseModel):
         if self.coef_ is None:
             self.coef_ = np.zeros(n_features)
         
+        # Ensure batch size doesn't exceed available samples
+        effective_batch_size = min(self.batch_size, n_samples)
+        
         self.top30_acc_history_ = []
         self.loss_history_ = []
         
         for t in range(1, self.tau_max + 1):
             # Sample batch
-            batch_indices = rng.choice(n_samples, self.batch_size, replace=False)
+            batch_indices = rng.choice(n_samples, effective_batch_size, replace=False)
             X_batch = X[batch_indices]
             y_batch = y[batch_indices]
             
@@ -49,7 +52,7 @@ class LogisticModelL1(BaseModel):
             
             # Select top k% most confident predictions for gradient
             confidence = np.abs(predictions - 0.5)
-            top_k = max(1, int(self.batch_size * self.confidence_percentile))
+            top_k = max(1, int(effective_batch_size * self.confidence_percentile))
             top_indices = np.argsort(confidence)[-top_k:]
             
             # Gradient calculation on top-k
@@ -71,7 +74,7 @@ class LogisticModelL1(BaseModel):
             
             # Top-k% accuracy on batch  
             confidence = np.abs(predictions - 0.5)
-            top_k = max(1, int(self.batch_size * 0.3))  # Keep 30% for accuracy tracking
+            top_k = max(1, int(effective_batch_size * 0.3))  # Keep 30% for accuracy tracking
             top_indices = np.argsort(confidence)[-top_k:]
             top_preds = (predictions[top_indices] >= 0.5).astype(int)
             top_true = y_batch[top_indices]

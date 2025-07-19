@@ -98,8 +98,14 @@ class PlayerTransformer:
         self.rid_map = ridc_to_rid
         return ridc_to_rid
     
-    def add_features(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Add calculated features to player data."""
+    def add_features(self, df: pd.DataFrame, use_lag: bool = True) -> pd.DataFrame:
+        """Add calculated features to player data.
+        
+        Args:
+            df: Player DataFrame
+            use_lag: If True (default), applies lag shift for historical modeling.
+                    If False, uses current data for prediction.
+        """
         # Add fantasy score
         df['fantasy_score'] = df.apply(self.calculate_fantasy_score, axis=1)
         
@@ -109,16 +115,29 @@ class PlayerTransformer:
         # Sort for rolling calculations
         df = df.sort_values(['player_name', 'rid'])
         
-        # Add rolling features
+        # Add rolling features with optional lag
         window = self.settings.ROLLING_WINDOW
-        df['fantasy6'] = (
-            df.groupby('player_name')['fantasy_score']
-            .transform(lambda s: s.shift(1).rolling(window, min_periods=1).sum())
-        )
-        df['disposal6'] = (
-            df.groupby('player_name')['disposals']
-            .transform(lambda s: s.shift(1).rolling(window, min_periods=1).sum())
-        )
+        
+        if use_lag:
+            # Traditional lagged features for historical modeling
+            df['fantasy6'] = (
+                df.groupby('player_name')['fantasy_score']
+                .transform(lambda s: s.shift(1).rolling(window, min_periods=1).sum())
+            )
+            df['disposal6'] = (
+                df.groupby('player_name')['disposals']
+                .transform(lambda s: s.shift(1).rolling(window, min_periods=1).sum())
+            )
+        else:
+            # Current features for prediction (includes most recent data)
+            df['fantasy6'] = (
+                df.groupby('player_name')['fantasy_score']
+                .transform(lambda s: s.rolling(window, min_periods=1).sum())
+            )
+            df['disposal6'] = (
+                df.groupby('player_name')['disposals']
+                .transform(lambda s: s.rolling(window, min_periods=1).sum())
+            )
         
         return df
     
@@ -163,5 +182,40 @@ class PlayerTransformer:
             # Save sample CSV
             sample_path = self.settings.PROCESSED_VERSION_DIR / "pldf_processed_sample.csv"
             df.head(100).to_csv(sample_path, index=False)
+        
+        return df
+    
+    def transform_for_prediction(self, save: bool = False) -> pd.DataFrame:
+        """Transform pipeline for prediction using current data (no lag).
+        
+        Optimized version that uses existing processed data and only recalculates
+        rolling features without lag.
+        """
+        print("Loading existing processed player data for prediction...")
+        
+        # Load existing processed data
+        df = pd.read_parquet(
+            self.settings.PROCESSED_VERSION_DIR / "pldf_processed.parquet"
+        )
+        
+        # Recalculate rolling features WITHOUT lag for prediction
+        print("Recalculating rolling features without lag...")
+        df = df.sort_values(['player_name', 'rid'])
+        
+        window = self.settings.ROLLING_WINDOW
+        df['fantasy6'] = (
+            df.groupby('player_name')['fantasy_score']
+            .transform(lambda s: s.rolling(window, min_periods=1).sum())
+        )
+        df['disposal6'] = (
+            df.groupby('player_name')['disposals']
+            .transform(lambda s: s.rolling(window, min_periods=1).sum())
+        )
+        
+        if save:
+            # Save prediction data
+            print("Saving prediction data...")
+            output_path = self.settings.PROCESSED_VERSION_DIR / "pldf_prediction.parquet"
+            df.to_parquet(output_path, engine=self.settings.PARQUET_ENGINE)
         
         return df

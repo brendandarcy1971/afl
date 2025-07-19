@@ -181,6 +181,12 @@ class ReportingPipeline:
                     self._write_benchmark_summary(f)
                 except Exception as e:
                     f.write(f"Error writing benchmark summary: {e}\n\n")
+                
+                # Hyperparameter Tuning Results
+                try:
+                    self._write_hyperparameter_tuning_results(f)
+                except Exception as e:
+                    f.write(f"Error writing hyperparameter tuning results: {e}\n\n")
                     
             print(f"✓ Detailed report saved to: {self.detailed_report_path}")
             return str(self.detailed_report_path)
@@ -213,6 +219,7 @@ class ReportingPipeline:
         f.write(f"Learning Rate (eta):    {getattr(logistic_model, 'eta', 'N/A')}\n")
         f.write(f"Batch Size:             {getattr(logistic_model, 'batch_size', 'N/A')}\n")
         f.write(f"Max Iterations:         {getattr(logistic_model, 'tau_max', 'N/A')}\n")
+        f.write(f"Confidence Percentile:  {getattr(logistic_model, 'confidence_percentile', 'N/A')}\n")
         
         if hasattr(logistic_model, 'coef_'):
             # Handle both 1D and 2D coefficient arrays
@@ -382,16 +389,25 @@ class ReportingPipeline:
                 # Ultimate fallback
                 feature_names = [f'feature_{i}' for i in range(len(feature_importance))]
                 
+            # Get actual weights (with sign)
+            if len(logistic_model.coef_.shape) == 1:
+                actual_weights = logistic_model.coef_
+            else:
+                actual_weights = logistic_model.coef_[0]
+            
             # Sort by importance
             importance_df = pd.DataFrame({
                 'feature': feature_names,
+                'weight': actual_weights,
                 'importance': feature_importance
             }).sort_values('importance', ascending=False)
             
-            # All features
+            # All features with weights and importance
             f.write("All Features by Importance:\n")
+            f.write(f"{'Feature':<50} {'Weight':<10} {'Importance':<10}\n")
+            f.write("-" * 70 + "\n")
             for idx, row in importance_df.iterrows():
-                f.write(f"  {row['feature']:<50} {row['importance']:.4f}\n")
+                f.write(f"  {row['feature']:<48} {row['weight']:>8.4f} {row['importance']:>10.4f}\n")
                 
             # Feature type breakdown (only if using original features)
             if not hasattr(self.model, 'steps'):
@@ -599,6 +615,79 @@ class ReportingPipeline:
                         f.write(f"  {line.strip()}\n")
         else:
             f.write("No benchmark results available. Run 'make benchmark' to generate.\n")
+            
+        f.write("\n")
+    
+    def _write_hyperparameter_tuning_results(self, f):
+        """Write hyperparameter tuning results section."""
+        f.write("🔧 HYPERPARAMETER TUNING RESULTS\n")
+        f.write("=" * 40 + "\n")
+        
+        # Check for hyperparameter tuning results
+        tuning_results_path = self.settings.PROCESSED_VERSION_DIR / 'hyperparameter_tuning_results.json'
+        if tuning_results_path.exists():
+            try:
+                with open(tuning_results_path, 'r') as tuning_file:
+                    tuning_results = json.load(tuning_file)
+                
+                f.write("Top 30% Accuracy Matrix (L1 Regularization vs Batch Size)\n")
+                f.write("-" * 70 + "\n")
+                
+                # Header
+                f.write("L1\\Batch")
+                for batch_size in tuning_results['batch_sizes']:
+                    f.write(f"{batch_size:>8}")
+                f.write("\n")
+                
+                # Matrix rows
+                import numpy as np
+                matrix = np.array(tuning_results['top_30_accuracy_matrix'])
+                for i, l1_val in enumerate(tuning_results['l1_values']):
+                    f.write(f"{l1_val:>7}")
+                    for j in range(len(tuning_results['batch_sizes'])):
+                        if np.isnan(matrix[i, j]):
+                            f.write(f"{'N/A':>8}")
+                        else:
+                            f.write(f"{matrix[i, j]:>8.3f}")
+                    f.write("\n")
+                
+                f.write("-" * 70 + "\n")
+                
+                # Best combination
+                best = tuning_results['best_combination']
+                f.write(f"Best Hyperparameter Combination:\n")
+                f.write(f"  L1 Regularization: {best['l1_regularization']}\n")
+                f.write(f"  Batch Size: {best['batch_size']}\n")
+                f.write(f"  Top 30% Accuracy: {best['top_30_accuracy']:.4f}\n")
+                
+                # Analysis
+                f.write(f"\nHyperparameter Analysis:\n")
+                
+                # L1 regularization analysis
+                l1_avg_scores = np.nanmean(matrix, axis=1)
+                best_l1_idx = np.nanargmax(l1_avg_scores)
+                f.write(f"  Best L1 regularization (avg across batch sizes): {tuning_results['l1_values'][best_l1_idx]}\n")
+                
+                # Batch size analysis
+                batch_avg_scores = np.nanmean(matrix, axis=0)
+                best_batch_idx = np.nanargmax(batch_avg_scores)
+                f.write(f"  Best batch size (avg across L1 values): {tuning_results['batch_sizes'][best_batch_idx]}\n")
+                
+                # Current vs optimal
+                current_l1 = getattr(self.model.steps[-1][1], 'l1', 0.0) if hasattr(self.model, 'steps') else 0.0
+                current_batch = getattr(self.model.steps[-1][1], 'batch_size', 'N/A') if hasattr(self.model, 'steps') else 'N/A'
+                f.write(f"  Current model uses: L1={current_l1}, Batch Size={current_batch}\n")
+                
+                if best['l1_regularization'] != current_l1 or best['batch_size'] != current_batch:
+                    f.write("  ⚠️  Current model is not using optimal hyperparameters\n")
+                else:
+                    f.write("  ✅ Current model uses optimal hyperparameters\n")
+                    
+            except Exception as e:
+                f.write(f"Error loading hyperparameter tuning results: {e}\n")
+        else:
+            f.write("No hyperparameter tuning results available.\n")
+            f.write("Run 'python scripts/hyperparameter_tuning.py' to generate tuning results.\n")
             
         f.write("\n")
         

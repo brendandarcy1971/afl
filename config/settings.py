@@ -31,12 +31,12 @@ class Settings:
     RANDOM_STATE = 42
     TEST_SIZE = 0.2
     CV_FOLDS = 5
-    L1_REGULARIZATION = 0.0  # L1 penalty strength for feature stability
+    L1_REGULARIZATION = 0.5  # L1 penalty strength for feature stability
     
     # Logistic model hyperparameters
     LEARNING_RATE = 0.001  # eta: gradient descent step size
-    BATCH_SIZE = 500  # mini-batch size for training
-    MAX_ITERATIONS = 1000  # tau_max: maximum training iterations
+    BATCH_SIZE = 128  # mini-batch size for training
+    MAX_ITERATIONS = 10000  # tau_max: maximum training iterations
     CONFIDENCE_PERCENTILE = 0.2  # percentage of most confident predictions to use for gradient
     
     # Cross-validation settings

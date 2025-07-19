@@ -2,11 +2,12 @@
 
 import pandas as pd
 import numpy as np
-from typing import Dict, Optional
+from typing import Dict, Optional, List, Tuple
 import json
 from pathlib import Path
 
-from config import Settings
+from config import Settings, needs_travel
+from ..transformers.player_transformer import PlayerTransformer
 
 
 class TeamFeatureEngineer:
@@ -193,3 +194,110 @@ class TeamFeatureEngineer:
             )
         
         return xdf
+    
+    def engineer_prediction_features(self, 
+                                   target_round: int, 
+                                   suggested_matches: List[Tuple[str, str, str]], 
+                                   save: bool = False) -> pd.DataFrame:
+        """Create features for predicting specific matches using current data.
+        
+        Args:
+            target_round: Round number being predicted
+            suggested_matches: List of (home_team, away_team, venue) tuples
+            save: Whether to save the prediction features
+            
+        Returns:
+            DataFrame with prediction features for each match
+        """
+        print(f"Creating prediction features for round {target_round}")
+        print(f"Matches: {len(suggested_matches)}")
+        
+        # Get current team stats using non-lagged player data
+        player_transformer = PlayerTransformer()
+        pldf_current = player_transformer.transform_for_prediction(save=False)
+        
+        # Load match data for team outcomes
+        mdf = pd.read_parquet(self.settings.PROCESSED_VERSION_DIR / "mdf_processed.parquet")
+        
+        # Get latest round with data
+        latest_round = pldf_current['rid'].max()
+        print(f"Using data up to round {latest_round} for prediction")
+        
+        # Aggregate current team stats from latest round
+        latest_team_stats = (
+            pldf_current[pldf_current['rid'] == latest_round]
+            .groupby('team')[['fantasy6', 'disposal6', 'inexperience']]
+            .sum()
+            .reset_index()
+        )
+        
+        print(f"Team stats available for {len(latest_team_stats)} teams")
+        
+        # Create prediction features for each suggested match
+        prediction_rows = []
+        for match_id, (home_team, away_team, venue) in enumerate(suggested_matches, 1):
+            
+            # Get team stats
+            home_stats = latest_team_stats[latest_team_stats['team'] == home_team]
+            away_stats = latest_team_stats[latest_team_stats['team'] == away_team]
+            
+            if home_stats.empty:
+                print(f"Warning: No stats found for home team {home_team}")
+                continue
+            if away_stats.empty:
+                print(f"Warning: No stats found for away team {away_team}")
+                continue
+                
+            home_stats = home_stats.iloc[0]
+            away_stats = away_stats.iloc[0]
+            
+            # Get team match outcomes using historical data
+            home_outcome = self.get_team_outcome(
+                mdf[mdf['rid'] <= latest_round], home_team, latest_round + 1
+            )
+            away_outcome = self.get_team_outcome(
+                mdf[mdf['rid'] <= latest_round], away_team, latest_round + 1
+            )
+            
+            # Calculate away team travel
+            away_team_travel = 1 if needs_travel.get(away_team, {}).get(venue, False) else 0
+            
+            # Create synthetic match ID for this prediction
+            synthetic_mid = target_round * 1000 + match_id
+            
+            # Create prediction feature row
+            row = {
+                'rid': target_round,
+                'mid': synthetic_mid,
+                'home_team': home_team,
+                'away_team': away_team, 
+                'venue': venue,
+                'net_fantasy6': home_stats['fantasy6'] - away_stats['fantasy6'],
+                'net_disposal6': home_stats['disposal6'] - away_stats['disposal6'],
+                'net_inexperience': home_stats['inexperience'] - away_stats['inexperience'],
+                'net_team_won': home_outcome['team_won'] - away_outcome['team_won'],
+                'net_team_margin': home_outcome['team_margin'] - away_outcome['team_margin'],
+                'net_team_more_shots': home_outcome['team_more_shots'] - away_outcome['team_more_shots'],
+                'net_team_shot_margin': home_outcome['team_shot_margin'] - away_outcome['team_shot_margin'],
+                'away_team_travel': away_team_travel
+            }
+            prediction_rows.append(row)
+        
+        # Create DataFrame
+        prediction_df = pd.DataFrame(prediction_rows)
+        
+        if save and not prediction_df.empty:
+            # Save prediction features
+            output_path = self.settings.PROCESSED_VERSION_DIR / f"xdf_prediction_round_{target_round}.parquet"
+            prediction_df.to_parquet(output_path, engine=self.settings.PARQUET_ENGINE)
+            
+            # Save CSV for inspection
+            csv_path = self.settings.PROCESSED_VERSION_DIR / f"xdf_prediction_round_{target_round}.csv"
+            prediction_df.to_csv(csv_path, index=False)
+            
+            print(f"Saved prediction features to {output_path}")
+        
+        print(f"Generated {len(prediction_df)} prediction features")
+        return prediction_df
+    
+    
