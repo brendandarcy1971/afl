@@ -23,6 +23,8 @@ def calculate_cumulative_accuracy(y_true, y_prob, percentiles=10):
         Cumulative accuracy for each percentile
     volume : list
         Number of samples in each percentile
+    avg_probs : list
+        Average predicted probabilities for each percentile
     """
     y_true = np.asarray(y_true)
     y_prob = np.asarray(y_prob)
@@ -36,6 +38,7 @@ def calculate_cumulative_accuracy(y_true, y_prob, percentiles=10):
 
     accuracy = []
     volume = []
+    avg_probs = []
 
     for percentile in range(1, percentiles + 1):
         end_index = min(percentile * group_size, data_size)
@@ -49,8 +52,12 @@ def calculate_cumulative_accuracy(y_true, y_prob, percentiles=10):
         acc = (y_top == y_pred).mean()
         accuracy.append(acc * 100)  # percent
         volume.append(len(y_top))
+        
+        # Calculate predicted accuracy: for each prediction, use the higher of prob or (1-prob)
+        predicted_acc = np.where(prob_top >= 0.5, prob_top, 1 - prob_top).mean() * 100
+        avg_probs.append(predicted_acc)
 
-    return accuracy, volume
+    return accuracy, volume, avg_probs
 
 
 def generate_ascii_lift_chart(y_true, y_prob, percentiles=10):
@@ -71,13 +78,13 @@ def generate_ascii_lift_chart(y_true, y_prob, percentiles=10):
     chart : str
         ASCII representation of the lift chart
     """
-    accuracy, volumes = calculate_cumulative_accuracy(y_true, y_prob, percentiles)
+    accuracy, volumes, avg_probs = calculate_cumulative_accuracy(y_true, y_prob, percentiles)
     
     lines = []
     lines.append("\n📊 CUMULATIVE ACCURACY LIFT CHART")
-    lines.append("=" * 65)
-    lines.append("Top %  | Accuracy | Volume  | Chart")
-    lines.append("-------|----------|---------|" + "-" * 35)
+    lines.append("=" * 80)
+    lines.append("Top %  | Pr(Y)  | Accuracy | Volume  | Chart")
+    lines.append("-------|--------|----------|---------|" + "-" * 35)
     
     # Calculate chart scale
     max_acc = max(accuracy)
@@ -88,6 +95,7 @@ def generate_ascii_lift_chart(y_true, y_prob, percentiles=10):
         percentile = (i + 1) * (100 // percentiles)
         acc = accuracy[i]
         vol = volumes[i]
+        avg_prob = avg_probs[i]
         
         # Create bar chart
         bar_length = int((acc - 50) / (max_acc - 50) * chart_width) if max_acc > 50 else 0
@@ -102,11 +110,11 @@ def generate_ascii_lift_chart(y_true, y_prob, percentiles=10):
         else:
             acc_str = f"🔴 {acc:5.1f}%"
         
-        lines.append(f"{percentile:4d}%  | {acc_str} | {vol:7,} | {bar}")
+        lines.append(f"{percentile:4d}%  | {avg_prob:5.1f}% | {acc_str} | {vol:7,} | {bar}")
     
     # Print baseline reference
     baseline_acc = y_true.mean() * 100  # home win rate
-    lines.append("-------|----------|---------|" + "-" * 35)
+    lines.append("-------|--------|----------|---------|" + "-" * 35)
     lines.append(f"Baseline (home wins): {baseline_acc:.1f}%")
     lines.append(f"Overall model accuracy: {accuracy[-1]:.1f}%")
     

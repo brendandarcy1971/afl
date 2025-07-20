@@ -19,6 +19,7 @@ from typing import Dict, Tuple, Optional, Any
 
 from config.columns import FEATURE_COLS, FEATURE_CONTINUOUS, FEATURE_BINARY
 from config.settings import Settings
+from src.utils.training_chart import generate_ascii_training_chart
 
 
 class ReportingPipeline:
@@ -140,6 +141,12 @@ class ReportingPipeline:
                 except Exception as e:
                     f.write(f"Error writing model architecture: {e}\n\n")
                 
+                # Training Convergence
+                try:
+                    self._write_training_convergence(f)
+                except Exception as e:
+                    f.write(f"Error writing training convergence: {e}\n\n")
+                
                 # Feature Analysis
                 try:
                     self._write_feature_analysis(f)
@@ -221,6 +228,13 @@ class ReportingPipeline:
         f.write(f"Max Iterations:         {getattr(logistic_model, 'tau_max', 'N/A')}\n")
         f.write(f"Confidence Percentile:  {getattr(logistic_model, 'confidence_percentile', 'N/A')}\n")
         
+        # Add team performance configuration
+        from config import Settings
+        settings = Settings()
+        f.write(f"Rolling Window:         {settings.ROLLING_WINDOW} games\n")
+        f.write(f"Exponential Decay:      {settings.USE_EXPONENTIAL_DECAY}\n")
+        f.write(f"Decay Factor:           {settings.DECAY_FACTOR}\n")
+        
         if hasattr(logistic_model, 'coef_'):
             # Handle both 1D and 2D coefficient arrays
             if len(logistic_model.coef_.shape) == 1:
@@ -235,16 +249,114 @@ class ReportingPipeline:
             
         f.write("\n")
         
+    def _write_training_convergence(self, f):
+        """Write training convergence analysis section."""
+        f.write("📈 TRAINING CONVERGENCE\n")
+        f.write("=" * 40 + "\n")
+        
+        try:
+            # Check if model exists
+            if not hasattr(self, 'model') or self.model is None:
+                f.write("❌ No model found\n")
+                return
+                
+            # Get the logistic regression component
+            if hasattr(self.model, 'steps'):
+                logistic_model = self.model.steps[-1][1]
+            else:
+                logistic_model = self.model
+            
+            # Check if model has training history
+            if hasattr(logistic_model, 'loss_history_'):
+                loss_history = logistic_model.loss_history_
+                
+                if loss_history and len(loss_history) > 0:
+                    # Generate ASCII training chart
+                    chart = generate_ascii_training_chart(
+                        loss_history, 
+                        title="TRAINING LOSS CONVERGENCE"
+                    )
+                    f.write(chart)
+                    f.write("\n\n")
+                    
+                    # Additional training insights
+                    f.write("Training Analysis:\n")
+                    if len(loss_history) >= 10:
+                        # Check for early convergence
+                        final_10pct = loss_history[int(len(loss_history) * 0.9):]
+                        if len(final_10pct) > 1:
+                            final_variance = np.var(final_10pct)
+                            if final_variance < 1e-6:
+                                f.write("  ✅ Model converged to stable minimum\n")
+                            elif final_variance < 1e-4:
+                                f.write("  🟡 Model achieved reasonable convergence\n")
+                            else:
+                                f.write("  🔴 Model did not converge properly\n")
+                        
+                        # Check for overfitting signs
+                        initial_loss = loss_history[0]
+                        final_loss = loss_history[-1]
+                        if initial_loss > 0 and final_loss / initial_loss < 0.5:
+                            f.write("  📉 Good loss reduction achieved\n")
+                        
+                        # Learning rate assessment
+                        if hasattr(logistic_model, 'eta'):
+                            eta = logistic_model.eta
+                            if eta <= 0:
+                                f.write("  🚨 Learning rate is zero - no training occurred!\n")
+                            elif eta < 0.001:
+                                f.write("  ⚠️  Very low learning rate - may need more epochs\n")
+                            elif eta > 0.1:
+                                f.write("  ⚠️  High learning rate - may cause instability\n")
+                            else:
+                                f.write("  ✅ Learning rate appears appropriate\n")
+                    
+                    # Top 30% accuracy history if available
+                    if hasattr(logistic_model, 'top30_acc_history_') and logistic_model.top30_acc_history_:
+                        top_acc_history = logistic_model.top30_acc_history_
+                        f.write(f"  📊 Final top-30% batch accuracy: {top_acc_history[-1]:.1%}\n")
+                        
+                        # Check accuracy trend
+                        if len(top_acc_history) >= 10:
+                            early_acc = np.mean(top_acc_history[:5])
+                            late_acc = np.mean(top_acc_history[-5:])
+                            acc_improvement = late_acc - early_acc
+                            if acc_improvement > 0.05:
+                                f.write("  ✅ Strong accuracy improvement during training\n")
+                            elif acc_improvement > 0.01:
+                                f.write("  🟡 Moderate accuracy improvement during training\n")
+                            else:
+                                f.write("  🔴 Limited accuracy improvement during training\n")
+                
+                else:
+                    f.write("❌ No training history found - model may not have been trained\n")
+            else:
+                f.write("❌ Model does not have loss_history_ attribute\n")
+                
+        except Exception as e:
+            f.write(f"❌ Error analyzing training convergence: {e}\n")
+            
+        f.write("\n")
+        
     def _write_feature_analysis(self, f):
         """Write feature analysis section."""
         f.write("📊 FEATURE ANALYSIS\n")
         f.write("=" * 40 + "\n")
         
         # Calculate actual model features after transformation
-        # Model uses: 1 bias + 7 continuous × 5 bins (drop='first') + 1 binary
+        # Model uses: continuous features + binned features + binary features + bias
         
-        # Get expected model features
-        expected_model_features = len(FEATURE_CONTINUOUS) * 5 + len(FEATURE_BINARY) + 1  # +1 for bias
+        # Get current configuration
+        from config import Settings
+        settings = Settings()
+        
+        # Calculate expected model features based on current configuration
+        continuous_count = len(settings.CONTINUOUS_FEATURES)
+        binned_count = len(settings.BINNED_FEATURES) * len(settings.BIN_LABELS)
+        binary_count = len(FEATURE_BINARY)
+        bias_count = 1
+        
+        expected_model_features = continuous_count + binned_count + binary_count + bias_count
         
         # Get actual model features if available
         if hasattr(self.model, 'steps') and len(self.model.steps) > 1:
@@ -262,9 +374,10 @@ class ReportingPipeline:
         
         f.write("Model Features (After Transformation):\n")
         f.write(f"  Total Model Features: {actual_model_features}\n")
-        f.write(f"  Bias Term:            1\n")
-        f.write(f"  Binned Continuous:    {len(FEATURE_CONTINUOUS)} × 5 bins = {len(FEATURE_CONTINUOUS) * 5}\n")
-        f.write(f"  Binary Features:      {len(FEATURE_BINARY)}\n\n")
+        f.write(f"  Continuous Features:  {continuous_count}\n")
+        f.write(f"  Binned Features:      {len(settings.BINNED_FEATURES)} × {len(settings.BIN_LABELS)} bins = {binned_count}\n")
+        f.write(f"  Binary Features:      {binary_count}\n")
+        f.write(f"  Bias Term:            {bias_count}\n\n")
         
         # Feature categories based on original feature types
         categories = {
@@ -372,20 +485,51 @@ class ReportingPipeline:
             else:
                 feature_importance = np.abs(logistic_model.coef_[0])
             
-            # Create feature names - use the same approach as the trained model
+            # Create meaningful feature names based on flexible configuration structure
             try:
-                # Load the one-hot encoder to get the actual feature names
-                ohe_path = self.settings.PROCESSED_VERSION_DIR / 'ohe.pkl'
-                if ohe_path.exists():
-                    import joblib
-                    ohe = joblib.load(ohe_path)
-                    encoded_feature_names = ohe.get_feature_names_out()
-                    # Add binary feature
-                    feature_names = ['1'] + list(encoded_feature_names) + ['away_team_travel']
-                else:
-                    # Fallback to generic names
+                feature_names = []
+                
+                # Reconstruct the actual feature names in the same order as training
+                # This matches the order in training_pipeline.py prepare_features()
+                
+                # 1. Continuous features (if any and not scaled, or scaled but bias comes first)
+                if self.settings.CONTINUOUS_FEATURES:
+                    feature_names.extend(self.settings.CONTINUOUS_FEATURES)
+                
+                # 2. Binned features (one-hot encoded)
+                if self.settings.BINNED_FEATURES:
+                    ohe_path = self.settings.PROCESSED_VERSION_DIR / 'ohe.pkl'
+                    if ohe_path.exists():
+                        import joblib
+                        ohe = joblib.load(ohe_path)
+                        # Get the actual one-hot encoded feature names
+                        encoded_feature_names = ohe.get_feature_names_out()
+                        feature_names.extend(list(encoded_feature_names))
+                
+                # 3. Binary features
+                from config import FEATURE_BINARY
+                feature_names.extend(FEATURE_BINARY)
+                
+                # Now handle PolynomialFeatures transformation
+                # PolynomialFeatures with degree=1 and include_bias=True adds bias term at index 0
+                if hasattr(self.model, 'steps') and len(self.model.steps) > 0:
+                    poly_features = self.model.steps[0][1]
+                    if hasattr(poly_features, 'include_bias') and poly_features.include_bias:
+                        # Insert bias term at the beginning
+                        feature_names = ['bias_intercept'] + feature_names
+                
+                # Ensure we have the right number of feature names
+                if len(feature_names) != len(feature_importance):
+                    print(f"Warning: Feature name count mismatch. Expected {len(feature_importance)}, got {len(feature_names)}")
+                    print(f"Continuous: {len(self.settings.CONTINUOUS_FEATURES) if self.settings.CONTINUOUS_FEATURES else 0}")
+                    print(f"Binned (encoded): {len(ohe.get_feature_names_out()) if 'ohe' in locals() and ohe else 0}")
+                    print(f"Binary: {len(FEATURE_BINARY) if 'FEATURE_BINARY' in locals() else 0}")
+                    
+                    # Fallback with meaningful generic names
                     feature_names = [f'feature_{i}' for i in range(len(feature_importance))]
-            except:
+                    
+            except Exception as e:
+                print(f"Error creating feature names: {e}")
                 # Ultimate fallback
                 feature_names = [f'feature_{i}' for i in range(len(feature_importance))]
                 
@@ -721,6 +865,9 @@ class ReportingPipeline:
                 # Lift chart
                 self._write_lift_chart(f)
                 
+                # # Training convergence
+                # self._write_training_convergence(f)
+                
                 # Summary
                 self._write_benchmark_summary_section(f)
                 
@@ -1045,10 +1192,10 @@ class ReportingPipeline:
                     y_prob = np.array(test_predictions['y_prob'])
                     
                     # Calculate cumulative accuracy
-                    accuracy, volumes = self._calculate_cumulative_accuracy(y_true, y_prob)
+                    accuracy, volumes, predicted_accuracy = self._calculate_cumulative_accuracy(y_true, y_prob)
                     
-                    f.write("Top %  | Accuracy | Volume  | Chart\n")
-                    f.write("-------|----------|---------|" + "-" * 35 + "\n")
+                    f.write("Top %  | E(Accuracy)  | Accuracy | Volume  | Chart\n")
+                    f.write("-------|--------|----------|---------|" + "-" * 35 + "\n")
                     
                     # Display results
                     max_acc = max(accuracy)
@@ -1058,6 +1205,7 @@ class ReportingPipeline:
                         percentile = (i + 1) * 10
                         acc = accuracy[i]
                         vol = volumes[i]
+                        pred_acc = predicted_accuracy[i]
                         
                         # Create bar chart
                         bar_length = int((acc - 50) / (max_acc - 50) * chart_width) if max_acc > 50 else 0
@@ -1067,11 +1215,11 @@ class ReportingPipeline:
                         # Format accuracy with color coding
                         acc_str = self._format_percentage(acc/100, use_emoji=True)
                         
-                        f.write(f"{percentile:4d}%  | {acc_str:8s} | {vol:7,} | {bar}\n")
+                        f.write(f"{percentile:4d}%  | {pred_acc:5.1f}% | {acc_str:8s} | {vol:7,} | {bar}\n")
                         
                     # Baseline reference
                     baseline_acc = y_true.mean() * 100
-                    f.write("-------|----------|---------|" + "-" * 35 + "\n")
+                    f.write("-------|--------|----------|---------|" + "-" * 35 + "\n")
                     f.write(f"Baseline (home wins): {baseline_acc:.1f}%\n")
                     f.write(f"Overall model accuracy: {accuracy[-1]:.1f}%\n")
                     
@@ -1154,6 +1302,7 @@ class ReportingPipeline:
         
         accuracy = []
         volume = []
+        predicted_accuracy = []
         
         for percentile in range(1, percentiles + 1):
             # Use exact percentiles to ensure we include all samples at 100%
@@ -1174,7 +1323,11 @@ class ReportingPipeline:
             accuracy.append(acc * 100)  # percent
             volume.append(len(y_top))
             
-        return accuracy, volume
+            # Calculate predicted accuracy: for each prediction, use the higher of prob or (1-prob)
+            pred_acc = np.where(prob_top >= 0.5, prob_top, 1 - prob_top).mean() * 100
+            predicted_accuracy.append(pred_acc)
+            
+        return accuracy, volume, predicted_accuracy
         
     def _export_metrics_csv(self) -> str:
         """Export model metrics to CSV format."""

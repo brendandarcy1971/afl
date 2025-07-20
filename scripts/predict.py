@@ -1,0 +1,281 @@
+#!/usr/bin/env python3
+"""
+AFL Prediction Script - Simple prediction pipeline with model predictions.
+"""
+
+import sys
+import argparse
+from pathlib import Path
+
+# Add project root to path
+project_root = Path(__file__).parent.parent
+sys.path.append(str(project_root))
+
+from pipelines.simple_prediction_pipeline import SimplePredictionPipeline
+from src.data_processing.feature_engineering.team_features import TeamFeatureEngineer
+from config.settings import Settings
+
+def generate_prediction_xdf():
+    """Generate prediction features and save to CSV."""
+    
+    # AFL Round fixture - July 17-20
+    suggested_matches = [
+        # Thursday, Jul 17
+        ("Essendon", "Greater Western Sydney", "Docklands"),  # Marvel Stadium = Docklands
+        
+        # Friday, Jul 18  
+        ("Brisbane Lions", "Western Bulldogs", "Gabba"),
+        
+        # Saturday, Jul 19
+        ("Hawthorn", "Port Adelaide", "Bellerive Oval"),  # UTAS Stadium = Bellerive Oval
+        ("Sydney", "North Melbourne", "S.C.G."),  # SCG
+        ("Carlton", "Melbourne", "M.C.G."),  # MCG
+        ("West Coast", "Richmond", "Perth Stadium"),  # Optus Stadium = Perth Stadium
+        
+        # Sunday, Jul 20
+        ("Geelong", "St Kilda", "Kardinia Park"),  # GMHBA Stadium = Kardinia Park
+        ("Collingwood", "Fremantle", "M.C.G."),  # MCG
+        ("Adelaide", "Gold Coast", "Adelaide Oval")
+    ]
+    
+    print("Generating prediction xdf from AFL fixture...")
+    print(f"Matches to predict: {len(suggested_matches)}")
+    
+    # Show the matches
+    print("\nFixture:")
+    for i, (home, away, venue) in enumerate(suggested_matches, 1):
+        print(f"{i:2d}. {home} vs {away} @ {venue}")
+    
+    # Initialize feature engineer
+    feature_engineer = TeamFeatureEngineer()
+    
+    # Generate prediction features
+    target_round = 1001  # Next round to predict
+    prediction_df = feature_engineer.engineer_prediction_features(
+        target_round=target_round,
+        suggested_matches=suggested_matches,
+        save=False  # We'll save manually
+    )
+    
+    # Save to processed directory as CSV
+    settings = Settings()
+    output_path = settings.PROCESSED_VERSION_DIR / "xdf_prediction.csv"
+    
+    prediction_df.to_csv(output_path, index=False)
+    print(f"\n✅ Prediction xdf saved to: {output_path}")
+    
+    # Print summary
+    print(f"\nPrediction Summary:")
+    print(f"- Matches predicted: {len(prediction_df)}")
+    print(f"- Target round: {target_round}")
+    print(f"- Features generated: {len(prediction_df.columns)}")
+    
+    # Show the data
+    print(f"\nPrediction Features:")
+    print("="*100)
+    
+    # Show key columns
+    display_cols = ['home_team', 'away_team', 'venue', 'net_fantasy6', 
+                   'net_disposal6', 'net_team_won', 'away_team_travel']
+    
+    print(prediction_df[display_cols].to_string(index=False))
+    
+    # Show feature ranges
+    print(f"\nFeature Ranges:")
+    print("-"*40)
+    diff_columns = ['net_fantasy6', 'net_disposal6', 'net_inexperience', 'net_team_won', 
+                   'net_team_margin', 'net_team_more_shots', 'net_team_shot_margin']
+    
+    for col in diff_columns:
+        if col in prediction_df.columns:
+            min_val = prediction_df[col].min()
+            max_val = prediction_df[col].max()
+            print(f"{col:<20}: {min_val:>8.1f} to {max_val:>8.1f}")
+    
+    print(f"\nTravel teams: {prediction_df['away_team_travel'].sum()}")
+    
+    # Generate comprehensive report that includes both features and predictions
+    print("\n🔮 Generating predictions for comprehensive report...")
+    
+    # Use the simple prediction pipeline to get both features and predictions
+    from pipelines.simple_prediction_pipeline import SimplePredictionPipeline
+    
+    try:
+        # Initialize pipeline and get predictions
+        pipeline = SimplePredictionPipeline()
+        result = pipeline.predict_matches(suggested_matches, target_round=target_round, save_report=False)
+        
+        predictions = result['predictions']
+        
+        # Generate comprehensive report that includes features + predictions
+        comprehensive_report = pipeline.generate_prediction_report(
+            predictions, prediction_df, "New Round", target_round
+        )
+        
+        # Save comprehensive report
+        report_filename = "new_round_comprehensive_report"
+        report_path = pipeline.save_report_to_file(comprehensive_report, report_filename)
+        
+        print(f"📄 Comprehensive report saved to: {report_path}")
+        
+    except Exception as e:
+        print(f"⚠️  Could not generate predictions for report: {e}")
+        print("📄 Saving features-only report instead...")
+        
+        # Fall back to features-only report
+        from pathlib import Path
+        from datetime import datetime
+        
+        lines = []
+        lines.append("AFL New Round Prediction Features Report")
+        lines.append("=" * 80)
+        lines.append(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+        lines.append("")
+        lines.append("Prediction Summary:")
+        lines.append(f"- Matches predicted: {len(prediction_df)}")
+        lines.append(f"- Target round: {target_round}")
+        lines.append(f"- Features generated: {len(prediction_df.columns)}")
+        lines.append("")
+        lines.append("Prediction Features:")
+        lines.append("=" * 100)
+        lines.append(prediction_df[display_cols].to_string(index=False))
+        lines.append("")
+        lines.append("Feature Ranges:")
+        lines.append("-" * 40)
+        for col in diff_columns:
+            if col in prediction_df.columns:
+                min_val = prediction_df[col].min()
+                max_val = prediction_df[col].max()
+                lines.append(f"{col:<20}: {min_val:>8.1f} to {max_val:>8.1f}")
+        lines.append("")
+        lines.append(f"Travel teams: {prediction_df['away_team_travel'].sum()}")
+        
+        # Save fallback report
+        reports_dir = Path(__file__).parent.parent / "reports"
+        reports_dir.mkdir(exist_ok=True)
+        
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        report_path = reports_dir / f"new_round_features_report_{timestamp}.txt"
+        
+        with open(report_path, 'w', encoding='utf-8') as f:
+            f.write("\n".join(lines))
+        
+        print(f"📄 Features-only report saved to: {report_path}")
+    
+    return prediction_df
+
+def predict_matches(matches=None, round_name="new round", save_results=True):
+    """
+    Simple match prediction function using the prediction pipeline.
+    
+    Args:
+        matches: List of (home_team, away_team, venue) tuples
+        round_name: Name for the round
+        save_results: Whether to save results to CSV
+    
+    Returns:
+        DataFrame with predictions
+    """
+    
+    # Use default fixture if no matches provided
+    if matches is None:
+        # Default AFL fixture (simplified - just team, opponent, venue)
+        matches = [
+            ("Essendon", "Greater Western Sydney", "Docklands"),
+            ("Brisbane Lions", "Western Bulldogs", "Gabba"),
+            ("Hawthorn", "Port Adelaide", "Bellerive Oval"),
+            ("Sydney", "North Melbourne", "S.C.G."),
+            ("Carlton", "Melbourne", "M.C.G."),
+            ("West Coast", "Richmond", "Perth Stadium"),
+            ("Geelong", "St Kilda", "Kardinia Park"),
+            ("Collingwood", "Fremantle", "M.C.G."),
+            ("Adelaide", "Gold Coast", "Adelaide Oval")
+        ]
+    
+    print(f"🏈 Predicting {len(matches)} matches for {round_name}")
+    print("-" * 50)
+    
+    # Show fixture
+    for i, (home, away, venue) in enumerate(matches, 1):
+        print(f"{i:2d}. {home} vs {away} @ {venue}")
+    print()
+    
+    # Initialize pipeline and predict
+    try:
+        pipeline = SimplePredictionPipeline()
+        result = pipeline.predict_matches(matches)
+        
+        predictions = result['predictions']
+        features = result['features']
+        target_round = result['target_round']
+        
+        # Generate and show formatted summary
+        summary = pipeline.format_predictions(predictions, round_name)
+        print(summary)
+        
+        # Generate detailed report
+        report = pipeline.generate_prediction_report(predictions, features, round_name, target_round)
+        
+        # Save if requested
+        if save_results:
+            # Save predictions CSV
+            filename = f"{round_name.lower().replace(' ', '_')}_predictions.csv"
+            pipeline.save_predictions(predictions, filename)
+            
+            # Save detailed report to reports folder
+            report_filename = f"{round_name.lower().replace(' ', '_')}_complete_report"
+            pipeline.save_report_to_file(report, report_filename)
+        
+        return predictions
+        
+    except Exception as e:
+        print(f"❌ Prediction failed: {e}")
+        return None
+
+def main():
+    """Main entry point with command line arguments."""
+    parser = argparse.ArgumentParser(
+        description="AFL Match Prediction Tool",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+  python scripts/predict.py                    # Generate features only (legacy mode)
+  python scripts/predict.py --predict         # Generate match predictions
+  python scripts/predict.py --features        # Generate features only
+  python scripts/predict.py --predict --round "Round 20"  # Custom round name
+        """
+    )
+    
+    # Mode selection
+    parser.add_argument('--predict', action='store_true',
+                        help='Generate match predictions with probabilities')
+    parser.add_argument('--features', action='store_true',
+                        help='Generate prediction features (xdf) only')
+    parser.add_argument('--round', type=str, default="Round 19",
+                        help='Name for the round being predicted')
+    parser.add_argument('--no-save', action='store_true',
+                        help='Do not save results to CSV')
+    
+    args = parser.parse_args()
+    
+    # Default behavior (no arguments) - legacy mode
+    if not args.predict and not args.features:
+        print("🔧 Legacy mode: Generating prediction features (xdf)...")
+        generate_prediction_xdf()
+        return
+    
+    # Features mode
+    if args.features:
+        print("🔧 Generating prediction features (xdf)...")
+        generate_prediction_xdf()
+        return
+    
+    # Prediction mode
+    if args.predict:
+        predict_matches(
+            round_name=args.round,
+            save_results=not args.no_save
+        )
+
+if __name__ == "__main__":
+    main()

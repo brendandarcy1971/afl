@@ -22,13 +22,16 @@ class TrainingPipeline:
     
     def __init__(self, use_cross_validation: bool = False, cv_type: str = "stratified"):
         self.settings = Settings()
-        self.scaler = StandardScaler()
-        self.ohe = OneHotEncoder(drop='first', sparse_output=False)
+        self.scaler = StandardScaler()  # For continuous features
+        self.ohe = OneHotEncoder(drop='first', sparse_output=False)  # For binned features
         self.model = None
         self.evaluator = ModelEvaluator()
         self.use_cross_validation = use_cross_validation
         self.cv_type = cv_type
         self.cv_results = None
+        
+        # Validate feature configuration on initialization
+        self.settings.validate_feature_config()
     
     def load_data(self):
         """Load feature and target data."""
@@ -48,55 +51,85 @@ class TrainingPipeline:
         return x_filtered, y_filtered
     
     def prepare_features(self, x: pd.DataFrame) -> pd.DataFrame:
-        """Prepare features for modeling - FIXED to bin raw values."""
-        print("Preparing features...")
+        """Prepare features with flexible continuous/binned configuration."""
+        print("Preparing features with mixed continuous/binned approach...")
         
-        # Extract continuous and binary features
-        # Data is already filtered, so no need to filter again
+        # Extract all continuous and binary features
         x_cont = x[FEATURE_CONTINUOUS]
         x_bin = x[FEATURE_BINARY].fillna(0).astype(int)
         
-        # *** CRITICAL FIX: Bin RAW continuous features BEFORE any scaling ***
-        custom_bins = self.settings.CUSTOM_BINS
-        bin_labels = self.settings.BIN_LABELS
+        # Split continuous features based on configuration
+        continuous_features = self.settings.CONTINUOUS_FEATURES
+        binned_features = self.settings.BINNED_FEATURES
         
-        print(f"Binning raw feature values...")
-        print(f"Sample raw values: {x_cont.iloc[0].to_dict()}")
+        print(f"Keeping {len(continuous_features)} features continuous: {continuous_features}")
+        print(f"Binning {len(binned_features)} features: {binned_features}")
         
-        # Apply binning to RAW continuous features
-        x_cont_with_bins = x_cont.copy()
-        for col in FEATURE_CONTINUOUS:
-            x_cont_with_bins[f'{col}_binned'] = pd.cut(
-                x_cont_with_bins[col], 
-                bins=custom_bins, 
-                labels=bin_labels
+        feature_components = []
+        
+        # Process continuous features (keep as-is, optionally scale)
+        if continuous_features:
+            x_continuous = x_cont[continuous_features]
+            
+            if self.settings.SCALE_CONTINUOUS:
+                print("Scaling continuous features...")
+                x_continuous_scaled = pd.DataFrame(
+                    self.scaler.fit_transform(x_continuous),
+                    columns=continuous_features,
+                    index=x_continuous.index
+                )
+                feature_components.append(x_continuous_scaled)
+                print(f"Continuous features scaled: {x_continuous_scaled.shape}")
+            else:
+                feature_components.append(x_continuous)
+                print(f"Continuous features (unscaled): {x_continuous.shape}")
+        
+        # Process binned features
+        if binned_features:
+            x_to_bin = x_cont[binned_features]
+            custom_bins = self.settings.CUSTOM_BINS
+            bin_labels = self.settings.BIN_LABELS
+            
+            print(f"Binning features with bins: {custom_bins}")
+            print(f"Sample raw values to bin: {x_to_bin.iloc[0].to_dict()}")
+            
+            # Apply binning to selected continuous features
+            x_cont_with_bins = x_to_bin.copy()
+            for col in binned_features:
+                x_cont_with_bins[f'{col}_binned'] = pd.cut(
+                    x_cont_with_bins[col], 
+                    bins=custom_bins, 
+                    labels=bin_labels
+                )
+            
+            # One-hot encode binned features
+            binned_cols = [f'{col}_binned' for col in binned_features]
+            x_binned_encoded = self.ohe.fit_transform(x_cont_with_bins[binned_cols])
+            
+            # Get actual feature names from the one-hot encoder
+            binned_feature_names = self.ohe.get_feature_names_out(binned_cols)
+            
+            X_binned_df = pd.DataFrame(
+                x_binned_encoded, 
+                columns=binned_feature_names, 
+                index=x_cont_with_bins.index
             )
+            
+            feature_components.append(X_binned_df)
+            print(f"Binned features one-hot encoded: {X_binned_df.shape}")
+            print(f"Binned feature names: {binned_feature_names}")
         
-        # Check binning results
-        print(f"Sample binned values: {x_cont_with_bins.iloc[0][[f'{col}_binned' for col in FEATURE_CONTINUOUS]].to_dict()}")
+        # Add binary features
+        feature_components.append(x_bin)
+        print(f"Binary features: {x_bin.shape}")
         
-        # One-hot encode binned features
-        binned_cols = [f'{col}_binned' for col in FEATURE_CONTINUOUS]
-        x_binned_encoded = self.ohe.fit_transform(x_cont_with_bins[binned_cols])
-        
-        # Get actual feature names from the one-hot encoder
-        binned_feature_names = self.ohe.get_feature_names_out(binned_cols)
-        
-        print(f"One-hot encoded shape: {x_binned_encoded.shape}")
-        print(f"Expected feature names: {len(binned_feature_names)}")
-        print(f"Actual feature names: {binned_feature_names}")
-        
-        X_binned_df = pd.DataFrame(
-            x_binned_encoded, 
-            columns=binned_feature_names, 
-            index=x_cont_with_bins.index
-        )
-        
-        # Combine with binary features
-        X = pd.concat([X_binned_df, x_bin], axis=1)
+        # Combine all feature types
+        X = pd.concat(feature_components, axis=1)
         
         print(f"Final feature matrix shape: {X.shape}")
-        print(f"Final feature columns: {X.columns.tolist()}")
+        print(f"Feature breakdown: {len(continuous_features) if continuous_features else 0} continuous + "
+              f"{len(binned_feature_names) if binned_features else 0} binned + "
+              f"{len(x_bin.columns)} binary = {X.shape[1]} total")
         
         return X, None
     
@@ -160,11 +193,17 @@ class TrainingPipeline:
             json.dump(test_predictions, f)
         print(f"Test predictions saved to: {test_pred_path}")
         
-        # Save the fitted OneHotEncoder for prediction consistency
+        # Save the fitted preprocessors for prediction consistency
         import joblib
         ohe_path = self.settings.PROCESSED_VERSION_DIR / "ohe.pkl"
         joblib.dump(self.ohe, ohe_path)
         print(f"OneHotEncoder saved to: {ohe_path}")
+        
+        # Save scaler if continuous features were scaled
+        if self.settings.CONTINUOUS_FEATURES and self.settings.SCALE_CONTINUOUS:
+            scaler_path = self.settings.PROCESSED_VERSION_DIR / "scaler.pkl"
+            joblib.dump(self.scaler, scaler_path)
+            print(f"StandardScaler saved to: {scaler_path}")
         
         return self.model, metrics
     

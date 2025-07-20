@@ -24,8 +24,14 @@ class TeamFeatureEngineer:
             with open(lookup_path, "r") as f:
                 self.round_match_lookup = json.load(f)
     
-    def get_team_outcome(self, mdf: pd.DataFrame, team: str, rid: int, n: int = 6) -> pd.Series:
-        """Calculate team's recent performance metrics."""
+    def get_team_outcome(self, mdf: pd.DataFrame, team: str, rid: int, n: int = None, decay_factor: float = None) -> pd.Series:
+        """Calculate team's recent performance metrics with exponential decay weighting."""
+        # Use config defaults if not provided
+        if n is None:
+            n = self.settings.ROLLING_WINDOW
+        if decay_factor is None:
+            decay_factor = self.settings.DECAY_FACTOR
+            
         mdf_sorted = mdf.sort_values('rid')
         
         # Get past games
@@ -37,13 +43,22 @@ class TeamFeatureEngineer:
             (past_games['team_2_team_name'] == team)
         ].tail(n)
         
+        # Create exponential weights (most recent game gets highest weight)
+        num_games = len(team_games)
+        if num_games > 0:
+            weights = [decay_factor ** (num_games - 1 - i) for i in range(num_games)]
+        else:
+            weights = []
+        
         # Initialize metrics
         wins = 0
         total_margin = 0
         shot_advantage_count = 0
         total_shot_margin = 0
         
-        for _, row in team_games.iterrows():
+        for i, (_, row) in enumerate(team_games.iterrows()):
+            weight = weights[i]  # Get weight for this game
+            
             if row['team_1_team_name'] == team:
                 # Team is home
                 team_score = row['team_1_final_goals'] * 6 + row['team_1_final_behinds']
@@ -57,14 +72,14 @@ class TeamFeatureEngineer:
                 team_shots = row['team_2_final_goals'] + row['team_2_final_behinds']
                 opp_shots = row['team_1_final_goals'] + row['team_1_final_behinds']
             
-            # Calculate metrics
+            # Apply weighted calculations
             if team_score > opp_score:
-                wins += 1
-            total_margin += (team_score - opp_score)
+                wins += weight
+            total_margin += (team_score - opp_score) * weight
             
             if team_shots > opp_shots:
-                shot_advantage_count += 1
-            total_shot_margin += (team_shots - opp_shots)
+                shot_advantage_count += weight
+            total_shot_margin += (team_shots - opp_shots) * weight
         
         return pd.Series({
             'gid': rid,
@@ -253,10 +268,12 @@ class TeamFeatureEngineer:
             
             # Get team match outcomes using historical data
             home_outcome = self.get_team_outcome(
-                mdf[mdf['rid'] <= latest_round], home_team, latest_round + 1
+                mdf[mdf['rid'] <= latest_round], home_team, latest_round + 1,
+                n=self.settings.ROLLING_WINDOW, decay_factor=self.settings.DECAY_FACTOR
             )
             away_outcome = self.get_team_outcome(
-                mdf[mdf['rid'] <= latest_round], away_team, latest_round + 1
+                mdf[mdf['rid'] <= latest_round], away_team, latest_round + 1,
+                n=self.settings.ROLLING_WINDOW, decay_factor=self.settings.DECAY_FACTOR
             )
             
             # Calculate away team travel

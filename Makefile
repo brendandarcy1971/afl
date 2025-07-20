@@ -32,7 +32,7 @@ process:
 	python scripts/process_data.py
 
 train:
-	python pipelines/training_pipeline.py
+	python3 pipelines/training_pipeline.py
 
 train-cv:
 	python scripts/train_cv.py

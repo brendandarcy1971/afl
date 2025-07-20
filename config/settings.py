@@ -31,12 +31,12 @@ class Settings:
     RANDOM_STATE = 42
     TEST_SIZE = 0.2
     CV_FOLDS = 5
-    L1_REGULARIZATION = 0.5  # L1 penalty strength for feature stability
+    L1_REGULARIZATION = 0.1  # L1 penalty strength for feature stability
     
     # Logistic model hyperparameters
-    LEARNING_RATE = 0.001  # eta: gradient descent step size
-    BATCH_SIZE = 128  # mini-batch size for training
-    MAX_ITERATIONS = 10000  # tau_max: maximum training iterations
+    LEARNING_RATE = 0.01  # eta: gradient descent step size
+    BATCH_SIZE = 256  # mini-batch size for training
+    MAX_ITERATIONS = 1000  # tau_max: maximum training iterations
     CONFIDENCE_PERCENTILE = 0.2  # percentage of most confident predictions to use for gradient
     
     # Cross-validation settings
@@ -46,9 +46,9 @@ class Settings:
     CV_CONFIDENCE_LEVEL = 0.95
     
     # Processing settings
-    MIN_YEAR_FILTER = 2004
+    MIN_YEAR_FILTER = 1995
     MAX_GAMES_INEXPERIENCE = 50
-    ROLLING_WINDOW = 6
+    ROLLING_WINDOW = 20
     
     # Feature engineering
     FANTASY_SCORE_WEIGHTS = {
@@ -62,9 +62,31 @@ class Settings:
         'percentage_of_game_played': 0.1
     }
     
-    # Binning settings
+    # Feature processing settings
+    # Define which continuous features to keep continuous vs bin
+    CONTINUOUS_FEATURES = [
+        'net_fantasy6',      # Performance metrics work better as continuous
+        'net_disposal6',     # Smooth linear relationships expected
+        'net_inexperience',     # Threshold effects (rookies vs veterans)
+    ]
+    
+    BINNED_FEATURES = [
+        'net_team_won',         # Natural breakpoints (0,1,2,3+ wins)
+        'net_team_margin',      # Good/bad form thresholds
+        'net_team_more_shots',  # Count-based with clear levels
+        'net_team_shot_margin'  # Performance tier effects
+    ]
+    
+    # Binning settings for features that will be binned
     CUSTOM_BINS = [-float('inf'), -2, -0.6, 0, 0.6, 2, float('inf')]
     BIN_LABELS = ['extreme_neg', 'very_neg', 'neg', 'pos', 'very_pos', 'extreme_pos']
+    
+    # Feature scaling for continuous features
+    SCALE_CONTINUOUS = True  # Whether to standardize continuous features
+    
+    # Team outcome weighting
+    USE_EXPONENTIAL_DECAY = True   # Use exponential decay for recent game weighting
+    DECAY_FACTOR = 0.9             # Decay factor: higher = less decay (0.5 = aggressive, 0.9 = gentle)
     
     # File formats
     PARQUET_ENGINE = "fastparquet"
@@ -91,3 +113,34 @@ class Settings:
         ]
         for directory in directories:
             directory.mkdir(parents=True, exist_ok=True)
+    
+    @classmethod
+    def validate_feature_config(cls):
+        """Validate that feature configuration is consistent."""
+        # Import here to avoid circular imports
+        from .columns import FEATURE_CONTINUOUS
+        
+        all_configured = set(cls.CONTINUOUS_FEATURES + cls.BINNED_FEATURES)
+        all_available = set(FEATURE_CONTINUOUS)
+        
+        # Check for missing features
+        missing = all_available - all_configured
+        if missing:
+            raise ValueError(f"Features not configured for continuous/binned: {missing}")
+        
+        # Check for extra features
+        extra = all_configured - all_available
+        if extra:
+            raise ValueError(f"Configured features not in FEATURE_CONTINUOUS: {extra}")
+        
+        # Check for overlaps
+        overlap = set(cls.CONTINUOUS_FEATURES) & set(cls.BINNED_FEATURES)
+        if overlap:
+            raise ValueError(f"Features configured as both continuous and binned: {overlap}")
+        
+        print(f"✅ Feature configuration valid:")
+        print(f"   Continuous features: {len(cls.CONTINUOUS_FEATURES)}")
+        print(f"   Binned features: {len(cls.BINNED_FEATURES)}")
+        print(f"   Total configured: {len(all_configured)}/{len(all_available)}")
+        
+        return True
