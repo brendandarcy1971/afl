@@ -500,7 +500,10 @@ def generate_comprehensive_report(prediction_df, model, components):
     lines.append("")
     
     # Feature impact analysis for each match
-    for i, (_, row) in enumerate(results.iterrows(), 1):
+    # IMPORTANT: Keep track of original indices to match with correct feature data
+    original_indices = results.index.tolist()
+    
+    for i, (orig_idx, row) in enumerate(results.iterrows(), 1):
         lines.append(f"MATCH {i}: {row['home_team']} vs {row['away_team']}")
         lines.append("-" * 60)
         lines.append(f"Venue: {row['venue']}")
@@ -509,13 +512,13 @@ def generate_comprehensive_report(prediction_df, model, components):
         lines.append("")
         
         lines.append("Feature Impact Analysis:")
-        lines.append("-" * 70)
-        lines.append(f"{'Feature':<25} {'Raw Value':<12} {'Bin/Type':<12} {'Coef':<10} {'Impact':<10}")
-        lines.append("-" * 70)
+        lines.append("-" * 85)
+        lines.append(f"{'Feature':<35} {'Raw Value':<15} {'Type':<12} {'Coef':<10} {'Impact':<10}")
+        lines.append("-" * 85)
         
         if coefficients is not None:
-            # Get the feature values for this match and apply PolynomialFeatures transformation
-            match_features_raw = X.iloc[i-1].values.reshape(1, -1)
+            # Use the original index to get the correct feature data
+            match_features_raw = X.iloc[orig_idx].values.reshape(1, -1)
             
             # Apply the same transformation as the model pipeline
             poly_features_step = model.steps[0][1]
@@ -524,37 +527,108 @@ def generate_comprehensive_report(prediction_df, model, components):
             # Now the coefficients align with transformed features
             total_logit = 0.0  # No separate intercept
             
+            # Try to get actual feature names from the preprocessing pipeline
+            feature_names = []
+            
+            # Reconstruct the full preprocessing to get feature names
+            try:
+                from config import Settings
+                settings = Settings()
+                
+                # Get the same preprocessing that was used during training
+                continuous_features = getattr(settings, 'CONTINUOUS_FEATURES', [])
+                binned_features = getattr(settings, 'BINNED_FEATURES', [])
+                
+                # Start with bias term from PolynomialFeatures
+                feature_names.append("bias_intercept")
+                
+                # Add continuous features
+                for feat in continuous_features:
+                    if feat in X.columns:
+                        feature_names.append(feat)
+                
+                # Add binned features (one-hot encoded)
+                if components.get('ohe') and binned_features:
+                    try:
+                        # Get the bin labels and categories from the one-hot encoder
+                        for i, feat in enumerate(binned_features):
+                            if i < len(components['ohe'].categories_):
+                                categories = components['ohe'].categories_[i]
+                                # Skip first category due to drop='first'
+                                for cat in categories[1:]:
+                                    feature_names.append(f"{feat}_binned_{cat}")
+                    except Exception as e:
+                        print(f"Could not get binned feature names: {e}")
+                
+                # Add binary features
+                binary_features = ['away_team_travel']
+                for feat in binary_features:
+                    if feat in X.columns:
+                        feature_names.append(feat)
+                        
+            except Exception as e:
+                print(f"Could not reconstruct feature names: {e}")
+                # Fallback to generic names
+                feature_names = [f"feature_{i}" for i in range(len(coefficients.flatten()))]
+            
+            # Ensure we have enough feature names
+            while len(feature_names) < len(coefficients.flatten()):
+                feature_names.append(f"feature_{len(feature_names)}")
+            
+            print(f"Reconstructed {len(feature_names)} feature names for {len(coefficients.flatten())} coefficients")
+            
             # Calculate feature impacts using transformed features
             active_features = []
             for j, (coef, value) in enumerate(zip(coefficients.flatten(), match_features_transformed)):
                 impact = coef * value
                 total_logit += impact
                 
-                if abs(impact) > 0.001:  # Only show features with meaningful impact
-                    if j == 0:
-                        # First feature is bias from PolynomialFeatures
-                        feature_name = "(bias/intercept)"
+                if abs(impact) > 0.01:  # Lower threshold to catch more features
+                    # Get the feature name
+                    feature_name = feature_names[j] if j < len(feature_names) else f"feature_{j}"
+                    
+                    if j == 0 or feature_name == "bias_intercept":
+                        # Bias/intercept
                         bin_type = "constant"
                         raw_val = "1.0"
+                        original_raw_val = 1.0
+                    elif "_binned_" in feature_name:
+                        # Binned categorical feature
+                        bin_type = "binned"
+                        original_raw_val = value
+                        
+                        # For binned features, show what raw value triggered this bin
+                        base_feature = feature_name.split('_binned_')[0]
+                        if base_feature in prediction_df.columns:
+                            base_raw_val = prediction_df.iloc[orig_idx][base_feature]
+                            if value > 0:  # Only show raw value if this bin is active
+                                raw_val = f"{value:.0f} (from {base_raw_val:.1f})"
+                            else:
+                                raw_val = f"{value:.0f}"
+                        else:
+                            raw_val = f"{value:.1f}"
                     else:
-                        # Map back to original feature names
-                        orig_idx = j - 1  # Subtract 1 for bias term
-                        feature_name = f"feature_{orig_idx}"
-                        if orig_idx < len(X.columns):
-                            feature_name = X.columns[orig_idx]
-                        bin_type = "active"
-                        raw_val = f"{value:.1f}" if abs(value) > 0.1 else f"{value:.4f}"
+                        # Continuous feature
+                        bin_type = "continuous"
+                        if feature_name in prediction_df.columns:
+                            original_raw_val = prediction_df.iloc[orig_idx][feature_name]
+                            raw_val = f"{original_raw_val:.1f}" if abs(original_raw_val) > 0.1 else f"{original_raw_val:.4f}"
+                        else:
+                            original_raw_val = value
+                            raw_val = f"{value:.1f}" if abs(value) > 0.1 else f"{value:.4f}"
                     
-                    active_features.append((feature_name, raw_val, bin_type, f"{coef:.4f}", f"{impact:+.4f}"))
+                    active_features.append((feature_name, raw_val, bin_type, f"{coef:.4f}", f"{impact:+.4f}", original_raw_val))
             
             # Sort by absolute impact
             active_features.sort(key=lambda x: abs(float(x[4])), reverse=True)
             
             # Show top contributing features
-            for feature_name, raw_val, bin_type, coef, impact in active_features[:6]:
-                lines.append(f"{feature_name:<25} {raw_val:<12} {bin_type:<12} {coef:<10} {impact:<10}")
+            for feature_name, raw_val, bin_type, coef, impact, _ in active_features[:8]:
+                # Truncate long feature names for better formatting
+                display_name = feature_name if len(feature_name) <= 34 else feature_name[:31] + "..."
+                lines.append(f"{display_name:<35} {raw_val:<15} {bin_type:<12} {coef:<10} {impact:<10}")
             
-            lines.append("-" * 70)
+            lines.append("-" * 85)
             lines.append(f"Total Logit Score: {total_logit:.4f}")
             
             # Calculate probability from logit score using sigmoid function
@@ -568,9 +642,17 @@ def generate_comprehensive_report(prediction_df, model, components):
             if active_features:
                 lines.append("")
                 lines.append("Top Contributing Features:")
-                for feature_name, raw_val, bin_type, coef, impact in active_features[:3]:
+                for feature_name, raw_val, bin_type, coef, impact, original_raw_val in active_features[:3]:
                     direction = "Home" if float(impact) > 0 else "Away"
-                    lines.append(f"  {feature_name}: {impact} → {direction}")
+                    # Show feature interpretation
+                    if feature_name.startswith('net_') and feature_name != 'net_inexperience':
+                        if original_raw_val > 0:
+                            team_favored = "Home" if float(impact) > 0 else "Away"
+                        else:
+                            team_favored = "Away" if float(impact) > 0 else "Home"
+                        lines.append(f"  {feature_name}: {impact} → {direction} (raw: {original_raw_val:.1f} favors {team_favored})")
+                    else:
+                        lines.append(f"  {feature_name}: {impact} → {direction}")
         
         else:
             lines.append("Model coefficients not available for detailed analysis")
