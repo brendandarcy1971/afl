@@ -164,7 +164,7 @@ def generate_prediction_xdf():
     
     return prediction_df
 
-def predict_matches(matches=None, round_name="new round", save_results=True):
+def predict_matches(matches=None, round_name="new round", save_results=True, target_round=None):
     """
     Simple match prediction function using the prediction pipeline.
     
@@ -172,6 +172,7 @@ def predict_matches(matches=None, round_name="new round", save_results=True):
         matches: List of (home_team, away_team, venue) tuples
         round_name: Name for the round
         save_results: Whether to save results to CSV
+        target_round: Round number to predict (None = auto-detect)
     
     Returns:
         DataFrame with predictions
@@ -203,7 +204,7 @@ def predict_matches(matches=None, round_name="new round", save_results=True):
     # Initialize pipeline and predict
     try:
         pipeline = SimplePredictionPipeline()
-        result = pipeline.predict_matches(matches)
+        result = pipeline.predict_matches(matches, target_round=target_round)
         
         predictions = result['predictions']
         features = result['features']
@@ -251,8 +252,10 @@ Examples:
                         help='Generate match predictions with probabilities')
     parser.add_argument('--features', action='store_true',
                         help='Generate prediction features (xdf) only')
-    parser.add_argument('--round', type=str, default="Round 19",
+    parser.add_argument('--round', type=str, default="next round",
                         help='Name for the round being predicted')
+    parser.add_argument('--target-round', type=int, default=None,
+                        help='Target round number (default: auto-detect latest + 1)')
     parser.add_argument('--no-save', action='store_true',
                         help='Do not save results to CSV')
     
@@ -274,7 +277,8 @@ Examples:
     if args.predict:
         predict_matches(
             round_name=args.round,
-            save_results=not args.no_save
+            save_results=not args.no_save,
+            target_round=args.target_round
         )
 
 if __name__ == "__main__":

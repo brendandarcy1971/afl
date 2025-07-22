@@ -78,8 +78,9 @@ class Settings:
     ]
     
     # Binning settings for features that will be binned
-    CUSTOM_BINS = [-float('inf'), -2, -0.6, 0, 0.6, 2, float('inf')]
-    BIN_LABELS = ['extreme_neg', 'very_neg', 'neg', 'pos', 'very_pos', 'extreme_pos']
+    # Note: 'pos' bin (0, 0.6] had zero observations in training data, so was dropped by OneHotEncoder
+    CUSTOM_BINS = [-float('inf'), -2, -0.6, 0.6, 2, float('inf')]
+    BIN_LABELS = ['extreme_neg', 'very_neg', 'neg', 'very_pos', 'extreme_pos']
     
     # Feature scaling for continuous features
     SCALE_CONTINUOUS = True  # Whether to standardize continuous features

@@ -150,13 +150,13 @@ class SimplePredictionPipeline:
         
         return X
     
-    def predict_matches(self, matches, target_round=1001, save_report=True):
+    def predict_matches(self, matches, target_round=None, save_report=True):
         """
         Predict outcomes for a list of matches.
         
         Args:
             matches: List of (home_team, away_team, venue) tuples
-            target_round: Round number to use for predictions
+            target_round: Round number to use for predictions (None = auto-detect latest + 1)
             save_report: Whether to generate and save detailed report
             
         Returns:
@@ -164,6 +164,17 @@ class SimplePredictionPipeline:
         """
         if not self.model:
             raise RuntimeError("Model not loaded")
+        
+        # Auto-detect target round if not provided
+        if target_round is None:
+            import pandas as pd
+            pldf_path = self.settings.PROCESSED_VERSION_DIR / "pldf_processed.parquet"
+            if not pldf_path.exists():
+                raise FileNotFoundError(f"Player data not found at {pldf_path}")
+            pldf = pd.read_parquet(pldf_path)
+            latest_round = pldf['rid'].max()
+            target_round = latest_round + 1
+            print(f"🔍 Auto-detected latest round: {latest_round}, predicting round {target_round}")
         
         # Generate features for the matches
         print(f"📊 Generating features for {len(matches)} matches...")
@@ -402,7 +413,7 @@ class SimplePredictionPipeline:
                 
                 lines.append("Feature Impact Analysis:")
                 lines.append("-" * 70)
-                lines.append(f"{'Feature':<25} {'Raw Value':<12} {'Bin/Type':<15} {'Coef':<10} {'Impact':<10}")
+                lines.append(f"{'Feature':<25} {'Scaled Value':<12} {'Bin/Type':<15} {'Coef':<10} {'Impact':<10}")
                 lines.append("-" * 70)
                 
                 # Track total impact
@@ -420,7 +431,7 @@ class SimplePredictionPipeline:
                     total_impact += impact
                     
                     # Only show features with meaningful impact
-                    if abs(impact) > 0.001 and feature_val > 0:
+                    if abs(impact) > 0.001:
                         # Try to map back to original feature
                         if i-1 < len(feature_names):  # -1 because poly adds bias at index 0
                             feat_name = feature_names[i-1]
@@ -428,7 +439,7 @@ class SimplePredictionPipeline:
                             # Parse binned feature names
                             original_feat = None
                             bin_label = "active"
-                            raw_value = ""
+                            scaled_value = f"{feature_val:.3f}"
                             
                             from config import FEATURE_CONTINUOUS, FEATURE_BINARY
                             
@@ -437,23 +448,25 @@ class SimplePredictionPipeline:
                                 if feat_name.startswith(f"{base_feat}_binned_"):
                                     original_feat = base_feat
                                     bin_label = feat_name.replace(f"{base_feat}_binned_", "")
-                                    if base_feat in feat_row:
-                                        raw_value = f"{feat_row[base_feat]:.1f}"
                                     break
                             
                             # Check if it's a binary feature
                             if not original_feat and feat_name in FEATURE_BINARY:
                                 original_feat = feat_name
                                 bin_label = "binary"
-                                if feat_name in feat_row:
-                                    raw_value = f"{feat_row[feat_name]:.0f}"
+                                scaled_value = f"{feature_val:.0f}"
+                            
+                            # Check if it's a continuous feature (not binned)
+                            if not original_feat and feat_name in FEATURE_CONTINUOUS:
+                                original_feat = feat_name
+                                bin_label = "continuous"
                             
                             # Display the feature
                             display_name = (original_feat or feat_name)[:23]
                             impact_str = f"{impact:+.4f}"
                             coef_str = f"{coef:.4f}"
                             
-                            lines.append(f"{display_name:<25} {raw_value:<12} {bin_label:<15} {coef_str:<10} {impact_str:<10}")
+                            lines.append(f"{display_name:<25} {scaled_value:<12} {bin_label:<15} {coef_str:<10} {impact_str:<10}")
                             significant_features.append((display_name, impact))
                 
                 # Add bias term
@@ -517,15 +530,16 @@ def predict_default_fixture():
     target_round = result['target_round']
     
     # Format and display results
-    summary = pipeline.format_predictions(predictions, "Round 19")
+    round_name = f"Round {target_round}"
+    summary = pipeline.format_predictions(predictions, round_name)
     print(summary)
     
     # Generate detailed report
-    report = pipeline.generate_prediction_report(predictions, features, "Round 19", target_round)
+    report = pipeline.generate_prediction_report(predictions, features, round_name, target_round)
     
     # Save results
-    pipeline.save_predictions(predictions, "round_19_predictions.csv")
-    pipeline.save_report_to_file(report, "round_19_report")
+    pipeline.save_predictions(predictions, f"round_{target_round}_predictions.csv")
+    pipeline.save_report_to_file(report, f"round_{target_round}_report")
     
     return predictions
 
