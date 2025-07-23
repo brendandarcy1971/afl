@@ -133,13 +133,13 @@ class TrainingPipeline:
         
         return X, None
     
-    def train_model(self, X: pd.DataFrame, y: np.ndarray):
+    def train_model(self, X: pd.DataFrame, y: np.ndarray, x_original: pd.DataFrame):
         """Train the logistic regression model."""
         print("Training model...")
         
-        # Split data
-        X_train, X_test, y_train, y_test = train_test_split(
-            X, y, 
+        # Split data - preserve indices to map back to match IDs
+        X_train, X_test, y_train, y_test, idx_train, idx_test = train_test_split(
+            X, y, X.index,
             test_size=self.settings.TEST_SIZE, 
             stratify=y, 
             random_state=self.settings.RANDOM_STATE
@@ -173,14 +173,18 @@ class TrainingPipeline:
             y_train
         )
         
-        # Save test predictions for lift chart
+        # Save test predictions for lift chart with match IDs
         y_proba = self.model.predict_proba(X_test.values)
         if y_proba.ndim == 1:
             y_proba_list = y_proba.tolist()
         else:
             y_proba_list = y_proba[:, 1].tolist()
+        
+        # Map test indices back to match IDs
+        test_match_ids = x_original.loc[idx_test, 'mid'].tolist()
             
         test_predictions = {
+            'mid': test_match_ids,
             'y_true': y_test.tolist(),
             'y_prob': y_proba_list,
             'y_pred': self.model.predict(X_test.values).tolist()
@@ -261,7 +265,7 @@ class TrainingPipeline:
             cv_pipeline.save_cv_results()
         
         # Train model on full dataset (or regular train/test split)
-        model, metrics = self.train_model(X, y_array)
+        model, metrics = self.train_model(X, y_array, x_filtered)
         
         # Enhance metrics with CV results if available
         if self.cv_results:

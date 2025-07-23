@@ -1,8 +1,12 @@
 """Model utility functions and evaluation metrics."""
 
 import numpy as np
-import matplotlib.pyplot as plt
 from sklearn.metrics import accuracy_score, log_loss
+try:
+    import matplotlib.pyplot as plt
+    HAS_MATPLOTLIB = True
+except ImportError:
+    HAS_MATPLOTLIB = False
 from scipy import stats
 from typing import Dict, List, Tuple, Any, Optional
 
@@ -50,6 +54,10 @@ class ModelEvaluator:
                           save_path: str = None,
                           percentiles: int = 10) -> None:
         """Plot cumulative accuracy chart with volume."""
+        if not HAS_MATPLOTLIB:
+            print("Matplotlib not available, skipping chart generation")
+            return
+            
         accuracy_values, volumes = self.calculate_cumulative_accuracy(y_true, y_prob, percentiles)
         percentiles_range = np.arange(1, percentiles + 1) * (100 / percentiles)
         

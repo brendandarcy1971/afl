@@ -6,6 +6,7 @@ AFL Prediction Script - Simple prediction pipeline with model predictions.
 import sys
 import argparse
 from pathlib import Path
+import pandas as pd
 
 # Add project root to path
 project_root = Path(__file__).parent.parent
@@ -15,28 +16,93 @@ from pipelines.simple_prediction_pipeline import SimplePredictionPipeline
 from src.data_processing.feature_engineering.team_features import TeamFeatureEngineer
 from config.settings import Settings
 
-def generate_prediction_xdf():
+def load_matches_for_round(rid: int):
+    """Load matches for a specific round from match data."""
+    try:
+        settings = Settings()
+        mdf = pd.read_parquet(settings.PROCESSED_VERSION_DIR / "mdf_processed.parquet")
+        
+        # Filter matches for the specified round
+        round_matches = mdf[mdf['rid'] == rid].copy()
+        
+        if round_matches.empty:
+            return None, None
+        
+        # Sort by mid to ensure consistent ordering
+        round_matches = round_matches.sort_values('mid')
+        
+        suggested_matches = []
+        match_details = []
+        
+        for _, match in round_matches.iterrows():
+            # Extract match details (team_1 is home, team_2 is away)
+            home_team = match['team_1_team_name']
+            away_team = match['team_2_team_name'] 
+            venue = match['venue']
+            mid = match['mid']
+            
+            # Create suggested_matches format
+            suggested_match = (home_team, away_team, venue)
+            suggested_matches.append(suggested_match)
+            
+            # Store additional details
+            match_details.append({
+                'mid': mid,
+                'home_team': home_team,
+                'away_team': away_team,
+                'venue': venue,
+                'rid': rid
+            })
+        
+        return suggested_matches, match_details
+        
+    except Exception as e:
+        print(f"Warning: Could not load matches for round {rid}: {e}")
+        return None, None
+
+def generate_prediction_xdf(target_round=None):
     """Generate prediction features and save to CSV."""
     
-    # AFL Round fixture - July 17-20
-    suggested_matches = [
-        # Thursday, Jul 17
-        ("Essendon", "Greater Western Sydney", "Docklands"),  # Marvel Stadium = Docklands
-        
-        # Friday, Jul 18  
-        ("Brisbane Lions", "Western Bulldogs", "Gabba"),
-        
-        # Saturday, Jul 19
-        ("Hawthorn", "Port Adelaide", "Bellerive Oval"),  # UTAS Stadium = Bellerive Oval
-        ("Sydney", "North Melbourne", "S.C.G."),  # SCG
-        ("Carlton", "Melbourne", "M.C.G."),  # MCG
-        ("West Coast", "Richmond", "Perth Stadium"),  # Optus Stadium = Perth Stadium
-        
-        # Sunday, Jul 20
-        ("Geelong", "St Kilda", "Kardinia Park"),  # GMHBA Stadium = Kardinia Park
-        ("Collingwood", "Fremantle", "M.C.G."),  # MCG
-        ("Adelaide", "Gold Coast", "Adelaide Oval")
-    ]
+    # Auto-detect latest round and predict next round (if not specified)
+    settings = Settings()
+    pldf = pd.read_parquet(settings.PROCESSED_VERSION_DIR / "pldf_processed.parquet")
+    latest_round = pldf['rid'].max()
+    
+    if target_round is None:
+        target_round = latest_round + 1
+        print(f"Latest round in data: {latest_round}")
+        print(f"Auto-detected target round: {target_round}")
+    else:
+        print(f"Latest round in data: {latest_round}")
+        print(f"Using specified target round: {target_round}")
+    
+    # Try to load matches from data for the target round
+    suggested_matches, match_details = load_matches_for_round(target_round)
+    
+    if suggested_matches is None:
+        print(f"⚠️  No matches found for round {target_round} in data, using default fixture...")
+        # Default AFL Round fixture - July 17-20 (fallback)
+        suggested_matches = [
+            # Thursday, Jul 17
+            ("Essendon", "Greater Western Sydney", "Docklands"),  # Marvel Stadium = Docklands
+            
+            # Friday, Jul 18  
+            ("Brisbane Lions", "Western Bulldogs", "Gabba"),
+            
+            # Saturday, Jul 19
+            ("Hawthorn", "Port Adelaide", "Bellerive Oval"),  # UTAS Stadium = Bellerive Oval
+            ("Sydney", "North Melbourne", "S.C.G."),  # SCG
+            ("Carlton", "Melbourne", "M.C.G."),  # MCG
+            ("West Coast", "Richmond", "Perth Stadium"),  # Optus Stadium = Perth Stadium
+            
+            # Sunday, Jul 20
+            ("Geelong", "St Kilda", "Kardinia Park"),  # GMHBA Stadium = Kardinia Park
+            ("Collingwood", "Fremantle", "M.C.G."),  # MCG
+            ("Adelaide", "Gold Coast", "Adelaide Oval")
+        ]
+        match_details = None
+    else:
+        print(f"✅ Loaded {len(suggested_matches)} matches from data for round {target_round}")
     
     print("Generating prediction xdf from AFL fixture...")
     print(f"Matches to predict: {len(suggested_matches)}")
@@ -44,13 +110,16 @@ def generate_prediction_xdf():
     # Show the matches
     print("\nFixture:")
     for i, (home, away, venue) in enumerate(suggested_matches, 1):
-        print(f"{i:2d}. {home} vs {away} @ {venue}")
+        if match_details and i <= len(match_details):
+            mid = match_details[i-1]['mid']
+            print(f"{i:2d}. {home} vs {away} @ {venue} (mid: {mid})")
+        else:
+            print(f"{i:2d}. {home} vs {away} @ {venue}")
     
     # Initialize feature engineer
     feature_engineer = TeamFeatureEngineer()
     
     # Generate prediction features
-    target_round = 1001  # Next round to predict
     prediction_df = feature_engineer.engineer_prediction_features(
         target_round=target_round,
         suggested_matches=suggested_matches,
@@ -180,18 +249,28 @@ def predict_matches(matches=None, round_name="new round", save_results=True, tar
     
     # Use default fixture if no matches provided
     if matches is None:
-        # Default AFL fixture (simplified - just team, opponent, venue)
-        matches = [
-            ("Essendon", "Greater Western Sydney", "Docklands"),
-            ("Brisbane Lions", "Western Bulldogs", "Gabba"),
-            ("Hawthorn", "Port Adelaide", "Bellerive Oval"),
-            ("Sydney", "North Melbourne", "S.C.G."),
-            ("Carlton", "Melbourne", "M.C.G."),
-            ("West Coast", "Richmond", "Perth Stadium"),
-            ("Geelong", "St Kilda", "Kardinia Park"),
-            ("Collingwood", "Fremantle", "M.C.G."),
-            ("Adelaide", "Gold Coast", "Adelaide Oval")
-        ]
+        # If target_round is specified, try to load matches from data
+        if target_round is not None:
+            loaded_matches, match_details = load_matches_for_round(target_round)
+            if loaded_matches is not None:
+                matches = loaded_matches
+                print(f"✅ Loaded {len(matches)} matches from data for round {target_round}")
+            else:
+                print(f"⚠️  No matches found for round {target_round} in data, using default fixture...")
+        
+        # Use default fixture if still no matches
+        if matches is None:
+            matches = [
+                ("Essendon", "Greater Western Sydney", "Docklands"),
+                ("Brisbane Lions", "Western Bulldogs", "Gabba"),
+                ("Hawthorn", "Port Adelaide", "Bellerive Oval"),
+                ("Sydney", "North Melbourne", "S.C.G."),
+                ("Carlton", "Melbourne", "M.C.G."),
+                ("West Coast", "Richmond", "Perth Stadium"),
+                ("Geelong", "St Kilda", "Kardinia Park"),
+                ("Collingwood", "Fremantle", "M.C.G."),
+                ("Adelaide", "Gold Coast", "Adelaide Oval")
+            ]
     
     print(f"🏈 Predicting {len(matches)} matches for {round_name}")
     print("-" * 50)
@@ -226,6 +305,11 @@ def predict_matches(matches=None, round_name="new round", save_results=True, tar
             # Save detailed report to reports folder
             report_filename = f"{round_name.lower().replace(' ', '_')}_complete_report"
             pipeline.save_report_to_file(report, report_filename)
+            
+            # Also save features to xdf_prediction.csv (same as --features mode)
+            xdf_output_path = Settings().PROCESSED_VERSION_DIR / "xdf_prediction.csv"
+            features.to_csv(xdf_output_path, index=False)
+            print(f"✅ Features also saved to: {xdf_output_path}")
         
         return predictions
         
@@ -270,7 +354,7 @@ Examples:
     # Features mode
     if args.features:
         print("🔧 Generating prediction features (xdf)...")
-        generate_prediction_xdf()
+        generate_prediction_xdf(target_round=args.target_round)
         return
     
     # Prediction mode
