@@ -31,14 +31,21 @@ class Settings:
     RANDOM_STATE = 42
     TEST_SIZE = 0.2
     CV_FOLDS = 5
-    L1_REGULARIZATION = 0.1  # L1 penalty strength for feature stability
-    
+    L1_REGULARIZATION = 0.01  # L1 penalty strength for feature stability
+    L2_INTERCEPT = 0.01  # L2 penalty for intercept (prevents unbounded growth)
+
     # Logistic model hyperparameters
     LEARNING_RATE = 0.01  # eta: gradient descent step size
-    BATCH_SIZE = 256  # mini-batch size for training
-    MAX_ITERATIONS = 1000  # tau_max: maximum training iterations
+    BATCH_SIZE = 512  # mini-batch size for training (optimal from tuning)
+    MAX_ITERATIONS = 5000  # tau_max: maximum training iterations
     CONFIDENCE_PERCENTILE = 0.2  # percentage of most confident predictions to use for gradient
-    
+
+    # Calibration settings
+    ENABLE_CALIBRATION = True  # Master switch for probability calibration
+    CALIBRATION_METHOD = 'isotonic'  # Options: 'platt', 'isotonic', 'both'
+    CALIBRATION_CV_FOLDS = 5  # Cross-validation folds for calibration
+    CALIBRATION_VALIDATION_SIZE = 0.2  # Holdout for calibration training
+
     # Cross-validation settings
     CV_TYPE = "stratified"  # Options: "standard", "stratified", "timeseries"
     CV_SHUFFLE = True
@@ -65,32 +72,69 @@ class Settings:
     # Feature processing settings
     # Define which continuous features to keep continuous vs bin
     CONTINUOUS_FEATURES = [
+
+    ]
+
+    BINNED_FEATURES = [
         'net_fantasy6',      # Performance metrics work better as continuous
         'net_disposal6',     # Smooth linear relationships expected
         'net_inexperience',     # Threshold effects (rookies vs veterans)
-    ]
-    
-    BINNED_FEATURES = [
         'net_team_won',         # Natural breakpoints (0,1,2,3+ wins)
         'net_team_margin',      # Good/bad form thresholds
         'net_team_more_shots',  # Count-based with clear levels
-        'net_team_shot_margin'  # Performance tier effects
+        'net_team_shot_margin',  # Performance tier effects
+        'net_advantage_count'   # Count of metrics favoring home team (-6 to +6)
     ]
-    
-    # Binning settings for features that will be binned
-    # Note: 'pos' bin (0, 0.6] had zero observations in training data, so was dropped by OneHotEncoder
+
+    # Add z-score features to binning if enabled
+    @classmethod
+    def get_binned_features(cls):
+        """Get list of features to bin, including z-scores if enabled."""
+        binned = cls.BINNED_FEATURES.copy()
+
+        if cls.USE_ZSCORE_FEATURES:
+            # Add all z-score features to binning
+            binned.extend([
+                'z_home_fantasy6', 'z_away_fantasy6',
+                'z_home_disposal6', 'z_away_disposal6',
+                'z_home_inexperience', 'z_away_inexperience',
+                'z_home_team_won', 'z_away_team_won',
+                'z_home_team_margin', 'z_away_team_margin',
+                'z_home_team_more_shots', 'z_away_team_more_shots',
+                'z_home_team_shot_margin', 'z_away_team_shot_margin',
+            ])
+
+        return binned
+
+    # Binning strategy
+    BINNING_METHOD = 'quantile'  # Options: 'fixed', 'quantile'
+    N_QUANTILE_BINS = 5  # Number of bins for quantile-based binning
+
+    # Legacy fixed bins (only used if BINNING_METHOD = 'fixed')
     CUSTOM_BINS = [-float('inf'), -2, -0.6, 0.6, 2, float('inf')]
     BIN_LABELS = ['extreme_neg', 'very_neg', 'neg', 'very_pos', 'extreme_pos']
-    
+
+    # Ordinal encoding for bins (preserves ordering and symmetry)
+    BIN_ORDINAL_MAP = {
+        'extreme_neg': -2,
+        'very_neg': -1,
+        'neg': 0,
+        'very_pos': 1,
+        'extreme_pos': 2
+    }
+
     # Feature scaling for continuous features
     SCALE_CONTINUOUS = True  # Whether to standardize continuous features
-    
+
+    # Z-score feature configuration
+    USE_ZSCORE_FEATURES = True  # Set to True to enable experimental z-score features
+
     # Team outcome weighting
     USE_EXPONENTIAL_DECAY = True   # Use exponential decay for recent game weighting
     DECAY_FACTOR = 0.9             # Decay factor: higher = less decay (0.5 = aggressive, 0.9 = gentle)
     
     # File formats
-    PARQUET_ENGINE = "fastparquet"
+    PARQUET_ENGINE = "pyarrow"  # Changed from fastparquet (not installed)
     CSV_ENCODING = "utf-8"
     
     @classmethod

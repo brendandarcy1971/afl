@@ -26,13 +26,12 @@ def parse_args():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  python scripts/combined_report.py                    # Full pipeline (default)
-  python scripts/combined_report.py --skip-training   # Skip training, use existing model
-  python scripts/combined_report.py --skip-tuning     # Skip hyperparameter tuning
-  python scripts/combined_report.py --only-benchmark  # Only benchmark report
-  python scripts/combined_report.py --only-detailed   # Only detailed report
-  python scripts/combined_report.py --reports-only    # Skip training and tuning
-  python scripts/combined_report.py --only-benchmark --skip-tuning  # Benchmark only, skip tuning
+  python3 scripts/report.py                    # Full pipeline (train + tune + report)
+  python3 scripts/report.py --skip-training   # Skip training, use existing model
+  python3 scripts/report.py --skip-tuning     # Skip hyperparameter tuning
+  python3 scripts/report.py --reports-only    # Skip training and tuning, generate report only
+
+Note: Benchmark report has been deprecated. Only detailed reports are generated.
         """
     )
     
@@ -44,13 +43,8 @@ Examples:
     parser.add_argument('--reports-only', action='store_true',
                         help='Skip training and tuning, only generate reports')
     
-    # Report type options  
-    parser.add_argument('--only-benchmark', action='store_true',
-                        help='Generate only benchmark report (no detailed report)')
-    parser.add_argument('--only-detailed', action='store_true',
-                        help='Generate only detailed report (no benchmark)')
-    parser.add_argument('--no-combine', action='store_true',
-                        help='Don\'t create combined report file')
+    # Report type options (benchmark report deprecated - only detailed report available)
+    # Keeping --only-detailed for backwards compatibility but it's now the default
     
     return parser.parse_args()
 
@@ -71,8 +65,8 @@ def main():
     sys.path.append(str(project_root))
     
     try:
-        from pipelines.reporting_pipeline import ReportingPipeline
-        from pipelines.training_pipeline import TrainingPipeline
+        from scripts.utils.reporting_pipeline import ReportingPipeline
+        from scripts.utils.training_pipeline import TrainingPipeline
         
         # Training phase
         if not args.reports_only and not args.skip_training:
@@ -94,82 +88,34 @@ def main():
         elif args.skip_tuning or args.reports_only:
             print(f"{YELLOW}⏭️  Skipping hyperparameter tuning{NC}")
         
-        # Report generation phase
+        # Report generation phase (benchmark report deprecated, only detailed report)
         pipeline = ReportingPipeline()
-        benchmark_results = None
-        detailed_results = None
-        
-        # Generate benchmark report
-        if not args.only_detailed:
-            print(f"{CYAN}Generating benchmark report...{NC}")
-            benchmark_results = pipeline.run(['benchmark'])
-            
-            if benchmark_results['status'] != 'success':
-                print(f"\n❌ Benchmark report generation failed: {benchmark_results.get('error', 'Unknown error')}")
-                sys.exit(1)
-        
-        # Generate detailed report  
-        if not args.only_benchmark:
-            print(f"{CYAN}Generating detailed report...{NC}")
-            detailed_results = pipeline.run(['detailed'])
-            
-            if detailed_results['status'] != 'success':
-                print(f"\n❌ Detailed report generation failed: {detailed_results.get('error', 'Unknown error')}")
-                sys.exit(1)
-        
-        # Combine reports (unless disabled)
-        combined_report_path = None
-        if not args.no_combine and benchmark_results and detailed_results:
-            print(f"{CYAN}Combining reports...{NC}")
-            combined_report_path = pipeline.reports_dir / f'combined_report_{pipeline.timestamp}.txt'
-            
-            with open(combined_report_path, 'w') as combined_file:
-                # Write benchmark report
-                if 'benchmark' in benchmark_results['reports']:
-                    benchmark_path = benchmark_results['reports']['benchmark']
-                    with open(benchmark_path, 'r') as benchmark_file:
-                        combined_file.write(benchmark_file.read())
-                
-                # Add separator
-                combined_file.write("\n\n")
-                combined_file.write("=" * 80 + "\n")
-                combined_file.write("APPENDIX: DETAILED MODEL ANALYSIS\n")
-                combined_file.write("=" * 80 + "\n\n")
-                
-                # Write detailed report
-                if 'detailed' in detailed_results['reports']:
-                    detailed_path = detailed_results['reports']['detailed']
-                    with open(detailed_path, 'r') as detailed_file:
-                        combined_file.write(detailed_file.read())
-        
+
+        print(f"{CYAN}Generating detailed model report...{NC}")
+        detailed_results = pipeline.run(['detailed'])
+
+        if detailed_results['status'] != 'success':
+            print(f"\n❌ Detailed report generation failed: {detailed_results.get('error', 'Unknown error')}")
+            sys.exit(1)
+
         # Show results
         print(f"\n✅ Report generation complete!")
-        if benchmark_results:
-            print(f"📁 Benchmark report: {benchmark_results['reports'].get('benchmark', 'N/A')}")
-        if detailed_results:
-            print(f"📁 Detailed report: {detailed_results['reports'].get('detailed', 'N/A')}")
-        if combined_report_path:
-            print(f"📁 Combined report: {combined_report_path}")
-        
+        print(f"📁 Detailed report: {detailed_results['reports'].get('detailed', 'N/A')}")
+
         # Summary
         print(f"\n{GREEN}📊 Report Summary:{NC}")
         if not args.reports_only and not args.skip_training:
             print(f"  ✅ Model trained with new hyperparameters")
         if not args.reports_only and not args.skip_tuning:
             print(f"  ✅ Hyperparameter tuning completed")
-        if benchmark_results:
-            print(f"  ✅ Benchmark analysis generated")
-        if detailed_results:
-            print(f"  ✅ Detailed model analysis generated")
-        if combined_report_path:
-            print(f"  ✅ Combined comprehensive report created")
+        print(f"  ✅ Detailed model analysis generated")
             
     except Exception as e:
         print(f"\n❌ Report generation failed: {e}")
         sys.exit(1)
     
     print()
-    print(f"{GREEN}✅ Training and combined report generation complete!{NC}")
+    print(f"{GREEN}✅ Training and report generation complete!{NC}")
 
 if __name__ == "__main__":
     main()

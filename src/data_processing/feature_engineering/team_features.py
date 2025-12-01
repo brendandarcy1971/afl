@@ -154,18 +154,43 @@ class TeamFeatureEngineer:
         
         # Combine home and away features
         xdf = x_home_df.merge(x_away_df, on=['rid', 'mid'], suffixes=('_home', '_away'))
-        
+
         # Calculate differentials
-        diff_columns = ['fantasy6', 'disposal6', 'inexperience', 'team_won', 
+        diff_columns = ['fantasy6', 'disposal6', 'inexperience', 'team_won',
                        'team_margin', 'team_more_shots', 'team_shot_margin']
-        
+
         for col in diff_columns:
             xdf[f'net_{col}'] = xdf[f'{col}_home'] - xdf[f'{col}_away']
-        
-        # Keep only necessary columns
-        keep_cols = ['rid', 'mid'] + [f'net_{col}' for col in diff_columns]
+
+        # Calculate advantage count for training data
+        print("Calculating advantage count feature...")
+
+        # Metrics to count (exclude inexperience as it's inverse)
+        count_metrics = ['fantasy6', 'disposal6', 'team_won', 'team_margin', 'team_more_shots', 'team_shot_margin']
+
+        advantage_counts = []
+        for idx, row in xdf.iterrows():
+            advantage_count = 0
+            for metric in count_metrics:
+                net_value = row[f'net_{metric}']
+                if net_value > 0:
+                    advantage_count += 1
+                elif net_value < 0:
+                    advantage_count -= 1
+            advantage_counts.append(advantage_count)
+
+        xdf['net_advantage_count'] = advantage_counts
+
+        # Keep necessary columns (including raw home/away values for z-score calculation)
+        keep_cols = ['rid', 'mid'] + [f'net_{col}' for col in diff_columns] + ['net_advantage_count']
+
+        # Add raw home/away columns if z-scores are enabled
+        if self.settings.USE_ZSCORE_FEATURES:
+            for col in diff_columns:
+                keep_cols.extend([f'{col}_home', f'{col}_away'])
+
         xdf = xdf[keep_cols]
-        
+
         # Add travel feature
         xdf = xdf.merge(mdf[["mid", "away_team_travel"]], on="mid", how="left")
         
@@ -173,7 +198,146 @@ class TeamFeatureEngineer:
         xdf = xdf.drop_duplicates(subset='mid', keep='first').reset_index(drop=True)
         
         return xdf
-    
+
+    def _calculate_z_scores(self, xdf: pd.DataFrame, mdf: pd.DataFrame) -> pd.DataFrame:
+        """
+        Calculate rolling z-scores for home and away team metrics using a fixed window.
+
+        Z-scores measure absolute team performance relative to league average over
+        the last ROLLING_WINDOW rounds. Uses only previous matches to prevent data leakage.
+
+        Args:
+            xdf: Match features dataframe with home/away team metrics
+            mdf: Match dataframe with mid and rid for chronological ordering
+
+        Returns:
+            xdf with added z-score columns
+        """
+        print("Calculating z-score features with rolling window...")
+
+        base_metrics = [
+            'fantasy6', 'disposal6', 'inexperience',
+            'team_won', 'team_margin', 'team_more_shots', 'team_shot_margin'
+        ]
+
+        # Sort by round ID to ensure chronological order (rid should already be in xdf)
+        if 'rid' not in xdf.columns:
+            raise ValueError("xdf must contain 'rid' column for z-score calculation")
+
+        xdf_sorted = xdf.sort_values('rid').reset_index(drop=True)
+
+        # Calculate rounds window (approximate number of matches)
+        # Each round has ~9 matches, so ROLLING_WINDOW rounds ≈ 180 matches
+        rolling_window_matches = self.settings.ROLLING_WINDOW * 9
+
+        # Initialize z-score columns
+        for metric in base_metrics:
+            xdf_sorted[f'z_home_{metric}'] = 0.0
+            xdf_sorted[f'z_away_{metric}'] = 0.0
+
+        # Calculate rolling z-scores for each match
+        for metric in base_metrics:
+            print(f"  Processing {metric}...")
+
+            for i in range(len(xdf_sorted)):
+                # Determine window start (last N matches or all if fewer)
+                window_start = max(0, i - rolling_window_matches)
+
+                # Get values from the window (previous matches only)
+                if i > 0:
+                    window_home = xdf_sorted.loc[window_start:i-1, f'{metric}_home']
+                    window_away = xdf_sorted.loc[window_start:i-1, f'{metric}_away']
+
+                    # Pool home and away values for league-wide statistics
+                    all_values = pd.concat([window_home, window_away])
+
+                    # Calculate mean and std from window
+                    if len(all_values) > 0:
+                        mean_val = all_values.mean()
+                        std_val = all_values.std()
+
+                        # Handle constant values (std=0) or too few samples
+                        if std_val > 0 and not pd.isna(std_val) and len(all_values) >= 10:
+                            home_val = xdf_sorted.loc[i, f'{metric}_home']
+                            away_val = xdf_sorted.loc[i, f'{metric}_away']
+
+                            xdf_sorted.loc[i, f'z_home_{metric}'] = (home_val - mean_val) / std_val
+                            xdf_sorted.loc[i, f'z_away_{metric}'] = (away_val - mean_val) / std_val
+
+        # Restore original order by mid
+        xdf_result = xdf_sorted.sort_values('mid').reset_index(drop=True)
+
+        print(f"✅ Z-score features calculated using {self.settings.ROLLING_WINDOW}-round rolling window")
+        return xdf_result
+
+    def _calculate_z_scores_prediction(self, prediction_df: pd.DataFrame, mdf: pd.DataFrame, pldf: pd.DataFrame) -> pd.DataFrame:
+        """
+        Calculate z-scores for prediction using rolling window from historical data.
+
+        Uses the last ROLLING_WINDOW rounds of historical data to calculate
+        league statistics for z-score normalization.
+
+        Args:
+            prediction_df: Prediction features dataframe
+            mdf: Historical match dataframe
+            pldf: Historical player dataframe
+
+        Returns:
+            prediction_df with added z-score columns
+        """
+        print("Calculating z-scores for prediction using historical rolling window...")
+
+        base_metrics = [
+            'fantasy6', 'disposal6', 'inexperience',
+            'team_won', 'team_margin', 'team_more_shots', 'team_shot_margin'
+        ]
+
+        # Get latest round from historical data
+        latest_round = pldf['rid'].max()
+
+        # Calculate window for statistics (last ROLLING_WINDOW rounds)
+        rolling_window_rounds = self.settings.ROLLING_WINDOW
+        window_start_round = max(0, latest_round - rolling_window_rounds)
+
+        print(f"  Using rounds {window_start_round} to {latest_round} for z-score statistics")
+
+        # Load historical xdf to get home/away values
+        xdf_historical = pd.read_parquet(self.settings.PROCESSED_VERSION_DIR / 'xdf.parquet')
+
+        # xdf already has 'rid' column, no need to merge from mdf
+        # Filter to rolling window
+        xdf_window = xdf_historical[(xdf_historical['rid'] > window_start_round) &
+                                     (xdf_historical['rid'] <= latest_round)]
+
+        # Initialize z-score columns in prediction dataframe
+        for metric in base_metrics:
+            prediction_df[f'z_home_{metric}'] = 0.0
+            prediction_df[f'z_away_{metric}'] = 0.0
+
+        # Calculate league statistics from window and apply to predictions
+        for metric in base_metrics:
+            # Get home and away values from window
+            window_home = xdf_window[f'{metric}_home']
+            window_away = xdf_window[f'{metric}_away']
+
+            # Pool for league-wide statistics
+            all_values = pd.concat([window_home, window_away])
+
+            if len(all_values) > 0:
+                mean_val = all_values.mean()
+                std_val = all_values.std()
+
+                # Only calculate z-scores if we have enough data and variation
+                if std_val > 0 and not pd.isna(std_val) and len(all_values) >= 10:
+                    # Apply z-score transformation to prediction values
+                    prediction_df[f'z_home_{metric}'] = (prediction_df[f'{metric}_home'] - mean_val) / std_val
+                    prediction_df[f'z_away_{metric}'] = (prediction_df[f'{metric}_away'] - mean_val) / std_val
+
+                    print(f"  ✓ {metric}: mean={mean_val:.2f}, std={std_val:.2f} (from {len(all_values)} samples)")
+
+        print(f"✅ Z-score features calculated for predictions using {rolling_window_rounds}-round window")
+        return prediction_df
+
     def engineer_features(self, save: bool = True) -> pd.DataFrame:
         """Complete feature engineering pipeline."""
         # Load required data
@@ -195,7 +359,11 @@ class TeamFeatureEngineer:
         # Create match features
         print("Creating match features...")
         xdf = self.create_match_features(xldf, mdf)
-        
+
+        # Add z-score features if enabled
+        if self.settings.USE_ZSCORE_FEATURES:
+            xdf = self._calculate_z_scores(xdf, mdf)
+
         if save:
             # Save feature data
             print("Saving feature data...")
@@ -226,28 +394,212 @@ class TeamFeatureEngineer:
         """
         print(f"Creating prediction features for round {target_round}")
         print(f"Matches: {len(suggested_matches)}")
-        
-        # Get current team stats using non-lagged player data
-        player_transformer = PlayerTransformer()
-        pldf_current = player_transformer.transform_for_prediction(save=False)
-        
+
+        # Load processed player data (already has lag via shift(1))
+        # For Round N, the fantasy6/disposal6 values contain data from rounds N-6 to N-1
+        pldf_lagged = pd.read_parquet(
+            self.settings.PROCESSED_VERSION_DIR / "pldf_processed.parquet"
+        )
+
+        # Load lineup data to filter to only selected players
+        ldf = pd.read_parquet(
+            self.settings.PROCESSED_VERSION_DIR / "ldf_processed.parquet"
+        )
+
         # Load match data for team outcomes
         mdf = pd.read_parquet(self.settings.PROCESSED_VERSION_DIR / "mdf_processed.parquet")
-        
-        # Get latest round with data
-        latest_round = pldf_current['rid'].max()
-        print(f"Using data up to round {latest_round} for prediction")
-        
-        # Aggregate current team stats from latest round
-        latest_team_stats = (
-            pldf_current[pldf_current['rid'] == latest_round]
-            .groupby('team')[['fantasy6', 'disposal6', 'inexperience']]
-            .sum()
-            .reset_index()
-        )
-        
-        print(f"Team stats available for {len(latest_team_stats)} teams")
-        
+
+        # For Round N prediction: use Round N data from lagged file
+        # The lagged file at Round N already contains stats from N-1 and earlier (due to shift(1))
+        max_available_round = pldf_lagged['rid'].max()
+
+        # Determine if this is a future prediction (beyond historical data)
+        is_future_prediction = target_round > max_available_round
+
+        # If predicting a future round beyond available data, use the latest round's data
+        if is_future_prediction:
+            print(f"⚠️  Round {target_round} is beyond available data (max: {max_available_round})")
+            print(f"   Using latest round {max_available_round} data for predictions")
+            print(f"   🔮 FUTURE PREDICTION MODE: Will adjust features to include final round data")
+            data_round = max_available_round
+        else:
+            data_round = target_round
+
+        print(f"Predicting round {target_round} using lagged player data from round {data_round}")
+        if not is_future_prediction:
+            print(f"Player stats at round {data_round} contain rolling data from previous rounds (shift applied)")
+
+        # Get lineup data for the data round
+        round_lineups = ldf[ldf['rid'] == data_round]
+
+        if round_lineups.empty:
+            print(f"WARNING: No lineup data found for round {data_round}, falling back to all players")
+            # Fallback to old behavior if no lineup data
+            latest_team_stats = (
+                pldf_lagged[pldf_lagged['rid'] == data_round]
+                .groupby('team')[['fantasy6', 'disposal6', 'inexperience']]
+                .sum()
+                .reset_index()
+            )
+        else:
+            # Build team stats using only selected players from lineup
+            print(f"Using lineup data: {len(round_lineups)} teams with announced lineups")
+
+            team_stats_list = []
+            for _, lineup_row in round_lineups.iterrows():
+                team = lineup_row['team_name']
+                players_str = lineup_row['players']
+
+                # Parse lineup players (semicolon-separated)
+                lineup_players = [p.strip() for p in players_str.split(';')]
+
+                # Get player data for this team and round
+                team_pldf = pldf_lagged[
+                    (pldf_lagged['team'] == team) &
+                    (pldf_lagged['rid'] == data_round)
+                ]
+
+                # Create lowercase mapping for case-insensitive matching
+                pldf_name_map = {
+                    name.lower(): name
+                    for name in team_pldf['player_name'].tolist()
+                }
+                lineup_lower = {p.lower(): p for p in lineup_players}
+
+                # Filter to only selected players (case-insensitive match)
+                selected_players = [
+                    pldf_name_map[p_lower]
+                    for p_lower in lineup_lower.keys()
+                    if p_lower in pldf_name_map
+                ]
+
+                # Filter player data to selected lineup
+                selected_pldf = team_pldf[team_pldf['player_name'].isin(selected_players)]
+
+                # Aggregate stats for selected players only
+                team_stats = {
+                    'team': team,
+                    'fantasy6': selected_pldf['fantasy6'].sum(),
+                    'disposal6': selected_pldf['disposal6'].sum(),
+                    'inexperience': selected_pldf['inexperience'].sum()
+                }
+                team_stats_list.append(team_stats)
+
+                # Log matching info
+                if len(selected_players) < len(lineup_players):
+                    unmatched = [p for p in lineup_players if p.lower() not in pldf_name_map]
+                    print(f"  {team}: {len(selected_players)}/{len(lineup_players)} players matched (missing: {unmatched[:3]}...)")
+                else:
+                    print(f"  {team}: {len(selected_players)}/{len(lineup_players)} players matched")
+
+            latest_team_stats = pd.DataFrame(team_stats_list)
+
+            # For teams in suggested_matches without lineup data, use all players
+            teams_in_matches = set()
+            for home, away, _ in suggested_matches:
+                teams_in_matches.add(home)
+                teams_in_matches.add(away)
+
+            teams_with_lineups = set(round_lineups['team_name'].unique())
+            teams_without_lineups = teams_in_matches - teams_with_lineups
+
+            if teams_without_lineups:
+                print(f"  Adding stats for {len(teams_without_lineups)} teams without lineup data (using all players)")
+
+                # For each team, find their most recent round with data
+                fallback_stats_list = []
+                for team in teams_without_lineups:
+                    # Get all rounds for this team up to data_round, sorted descending
+                    team_rounds = pldf_lagged[pldf_lagged['team'] == team]['rid'].unique()
+                    team_rounds = sorted([r for r in team_rounds if r <= data_round], reverse=True)
+
+                    if team_rounds:
+                        most_recent_round = team_rounds[0]
+                        team_stats = (
+                            pldf_lagged[
+                                (pldf_lagged['team'] == team) &
+                                (pldf_lagged['rid'] == most_recent_round)
+                            ]
+                            [['fantasy6', 'disposal6', 'inexperience']]
+                            .sum()
+                        )
+                        fallback_stats_list.append({
+                            'team': team,
+                            'fantasy6': team_stats['fantasy6'],
+                            'disposal6': team_stats['disposal6'],
+                            'inexperience': team_stats['inexperience']
+                        })
+                        if most_recent_round != data_round:
+                            print(f"    {team}: using data from round {most_recent_round} (most recent available)")
+                    else:
+                        print(f"    WARNING: No data found for team {team}")
+
+                if fallback_stats_list:
+                    fallback_stats = pd.DataFrame(fallback_stats_list)
+                    latest_team_stats = pd.concat([latest_team_stats, fallback_stats], ignore_index=True)
+
+        print(f"Team stats available for {len(latest_team_stats)} teams (round {data_round} with lag)")
+
+        # For future predictions, adjust fantasy6 and disposal6 to include the final round
+        # Currently fantasy6 at round N = sum(rounds N-6 to N-1) due to shift(1)
+        # For future predictions, we want sum(rounds N-5 to N) to include the Grand Final
+        if is_future_prediction:
+            print(f"   📊 Adjusting rolling stats to include final round {data_round}...")
+
+            # We need to:
+            # 1. Add the current round's fantasy_score and disposal to the rolling sum
+            # 2. Subtract the oldest round's values (7 rounds back) to maintain window size
+
+            # Load the non-lagged player data to get current round scores
+            pldf_current = pldf_lagged.copy()  # Already has the data we need
+
+            # For each team in latest_team_stats, recalculate fantasy6 and disposal6
+            adjusted_teams = []
+            for _, team_row in latest_team_stats.iterrows():
+                team_name = team_row['team']
+
+                # Get all player data for this team at data_round
+                team_players = pldf_lagged[
+                    (pldf_lagged['team'] == team_name) &
+                    (pldf_lagged['rid'] == data_round)
+                ]
+
+                if not team_players.empty:
+                    # Current fantasy6 is sum(rounds N-6 to N-1)
+                    # We need to add round N and subtract round N-7
+                    current_round_fantasy = team_players['fantasy_score'].sum()
+                    current_round_disposal = team_players['disposals'].sum()
+
+                    # Get the round that's 7 rounds back (will be dropped from window)
+                    oldest_round = data_round - 6  # The 7th round back
+                    oldest_players = pldf_lagged[
+                        (pldf_lagged['team'] == team_name) &
+                        (pldf_lagged['rid'] == oldest_round)
+                    ]
+
+                    oldest_fantasy = oldest_players['fantasy_score'].sum() if not oldest_players.empty else 0
+                    oldest_disposal = oldest_players['disposals'].sum() if not oldest_players.empty else 0
+
+                    # Calculate adjusted values
+                    adjusted_fantasy6 = team_row['fantasy6'] + current_round_fantasy - oldest_fantasy
+                    adjusted_disposal6 = team_row['disposal6'] + current_round_disposal - oldest_disposal
+
+                    print(f"      {team_name}: fantasy6 {team_row['fantasy6']:.1f} → {adjusted_fantasy6:.1f} "
+                          f"(+{current_round_fantasy:.1f} -{oldest_fantasy:.1f})")
+
+                    adjusted_teams.append({
+                        'team': team_name,
+                        'fantasy6': adjusted_fantasy6,
+                        'disposal6': adjusted_disposal6,
+                        'inexperience': team_row['inexperience']  # No change
+                    })
+                else:
+                    # Keep original if no data found
+                    adjusted_teams.append(team_row.to_dict())
+
+            latest_team_stats = pd.DataFrame(adjusted_teams)
+            print(f"   ✅ Adjusted stats for {len(adjusted_teams)} teams to include final round")
+
         # Create prediction features for each suggested match
         prediction_rows = []
         for match_id, (home_team, away_team, venue) in enumerate(suggested_matches, 1):
@@ -266,43 +618,94 @@ class TeamFeatureEngineer:
             home_stats = home_stats.iloc[0]
             away_stats = away_stats.iloc[0]
             
-            # Get team match outcomes using historical data
+            # Get team match outcomes using historical data (up to round before target)
+            # For Round N, use match data from N-1 and earlier
             home_outcome = self.get_team_outcome(
-                mdf[mdf['rid'] <= latest_round], home_team, latest_round + 1,
+                mdf[mdf['rid'] < target_round], home_team, target_round,
                 n=self.settings.ROLLING_WINDOW, decay_factor=self.settings.DECAY_FACTOR
             )
             away_outcome = self.get_team_outcome(
-                mdf[mdf['rid'] <= latest_round], away_team, latest_round + 1,
+                mdf[mdf['rid'] < target_round], away_team, target_round,
                 n=self.settings.ROLLING_WINDOW, decay_factor=self.settings.DECAY_FACTOR
             )
             
             # Calculate away team travel
             away_team_travel = 1 if needs_travel.get(away_team, {}).get(venue, False) else 0
-            
+
+            # Calculate net features
+            net_fantasy6 = home_stats['fantasy6'] - away_stats['fantasy6']
+            net_disposal6 = home_stats['disposal6'] - away_stats['disposal6']
+            net_inexperience = home_stats['inexperience'] - away_stats['inexperience']
+            net_team_won = home_outcome['team_won'] - away_outcome['team_won']
+            net_team_margin = home_outcome['team_margin'] - away_outcome['team_margin']
+            net_team_more_shots = home_outcome['team_more_shots'] - away_outcome['team_more_shots']
+            net_team_shot_margin = home_outcome['team_shot_margin'] - away_outcome['team_shot_margin']
+
+            # Calculate advantage count: how many metrics favor home team
+            # Exclude net_inexperience (lower is better, so sign is reversed)
+            advantage_count = 0
+            if net_fantasy6 > 0: advantage_count += 1
+            elif net_fantasy6 < 0: advantage_count -= 1
+
+            if net_disposal6 > 0: advantage_count += 1
+            elif net_disposal6 < 0: advantage_count -= 1
+
+            if net_team_won > 0: advantage_count += 1
+            elif net_team_won < 0: advantage_count -= 1
+
+            if net_team_margin > 0: advantage_count += 1
+            elif net_team_margin < 0: advantage_count -= 1
+
+            if net_team_more_shots > 0: advantage_count += 1
+            elif net_team_more_shots < 0: advantage_count -= 1
+
+            if net_team_shot_margin > 0: advantage_count += 1
+            elif net_team_shot_margin < 0: advantage_count -= 1
+
             # Create synthetic match ID for this prediction
             synthetic_mid = target_round * 1000 + match_id
-            
-            # Create prediction feature row
+
+            # Create prediction feature row (include raw home/away values for z-score calculation)
             row = {
                 'rid': target_round,
                 'mid': synthetic_mid,
                 'home_team': home_team,
-                'away_team': away_team, 
+                'away_team': away_team,
                 'venue': venue,
-                'net_fantasy6': home_stats['fantasy6'] - away_stats['fantasy6'],
-                'net_disposal6': home_stats['disposal6'] - away_stats['disposal6'],
-                'net_inexperience': home_stats['inexperience'] - away_stats['inexperience'],
-                'net_team_won': home_outcome['team_won'] - away_outcome['team_won'],
-                'net_team_margin': home_outcome['team_margin'] - away_outcome['team_margin'],
-                'net_team_more_shots': home_outcome['team_more_shots'] - away_outcome['team_more_shots'],
-                'net_team_shot_margin': home_outcome['team_shot_margin'] - away_outcome['team_shot_margin'],
-                'away_team_travel': away_team_travel
+                'net_fantasy6': net_fantasy6,
+                'net_disposal6': net_disposal6,
+                'net_inexperience': net_inexperience,
+                'net_team_won': net_team_won,
+                'net_team_margin': net_team_margin,
+                'net_team_more_shots': net_team_more_shots,
+                'net_team_shot_margin': net_team_shot_margin,
+                'away_team_travel': away_team_travel,
+                'net_advantage_count': advantage_count,
+                # Raw home/away values for z-score calculation
+                'fantasy6_home': home_stats['fantasy6'],
+                'fantasy6_away': away_stats['fantasy6'],
+                'disposal6_home': home_stats['disposal6'],
+                'disposal6_away': away_stats['disposal6'],
+                'inexperience_home': home_stats['inexperience'],
+                'inexperience_away': away_stats['inexperience'],
+                'team_won_home': home_outcome['team_won'],
+                'team_won_away': away_outcome['team_won'],
+                'team_margin_home': home_outcome['team_margin'],
+                'team_margin_away': away_outcome['team_margin'],
+                'team_more_shots_home': home_outcome['team_more_shots'],
+                'team_more_shots_away': away_outcome['team_more_shots'],
+                'team_shot_margin_home': home_outcome['team_shot_margin'],
+                'team_shot_margin_away': away_outcome['team_shot_margin'],
             }
             prediction_rows.append(row)
         
         # Create DataFrame
         prediction_df = pd.DataFrame(prediction_rows)
-        
+
+        # Add z-score features if enabled
+        if self.settings.USE_ZSCORE_FEATURES and not prediction_df.empty:
+            prediction_df = self._calculate_z_scores_prediction(prediction_df, mdf, pldf_lagged)
+
         if save and not prediction_df.empty:
             # Save prediction features
             output_path = self.settings.PROCESSED_VERSION_DIR / f"xdf_prediction_round_{target_round}.parquet"

@@ -11,12 +11,7 @@ help:
 	@echo "  make validate       - Validate data processing only"
 	@echo "  make clean          - Clean processed data"
 	@echo "  make all            - Run complete pipeline"
-	@echo "  make benchmark      - Generate benchmarking report"
-	@echo "  make benchmark-train- Train model with benchmarking"
-	@echo "  make benchmark-cv   - Generate benchmarking report with cross-validation"
-	@echo "  make export-csv     - Export metrics to CSV"
-	@echo "  make model-analysis - Detailed model architecture & feature analysis"
-	@echo "  make report-all     - Generate all reports"
+	@echo "  make report         - Generate detailed model report"
 	@echo "  make predict-round  - Generate Round 20 prediction summary"
 	@echo "  make predict-deep   - Generate Round 20 deep dive analysis"
 	@echo "  make predict-compare- Compare Round 20 vs 21 predictions"
@@ -26,13 +21,13 @@ setup:
 	python -c "from config import Settings; Settings.ensure_directories()"
 
 scrape:
-	python scripts/run_scraper.py --scrape_matches --scrape_players
+	python3 scripts/run_scraper.py --scrape_matches --scrape_players
 
 process:
 	python scripts/process_data.py
 
 train:
-	python3 pipelines/training_pipeline.py
+	python3 scripts/utils/training_pipeline.py
 
 train-cv:
 	python scripts/train_cv.py
@@ -50,31 +45,10 @@ all: setup process train
 validate:
 	python scripts/process_data.py --validate-only
 
-# Benchmarking and reporting
-benchmark:
-	@echo "Running model benchmarking against naive baselines..."
-	./scripts/benchmark_report.sh
-
-benchmark-train:
-	@echo "Running full training with benchmarking..."
-	./scripts/train_and_benchmark.sh
-
-benchmark-cv:
-	@echo "Running benchmarking with cross-validation..."
-	python scripts/benchmark_cv.py
-
-export-csv:
-	@echo "Exporting metrics to CSV..."
-	./scripts/export_metrics_csv.sh
-
-model-analysis:
-	@echo "Running detailed model analysis..."
-	./scripts/detailed_model_report.sh
-
-# Generate all reports
-report-all: benchmark export-csv model-analysis
-	@echo "📊 All reports generated!"
-	@echo "📁 Check reports/ directory for outputs"
+# Report generation (benchmark reports deprecated)
+report:
+	@echo "Generating detailed model report..."
+	python3 scripts/report.py --reports-only
 
 # Prediction pipelines
 predict-round:

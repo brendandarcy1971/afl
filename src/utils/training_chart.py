@@ -96,29 +96,29 @@ def generate_ascii_training_chart(loss_history, title="TRAINING LOSS CONVERGENCE
         lines.append(f"{epoch:7,} | {loss_str} | {change_str} | {progress:8s} | {bar}")
         prev_loss = loss
     
-    # Summary statistics
+    # Summary statistics and analysis (combined)
     initial_loss = decile_losses[0]
     final_loss = decile_losses[-1]
     total_reduction = initial_loss - final_loss
     percent_reduction = (total_reduction / initial_loss * 100) if initial_loss > 0 else 0
-    
+
     lines.append("--------|----------|----------|----------|" + "-" * 25)
-    lines.append(f"Training Summary:")
+    lines.append(f"Summary & Analysis:")
     lines.append(f"  Total Epochs:     {total_epochs:,}")
     lines.append(f"  Initial Loss:     {initial_loss:.6f}")
     lines.append(f"  Final Loss:       {final_loss:.6f}")
     lines.append(f"  Total Reduction:  {total_reduction:.6f} ({percent_reduction:+.1f}%)")
-    
-    # Convergence analysis
+
+    # Convergence status
     if len(decile_losses) >= 3:
         last_third = decile_losses[-3:]
         if max(last_third) - min(last_third) < 0.001:
-            lines.append(f"  Convergence:      ✅ Converged (stable in final 30%)")
+            lines.append(f"  Status:           ✅ Converged (stable in final 30%)")
         elif final_loss < initial_loss * 0.9:
-            lines.append(f"  Convergence:      🟡 Still improving")
+            lines.append(f"  Status:           🟡 Still improving")
         else:
-            lines.append(f"  Convergence:      🔴 Poor convergence")
-    
+            lines.append(f"  Status:           ⚠️  Minimal progress (L1 regularization may be limiting convergence)")
+
     return "\n".join(lines)
 
 

@@ -8,7 +8,6 @@ import sys
 from pathlib import Path
 import pandas as pd
 import numpy as np
-import joblib
 from datetime import datetime
 
 # Add project root to path
@@ -17,137 +16,55 @@ sys.path.append(str(Path(__file__).parent.parent))
 from config.settings import Settings
 from config import FEATURE_CONTINUOUS, FEATURE_BINARY
 from src.data_processing.feature_engineering.team_features import TeamFeatureEngineer
+from src.utils.data_loaders import DataLoader
+from src.utils.feature_preparation import FeaturePreparator, prepare_features_for_prediction
+from src.utils.file_io import FileIO
 
 
 class SimplePredictionPipeline:
     """Simple prediction pipeline that just loads model and predicts."""
-    
+
     def __init__(self):
         self.settings = Settings()
-        self.model = None
-        self.ohe = None
-        self.imputer = None
-        self.scaler = None
+        self.data_loader = DataLoader(settings=self.settings)
         self.feature_engineer = TeamFeatureEngineer()
-        
+
         # Validate feature configuration
         self.settings.validate_feature_config()
-        
-        self._load_model()
-        self._load_preprocessors()
-    
-    def _load_model(self):
-        """Load the trained model."""
-        model_path = self.settings.PROCESSED_VERSION_DIR / 'model.pkl'
-        
-        if not model_path.exists():
-            raise FileNotFoundError(f"No trained model found at {model_path}")
-        
+
+        self._load_model_and_artifacts()
+
+    def _load_model_and_artifacts(self):
+        """Load trained model and all preprocessors using DataLoader."""
         try:
-            self.model = joblib.load(model_path)
-            print(f"✅ Model loaded from {model_path}")
+            # Load all artifacts at once
+            artifacts = self.data_loader.load_model_artifacts(
+                include=['model', 'imputer', 'scaler', 'feature_bins', 'calibrator'],
+                verbose=True
+            )
+
+            self.model = artifacts['model']
+            self.imputer = artifacts['imputer']
+            self.scaler = artifacts['scaler']
+            self.feature_bins = artifacts['feature_bins']
+            self.calibrator = artifacts['calibrator']
+
+            if not self.model:
+                raise RuntimeError("Model failed to load")
+
         except Exception as e:
-            raise RuntimeError(f"Failed to load model: {e}")
-    
-    def _load_preprocessors(self):
-        """Load the fitted preprocessors (OneHotEncoder, Imputer, and optionally Scaler)."""
-        # Load OneHotEncoder (for binned features)
-        if self.settings.BINNED_FEATURES:
-            ohe_path = self.settings.PROCESSED_VERSION_DIR / 'ohe.pkl'
-            if not ohe_path.exists():
-                raise FileNotFoundError(f"OneHotEncoder not found at {ohe_path}")
-            
-            self.ohe = joblib.load(ohe_path)
-            print(f"✅ OneHotEncoder loaded from {ohe_path}")
-        
-        # Load Imputer (always needed for continuous features)
-        imputer_path = self.settings.PROCESSED_VERSION_DIR / 'imputer.pkl'
-        if not imputer_path.exists():
-            raise FileNotFoundError(f"Imputer not found at {imputer_path}")
-        
-        self.imputer = joblib.load(imputer_path)
-        print(f"✅ Imputer loaded from {imputer_path}")
-        
-        # Load Scaler (if continuous features were scaled)
-        if self.settings.CONTINUOUS_FEATURES and self.settings.SCALE_CONTINUOUS:
-            scaler_path = self.settings.PROCESSED_VERSION_DIR / 'scaler.pkl'
-            if not scaler_path.exists():
-                raise FileNotFoundError(f"StandardScaler not found at {scaler_path}")
-            
-            self.scaler = joblib.load(scaler_path)
-            print(f"✅ StandardScaler loaded from {scaler_path}")
+            raise RuntimeError(f"Failed to load model and artifacts: {e}")
     
     def _prepare_features(self, features_df):
         """Apply the same mixed feature preparation as training pipeline."""
-        from config import FEATURE_CONTINUOUS, FEATURE_BINARY
-        
-        # Extract continuous and binary features  
-        x_cont = features_df[FEATURE_CONTINUOUS]
-        x_bin = features_df[FEATURE_BINARY].fillna(0).astype(int)
-        
-        # Apply mean imputation to continuous features (same as training)
-        x_cont_imputed = pd.DataFrame(
-            self.imputer.transform(x_cont),
-            columns=FEATURE_CONTINUOUS,
-            index=x_cont.index
+        # Use unified feature preparation function
+        X = prepare_features_for_prediction(
+            x=features_df,
+            scaler=self.scaler,
+            feature_bins=self.feature_bins,
+            imputer=self.imputer,
+            settings=self.settings
         )
-        
-        # Split continuous features based on configuration
-        continuous_features = self.settings.CONTINUOUS_FEATURES
-        binned_features = self.settings.BINNED_FEATURES
-        
-        feature_components = []
-        
-        # Process continuous features (keep as-is, optionally scale)
-        if continuous_features:
-            x_continuous = x_cont_imputed[continuous_features]
-            
-            if self.settings.SCALE_CONTINUOUS and self.scaler:
-                x_continuous_scaled = pd.DataFrame(
-                    self.scaler.transform(x_continuous),
-                    columns=continuous_features,
-                    index=x_continuous.index
-                )
-                feature_components.append(x_continuous_scaled)
-            else:
-                feature_components.append(x_continuous)
-        
-        # Process binned features
-        if binned_features and self.ohe:
-            x_to_bin = x_cont_imputed[binned_features]
-            custom_bins = self.settings.CUSTOM_BINS
-            bin_labels = self.settings.BIN_LABELS
-            
-            # Apply binning to selected continuous features
-            x_cont_with_bins = x_to_bin.copy()
-            for col in binned_features:
-                x_cont_with_bins[f'{col}_binned'] = pd.cut(
-                    x_cont_with_bins[col], 
-                    bins=custom_bins, 
-                    labels=bin_labels
-                )
-            
-            # One-hot encode binned features using fitted encoder
-            binned_cols = [f'{col}_binned' for col in binned_features]
-            x_binned_encoded = self.ohe.transform(x_cont_with_bins[binned_cols])
-            
-            # Get feature names from the fitted encoder
-            binned_feature_names = self.ohe.get_feature_names_out(binned_cols)
-            
-            X_binned_df = pd.DataFrame(
-                x_binned_encoded, 
-                columns=binned_feature_names, 
-                index=x_cont_with_bins.index
-            )
-            
-            feature_components.append(X_binned_df)
-        
-        # Add binary features
-        feature_components.append(x_bin)
-        
-        # Combine all feature types in the same order as training
-        X = pd.concat(feature_components, axis=1)
-        
         return X
     
     def predict_matches(self, matches, target_round=None, save_report=True):
@@ -193,25 +110,59 @@ class SimplePredictionPipeline:
         
         # Make predictions
         print("🔮 Making predictions...")
+
+        # Get uncalibrated predictions first
         y_proba = self.model.predict_proba(X_processed.values)
-        
+
+        # Store uncalibrated probabilities for reporting
+        if y_proba.ndim == 1:
+            uncalibrated_home_probs = y_proba.copy()
+        else:
+            uncalibrated_home_probs = y_proba[:, 1].copy()
+
+        # Apply calibrator if available and enabled
+        if self.calibrator is not None:
+            print("   Applying calibration...")
+            # Handle 1D/2D array
+            if y_proba.ndim == 1:
+                y_prob_uncalib = y_proba
+            else:
+                y_prob_uncalib = y_proba[:, 1]
+
+            # Apply calibrator (different methods have different interfaces)
+            if hasattr(self.calibrator, 'predict_proba'):
+                # Platt scaling (LogisticRegression)
+                y_prob_calib = self.calibrator.predict_proba(y_prob_uncalib.reshape(-1, 1))[:, 1]
+            else:
+                # Isotonic regression
+                y_prob_calib = self.calibrator.predict(y_prob_uncalib)
+
+            # Reconstruct 2D array if needed
+            if y_proba.ndim > 1:
+                y_proba = np.column_stack([1 - y_prob_calib, y_prob_calib])
+            else:
+                y_proba = y_prob_calib
+
         # Handle both 1D and 2D probability arrays
         if y_proba.ndim == 1:
             home_win_probs = y_proba  # Already probability of home win
         else:
             home_win_probs = y_proba[:, 1]  # Probability of home win (class 1)
-        
+
         away_win_probs = 1 - home_win_probs
-        
+
         # Create results dataframe
         results = features_df[['home_team', 'away_team', 'venue']].copy()
         results['home_win_prob'] = home_win_probs
         results['away_win_prob'] = away_win_probs
-        results['predicted_winner'] = np.where(home_win_probs > 0.5, 
-                                              results['home_team'], 
+        results['uncalibrated_home_prob'] = uncalibrated_home_probs
+        results['uncalibrated_away_prob'] = 1 - uncalibrated_home_probs
+        results['calibration_applied'] = self.calibrator is not None
+        results['predicted_winner'] = np.where(home_win_probs > 0.5,
+                                              results['home_team'],
                                               results['away_team'])
         results['confidence'] = np.maximum(home_win_probs, away_win_probs)
-        
+
         return {
             'predictions': results,
             'features': features_df,
@@ -256,57 +207,33 @@ class SimplePredictionPipeline:
         print(f"💾 Predictions saved to: {output_path}")
         return output_path
     
-    def generate_prediction_report(self, predictions_df, features_df, round_name="Round", target_round=1001):
+    def generate_prediction_report(self, predictions_df, features_df, round_name="Round", target_round=1001, match_details=None):
         """Generate comprehensive prediction report with features and results."""
         lines = []
-        
+
         # Header
         lines.append(f"AFL {round_name} Prediction Report")
         lines.append("=" * 80)
         lines.append(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
         lines.append("")
-        
+
+        # Match Details (if provided)
+        if match_details:
+            lines.append("Match Details:")
+            lines.append("-" * 40)
+            for detail in match_details:
+                lines.append(f"MID: {detail.get('mid', 'N/A')}")
+                lines.append(f"RID: {detail.get('rid', 'N/A')}")
+                lines.append(f"Round: {detail.get('round_name', round_name)}")
+                lines.append(f"Year: {detail.get('year', 'N/A')}")
+                lines.append(f"Venue: {detail.get('venue', 'N/A')}")
+                lines.append("")
+
         # Prediction Summary
         lines.append("Prediction Summary:")
         lines.append(f"- Matches predicted: {len(predictions_df)}")
         lines.append(f"- Target round: {target_round}")
         lines.append(f"- Features generated: {len(features_df.columns)}")
-        lines.append("")
-        
-        # Prediction Features table
-        lines.append("Prediction Features:")
-        lines.append("=" * 100)
-        
-        # Show key columns from features
-        display_cols = ['home_team', 'away_team', 'venue', 'net_fantasy6', 
-                       'net_disposal6', 'net_team_won', 'away_team_travel']
-        
-        # Format the feature table
-        feature_display = features_df[display_cols].copy()
-        # Round numeric columns for cleaner display
-        numeric_cols = ['net_fantasy6', 'net_disposal6', 'net_team_won']
-        for col in numeric_cols:
-            if col in feature_display.columns:
-                feature_display[col] = feature_display[col].round(1)
-        
-        lines.append(feature_display.to_string(index=False))
-        lines.append("")
-        
-        # Feature Ranges
-        lines.append("Feature Ranges:")
-        lines.append("-" * 40)
-        
-        diff_columns = ['net_fantasy6', 'net_disposal6', 'net_inexperience', 'net_team_won', 
-                       'net_team_margin', 'net_team_more_shots', 'net_team_shot_margin']
-        
-        for col in diff_columns:
-            if col in features_df.columns:
-                min_val = features_df[col].min()
-                max_val = features_df[col].max()
-                lines.append(f"{col:<20}: {min_val:>8.1f} to {max_val:>8.1f}")
-        
-        lines.append("")
-        lines.append(f"Travel teams: {features_df['away_team_travel'].sum()}")
         lines.append("")
         
         # Prediction Results
@@ -354,17 +281,12 @@ class SimplePredictionPipeline:
     
     def save_report_to_file(self, report_content, filename_prefix="prediction_report"):
         """Save report to reports directory."""
-        reports_dir = Path(__file__).parent.parent / "reports"
-        reports_dir.mkdir(exist_ok=True)
-        
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        file_path = reports_dir / f"{filename_prefix}_{timestamp}.txt"
-        
-        with open(file_path, 'w', encoding='utf-8') as f:
-            f.write(report_content)
-        
-        print(f"📄 Report saved to: {file_path}")
-        return str(file_path)
+        reports_dir = Path(__file__).parent.parent.parent / "reports"
+        file_path = reports_dir / f"{filename_prefix}.txt"
+
+        # Use FileIO with timestamp enabled
+        actual_path = FileIO.save_report(report_content, file_path, timestamp=True, verbose=True)
+        return str(actual_path)
     
     def _generate_feature_impact_appendix(self, predictions_df, features_df):
         """Generate appendix showing feature impact analysis for each match."""
@@ -438,28 +360,33 @@ class SimplePredictionPipeline:
                             
                             # Parse binned feature names
                             original_feat = None
-                            bin_label = "active"
+                            bin_label = "binned"  # Default to binned since most features are binned
                             scaled_value = f"{feature_val:.3f}"
-                            
-                            from config import FEATURE_CONTINUOUS, FEATURE_BINARY
-                            
-                            # Check if it's a binned continuous feature
-                            for base_feat in FEATURE_CONTINUOUS:
-                                if feat_name.startswith(f"{base_feat}_binned_"):
-                                    original_feat = base_feat
-                                    bin_label = feat_name.replace(f"{base_feat}_binned_", "")
-                                    break
-                            
+
+                            from config import FEATURE_BINARY
+                            from config.settings import Settings
+
+                            # Get list of continuous and binned features from settings
+                            continuous_features = Settings.CONTINUOUS_FEATURES
+                            binned_features = Settings.get_binned_features()
+
                             # Check if it's a binary feature
-                            if not original_feat and feat_name in FEATURE_BINARY:
+                            if feat_name in FEATURE_BINARY:
                                 original_feat = feat_name
                                 bin_label = "binary"
                                 scaled_value = f"{feature_val:.0f}"
-                            
-                            # Check if it's a continuous feature (not binned)
-                            if not original_feat and feat_name in FEATURE_CONTINUOUS:
+                            # Check if it's a continuous feature (not binned) - use Settings config
+                            elif feat_name in continuous_features:
                                 original_feat = feat_name
                                 bin_label = "continuous"
+                            # Check if it's in the binned features list
+                            elif feat_name in binned_features:
+                                original_feat = feat_name
+                                bin_label = "binned"
+                            else:
+                                # Default for any other feature
+                                original_feat = feat_name
+                                bin_label = "active"
                             
                             # Display the feature
                             display_name = (original_feat or feat_name)[:23]
@@ -494,12 +421,30 @@ class SimplePredictionPipeline:
                     for feat_name, impact in significant_features[:5]:
                         direction = "→ Home" if impact > 0 else "→ Away"
                         lines.append(f"  {feat_name}: {impact:+.4f} {direction}")
-                
+
+                # Add calibration impact section
+                if pred_row.get('calibration_applied', False):
+                    lines.append("")
+                    lines.append("Calibration Impact:")
+                    lines.append("-" * 40)
+                    uncalib_prob = pred_row.get('uncalibrated_home_prob', pred_row['home_win_prob'])
+                    calib_prob = pred_row['home_win_prob']
+                    adjustment = calib_prob - uncalib_prob
+
+                    lines.append(f"Uncalibrated Probability: {uncalib_prob:.1%}")
+                    lines.append(f"Calibration Adjustment:   {adjustment:+.1%}")
+                    lines.append(f"Final Calibrated Prob:    {calib_prob:.1%}")
+
+                    # Get calibration method from settings
+                    if hasattr(self, 'settings'):
+                        calib_method = self.settings.CALIBRATION_METHOD.title()
+                        lines.append(f"Method: {calib_method}")
+
             except Exception as e:
                 lines.append(f"⚠️  Could not analyze feature impacts for this match: {e}")
                 import traceback
                 lines.append(f"Error details: {traceback.format_exc()}")
-            
+
             lines.append("")
             lines.append("")
         

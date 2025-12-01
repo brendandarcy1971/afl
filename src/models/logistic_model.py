@@ -10,18 +10,20 @@ from .base_model import BaseModel
 class LogisticModelL1(BaseModel):
     """Logistic regression with L1 regularization and custom training."""
     
-    def __init__(self, 
-                 eta: float = 0.01, 
-                 batch_size: int = 32, 
-                 tau_max: int = 1000, 
-                 random_state: Optional[int] = None, 
+    def __init__(self,
+                 eta: float = 0.01,
+                 batch_size: int = 32,
+                 tau_max: int = 1000,
+                 random_state: Optional[int] = None,
                  l1: float = 0.0,
+                 l2_intercept: float = 0.01,
                  confidence_percentile: float = 0.2):
         self.eta = eta
         self.batch_size = batch_size
         self.tau_max = tau_max
         self.random_state = random_state
         self.l1 = l1
+        self.l2_intercept = l2_intercept
         self.confidence_percentile = confidence_percentile
         self.coef_ = None
         self.loss_history_ = []
@@ -63,8 +65,16 @@ class LogisticModelL1(BaseModel):
             
             # Update weights
             grad = -np.dot(X_top.T, errors) / top_k
+
+            # Apply L1 regularization to all coefficients EXCEPT intercept
             l1_grad = self.l1 * np.sign(self.coef_)
-            self.coef_ -= self.eta * (grad + l1_grad)
+            l1_grad[0] = 0  # Don't apply L1 to intercept
+
+            # Apply L2 regularization to intercept only (prevents unbounded growth)
+            l2_grad = np.zeros_like(self.coef_)
+            l2_grad[0] = self.l2_intercept * self.coef_[0]
+
+            self.coef_ -= self.eta * (grad + l1_grad + l2_grad)
             
             # Track metrics
             full_preds = self.sigmoid(np.dot(X, self.coef_))

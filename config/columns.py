@@ -34,7 +34,20 @@ MATCH_INTEGER_COLS = [
     'team_2_final_goals', 'team_2_final_behinds'
 ]
 
-# Model feature columns
+# Model feature columns (dynamically includes z-scores if enabled)
+def get_feature_cols():
+    """Get feature columns, optionally including z-score features."""
+    from config.settings import Settings
+    settings = Settings()
+
+    base_features = FEATURE_CONTINUOUS + FEATURE_BINARY
+
+    if settings.USE_ZSCORE_FEATURES:
+        return base_features + FEATURE_ZSCORE
+    else:
+        return base_features
+
+# Legacy static list (for backwards compatibility)
 FEATURE_COLS = [
     'net_fantasy6',
     'net_disposal6',
@@ -43,7 +56,8 @@ FEATURE_COLS = [
     'net_team_margin',
     'net_team_more_shots',
     'net_team_shot_margin',
-    'away_team_travel'
+    'away_team_travel',
+    'net_advantage_count'
 ]
 
 # Binary features
@@ -57,5 +71,24 @@ FEATURE_CONTINUOUS = [
     'net_team_won',
     'net_team_margin',
     'net_team_more_shots',
-    'net_team_shot_margin'
+    'net_team_shot_margin',
+    'net_advantage_count'
+]
+
+# Z-score features (experimental)
+FEATURE_ZSCORE = [
+    'z_home_fantasy6',
+    'z_away_fantasy6',
+    'z_home_disposal6',
+    'z_away_disposal6',
+    'z_home_inexperience',
+    'z_away_inexperience',
+    'z_home_team_won',
+    'z_away_team_won',
+    'z_home_team_margin',
+    'z_away_team_margin',
+    'z_home_team_more_shots',
+    'z_away_team_more_shots',
+    'z_home_team_shot_margin',
+    'z_away_team_shot_margin',
 ]

@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """
 AFL Prediction Script - Simple prediction pipeline with model predictions.
+
+Usage:
+python3 scripts/predict.py --mid 6011
+
 """
 
 import sys
@@ -12,39 +16,83 @@ import pandas as pd
 project_root = Path(__file__).parent.parent
 sys.path.append(str(project_root))
 
-from pipelines.simple_prediction_pipeline import SimplePredictionPipeline
+from scripts.utils.simple_prediction_pipeline import SimplePredictionPipeline
 from src.data_processing.feature_engineering.team_features import TeamFeatureEngineer
 from config.settings import Settings
+
+def load_match_by_mid(mid: int):
+    """Load a single match by MID from match data."""
+    try:
+        settings = Settings()
+        mdf = pd.read_parquet(settings.PROCESSED_VERSION_DIR / "mdf_processed.parquet")
+
+        # Filter for the specific match
+        match_row = mdf[mdf['mid'] == mid]
+
+        if match_row.empty:
+            print(f"❌ No match found with MID {mid}")
+            return None, None, None
+
+        match = match_row.iloc[0]
+
+        # Extract match details (team_1 is home, team_2 is away)
+        home_team = match['team_1_team_name']
+        away_team = match['team_2_team_name']
+        venue = match['venue']
+        rid = match['rid']
+
+        print(f"✅ Found match: {home_team} vs {away_team} @ {venue}")
+        print(f"   MID: {mid}, RID: {int(rid) if pd.notna(rid) else 'N/A'}, Round: {match['round_num']}, Year: {match['year']}")
+
+        # Create suggested_matches format (single match)
+        suggested_match = [(home_team, away_team, venue)]
+
+        # Store match details
+        match_details = [{
+            'mid': mid,
+            'home_team': home_team,
+            'away_team': away_team,
+            'venue': venue,
+            'rid': int(rid) if pd.notna(rid) else None,
+            'round_name': f"Round {match['round_num']}",
+            'year': int(match['year']) if pd.notna(match['year']) else None
+        }]
+
+        return suggested_match, match_details, int(rid) if pd.notna(rid) else None
+
+    except Exception as e:
+        print(f"❌ Error loading match {mid}: {e}")
+        return None, None, None
 
 def load_matches_for_round(rid: int):
     """Load matches for a specific round from match data."""
     try:
         settings = Settings()
         mdf = pd.read_parquet(settings.PROCESSED_VERSION_DIR / "mdf_processed.parquet")
-        
+
         # Filter matches for the specified round
         round_matches = mdf[mdf['rid'] == rid].copy()
-        
+
         if round_matches.empty:
             return None, None
-        
+
         # Sort by mid to ensure consistent ordering
         round_matches = round_matches.sort_values('mid')
-        
+
         suggested_matches = []
         match_details = []
-        
+
         for _, match in round_matches.iterrows():
             # Extract match details (team_1 is home, team_2 is away)
             home_team = match['team_1_team_name']
-            away_team = match['team_2_team_name'] 
+            away_team = match['team_2_team_name']
             venue = match['venue']
             mid = match['mid']
-            
+
             # Create suggested_matches format
             suggested_match = (home_team, away_team, venue)
             suggested_matches.append(suggested_match)
-            
+
             # Store additional details
             match_details.append({
                 'mid': mid,
@@ -53,9 +101,9 @@ def load_matches_for_round(rid: int):
                 'venue': venue,
                 'rid': rid
             })
-        
+
         return suggested_matches, match_details
-        
+
     except Exception as e:
         print(f"Warning: Could not load matches for round {rid}: {e}")
         return None, None
@@ -167,7 +215,7 @@ def generate_prediction_xdf(target_round=None):
     print("\n🔮 Generating predictions for comprehensive report...")
     
     # Use the simple prediction pipeline to get both features and predictions
-    from pipelines.simple_prediction_pipeline import SimplePredictionPipeline
+    from scripts.utils.simple_prediction_pipeline import SimplePredictionPipeline
     
     try:
         # Initialize pipeline and get predictions
@@ -233,22 +281,35 @@ def generate_prediction_xdf(target_round=None):
     
     return prediction_df
 
-def predict_matches(matches=None, round_name="new round", save_results=True, target_round=None):
+def predict_matches(matches=None, round_name="new round", save_results=True, target_round=None, match_mid=None):
     """
     Simple match prediction function using the prediction pipeline.
-    
+
     Args:
         matches: List of (home_team, away_team, venue) tuples
         round_name: Name for the round
         save_results: Whether to save results to CSV
         target_round: Round number to predict (None = auto-detect)
-    
+        match_mid: Match ID to predict (single match)
+
     Returns:
         DataFrame with predictions
     """
-    
+
+    # Initialize match_details variable
+    match_details = None
+
+    # If MID is specified, load that specific match
+    if match_mid is not None:
+        loaded_matches, match_details, rid = load_match_by_mid(match_mid)
+        if loaded_matches is None:
+            return None
+        matches = loaded_matches
+        target_round = rid
+        round_name = f"Match {match_mid}"
+
     # Use default fixture if no matches provided
-    if matches is None:
+    elif matches is None:
         # If target_round is specified, try to load matches from data
         if target_round is not None:
             loaded_matches, match_details = load_matches_for_round(target_round)
@@ -257,7 +318,7 @@ def predict_matches(matches=None, round_name="new round", save_results=True, tar
                 print(f"✅ Loaded {len(matches)} matches from data for round {target_round}")
             else:
                 print(f"⚠️  No matches found for round {target_round} in data, using default fixture...")
-        
+
         # Use default fixture if still no matches
         if matches is None:
             matches = [
@@ -271,10 +332,10 @@ def predict_matches(matches=None, round_name="new round", save_results=True, tar
                 ("Collingwood", "Fremantle", "M.C.G."),
                 ("Adelaide", "Gold Coast", "Adelaide Oval")
             ]
-    
-    print(f"🏈 Predicting {len(matches)} matches for {round_name}")
+
+    print(f"\n🏈 Predicting {len(matches)} match{'es' if len(matches) > 1 else ''} for {round_name}")
     print("-" * 50)
-    
+
     # Show fixture
     for i, (home, away, venue) in enumerate(matches, 1):
         print(f"{i:2d}. {home} vs {away} @ {venue}")
@@ -292,9 +353,9 @@ def predict_matches(matches=None, round_name="new round", save_results=True, tar
         # Generate and show formatted summary
         summary = pipeline.format_predictions(predictions, round_name)
         print(summary)
-        
+
         # Generate detailed report
-        report = pipeline.generate_prediction_report(predictions, features, round_name, target_round)
+        report = pipeline.generate_prediction_report(predictions, features, round_name, target_round, match_details)
         
         # Save if requested
         if save_results:
@@ -328,41 +389,46 @@ Examples:
   python scripts/predict.py --predict         # Generate match predictions
   python scripts/predict.py --features        # Generate features only
   python scripts/predict.py --predict --round "Round 20"  # Custom round name
+  python scripts/predict.py --predict --mid 15106  # Predict specific match (Grand Final)
+  python scripts/predict.py --predict --target-round 3018  # Predict all matches in round
         """
     )
-    
+
     # Mode selection
     parser.add_argument('--predict', action='store_true',
                         help='Generate match predictions with probabilities')
     parser.add_argument('--features', action='store_true',
                         help='Generate prediction features (xdf) only')
+    parser.add_argument('--mid', type=int, default=None,
+                        help='Match ID to predict (single match)')
     parser.add_argument('--round', type=str, default="next round",
                         help='Name for the round being predicted')
     parser.add_argument('--target-round', type=int, default=None,
                         help='Target round number (default: auto-detect latest + 1)')
     parser.add_argument('--no-save', action='store_true',
                         help='Do not save results to CSV')
-    
+
     args = parser.parse_args()
-    
+
     # Default behavior (no arguments) - legacy mode
     if not args.predict and not args.features:
         print("🔧 Legacy mode: Generating prediction features (xdf)...")
         generate_prediction_xdf()
         return
-    
+
     # Features mode
     if args.features:
         print("🔧 Generating prediction features (xdf)...")
         generate_prediction_xdf(target_round=args.target_round)
         return
-    
+
     # Prediction mode
     if args.predict:
         predict_matches(
             round_name=args.round,
             save_results=not args.no_save,
-            target_round=args.target_round
+            target_round=args.target_round,
+            match_mid=args.mid
         )
 
 if __name__ == "__main__":

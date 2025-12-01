@@ -13,7 +13,8 @@ from .columns import (
     MATCH_INTEGER_COLS,
     FEATURE_COLS,
     FEATURE_BINARY,
-    FEATURE_CONTINUOUS
+    FEATURE_CONTINUOUS,
+    FEATURE_ZSCORE
 )
 
 __all__ = [
@@ -27,5 +28,6 @@ __all__ = [
     'MATCH_INTEGER_COLS',
     'FEATURE_COLS',
     'FEATURE_BINARY',
-    'FEATURE_CONTINUOUS'
+    'FEATURE_CONTINUOUS',
+    'FEATURE_ZSCORE'
 ]

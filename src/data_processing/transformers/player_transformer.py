@@ -84,17 +84,45 @@ class PlayerTransformer:
         return df
     
     def create_rid_mapping(self, df: pd.DataFrame) -> Dict[int, int]:
-        """Create round ID mapping."""
+        """Create round ID mapping from both player and match data."""
         df['rid_c'] = df['year'] * 100 + df['round']
-        unique_rids = df['rid_c'].dropna().unique()
-        sorted_rids = sorted(unique_rids)
+        unique_rids_from_players = set(df['rid_c'].dropna().unique())
+
+        # Also get rid_c values from match data to include matches without player stats
+        from config import non_numeric_map
+        match_data_rids = set()
+        for filepath in self.settings.MATCHES_DIR.glob("matches_*.csv"):
+            try:
+                match_df = pd.read_csv(filepath)
+                # Map round_num to numeric using the same logic as MatchTransformer
+                def map_round_value(r):
+                    r_str = str(r)
+                    if r_str.isdigit():
+                        return int(r_str)
+                    mapped = non_numeric_map.get(r_str)
+                    return int(mapped) if mapped is not None else None
+
+                match_df['round_num_mapped'] = match_df['round_num'].apply(map_round_value)
+                # Only calculate rid_c for rows with valid round numbers
+                valid_rounds = match_df['round_num_mapped'].notna()
+                match_df.loc[valid_rounds, 'rid_c'] = (
+                    match_df.loc[valid_rounds, 'year'] * 100 +
+                    match_df.loc[valid_rounds, 'round_num_mapped']
+                )
+                match_data_rids.update(match_df['rid_c'].dropna().unique())
+            except Exception as e:
+                print(f"Warning: Could not process {filepath.name}: {e}")
+
+        # Combine both sources
+        all_rids = unique_rids_from_players.union(match_data_rids)
+        sorted_rids = sorted(all_rids)
         ridc_to_rid = {int(rid): i + 1 for i, rid in enumerate(sorted_rids)}
-        
+
         # Save mapping
         rid_map_path = self.settings.PROCESSED_VERSION_DIR / "rid_map.json"
         with open(rid_map_path, "w") as f:
             json.dump(ridc_to_rid, f)
-        
+
         self.rid_map = ridc_to_rid
         return ridc_to_rid
     
