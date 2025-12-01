@@ -26,6 +26,12 @@ models/
 !web/public/predictions_data.json
 !web/public/next_round.json
 
+# Exclude Python dependency files from deployment (not needed for static site)
+requirements.txt
+Pipfile
+Pipfile.lock
+pyproject.toml
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
