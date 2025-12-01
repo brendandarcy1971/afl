@@ -1,0 +1,48 @@
+/* NextRound uses the same layout as Historical predictions */
+/* All styling comes from App.css for consistency */
+
+/* Only custom styling needed for error/loading states */
+.next-round-container .next-round-content {
+  background: white;
+  border-radius: 12px;
+  padding: 3rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  max-width: 900px;
+  margin: 2rem auto;
+}
+
+.next-round-container .next-round-content h2 {
+  color: #1a1a2e;
+  font-size: 2.5rem;
+  margin-bottom: 2rem;
+  text-align: center;
+  border-bottom: 3px solid #16213e;
+  padding-bottom: 1rem;
+}
+
+.next-round-info {
+  margin-bottom: 2rem;
+}
+
+.info-text {
+  color: #333;
+  font-size: 1.2rem;
+  line-height: 1.8;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .next-round-container .next-round-content {
+    padding: 2rem 1.5rem;
+  }
+
+  .next-round-container .next-round-content h2 {
+    font-size: 2rem;
+  }
+
+  .info-text {
+    font-size: 1rem;
+  }
+}

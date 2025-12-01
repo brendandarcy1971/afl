@@ -1,0 +1,85 @@
+{
+  "round_num": 1,
+  "round_name": "Opening Round",
+  "year": 2026,
+  "matches": [
+    {
+      "mid": "next_0",
+      "home_team": "Sydney",
+      "away_team": "Carlton",
+      "venue": "SCG",
+      "prediction": {
+        "home_win_prob": 0.6779661016949154,
+        "away_win_prob": 0.32203389830508455,
+        "predicted_winner": "Sydney",
+        "confidence": "medium",
+        "top_factors": []
+      },
+      "result": null
+    },
+    {
+      "mid": "next_1",
+      "home_team": "Gold Coast",
+      "away_team": "Geelong",
+      "venue": "People First Stadium",
+      "prediction": {
+        "home_win_prob": 0.3260869565217392,
+        "away_win_prob": 0.6739130434782608,
+        "predicted_winner": "Geelong",
+        "confidence": "medium",
+        "top_factors": []
+      },
+      "result": null
+    },
+    {
+      "mid": "next_2",
+      "home_team": "Greater Western Sydney",
+      "away_team": "Hawthorn",
+      "venue": "ENGIE Stadium",
+      "prediction": {
+        "home_win_prob": 0.5433962264150943,
+        "away_win_prob": 0.45660377358490567,
+        "predicted_winner": "Greater Western Sydney",
+        "confidence": "low",
+        "top_factors": []
+      },
+      "result": null
+    },
+    {
+      "mid": "next_3",
+      "home_team": "Brisbane Lions",
+      "away_team": "Western Bulldogs",
+      "venue": "Gabba",
+      "prediction": {
+        "home_win_prob": 0.5565610859728507,
+        "away_win_prob": 0.4434389140271493,
+        "predicted_winner": "Brisbane Lions",
+        "confidence": "low",
+        "top_factors": []
+      },
+      "result": null
+    },
+    {
+      "mid": "next_4",
+      "home_team": "St Kilda",
+      "away_team": "Collingwood",
+      "venue": "MCG",
+      "prediction": {
+        "home_win_prob": 0.30193905817174516,
+        "away_win_prob": 0.6980609418282548,
+        "predicted_winner": "Collingwood",
+        "confidence": "medium",
+        "top_factors": []
+      },
+      "result": null
+    }
+  ],
+  "summary": {
+    "total": 5,
+    "home_wins": 3,
+    "away_wins": 2,
+    "avg_confidence": 63.0,
+    "accuracy": null,
+    "correct": null
+  }
+}

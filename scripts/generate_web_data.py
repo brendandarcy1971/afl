@@ -361,65 +361,333 @@ class WebDataGenerator:
         print(f"✅ Generated data for {len(rounds_data)} rounds")
         return rounds_data
 
-    def calculate_overall_stats(self, rounds_data: List[Dict]) -> Dict[str, Any]:
+    def calc_predicted_accuracy(self, preds: pd.DataFrame) -> float:
         """
-        Calculate overall statistics across all rounds.
+        Calculate predicted accuracy (average model confidence).
 
         Args:
-            rounds_data: List of round dictionaries
+            preds: Predictions dataframe with y_prob column
 
         Returns:
-            Overall statistics dictionary
+            Average confidence as percentage
         """
-        print("\nCalculating overall statistics...")
+        if len(preds) == 0:
+            return 0.0
+        # Model confidence = higher of home or away win probability
+        model_confidence = preds.apply(
+            lambda row: max(row['y_prob'], 1 - row['y_prob']),
+            axis=1
+        )
+        return model_confidence.mean() * 100
 
-        total_predictions = 0
-        correct_predictions = 0
+    def calculate_top30_metrics(self, predictions: pd.DataFrame) -> Dict[str, float]:
+        """
+        Calculate top 30% confidence metrics.
 
-        confidence_stats = {
-            'high': {'correct': 0, 'total': 0},
-            'medium': {'correct': 0, 'total': 0},
-            'low': {'correct': 0, 'total': 0}
+        Args:
+            predictions: Predictions dataframe
+
+        Returns:
+            Dictionary with actual and predicted accuracy for top 30%
+        """
+        if len(predictions) == 0:
+            return {'actual': 0, 'predicted': 0}
+
+        # Add confidence column and sort by it
+        preds_with_conf = predictions.copy()
+        preds_with_conf['confidence'] = preds_with_conf['y_prob'].apply(lambda p: max(p, 1-p))
+        sorted_preds = preds_with_conf.sort_values('confidence', ascending=False)
+
+        top_30_n = int(len(sorted_preds) * 0.3)
+        if top_30_n == 0:
+            return {'actual': 0, 'predicted': 0}
+
+        top_30 = sorted_preds.head(top_30_n)
+
+        # Actual accuracy
+        correct = (top_30['y_pred'] == top_30['y_true']).sum()
+        actual_acc = (correct / top_30_n * 100) if top_30_n > 0 else 0
+
+        # Predicted accuracy (average confidence)
+        predicted_acc = top_30['confidence'].mean() * 100
+
+        return {
+            'actual': round(actual_acc, 1),
+            'predicted': round(predicted_acc, 1)
         }
 
-        for round_data in rounds_data:
-            for match in round_data['matches']:
-                if match['result'] is not None:
-                    total_predictions += 1
+    def calculate_confidence_buckets(self, predictions: pd.DataFrame) -> List[Dict]:
+        """
+        Calculate accuracy by confidence bucket.
 
-                    confidence = match['prediction']['confidence']
-                    confidence_stats[confidence]['total'] += 1
+        Args:
+            predictions: Predictions dataframe
 
-                    if match['result']['correct']:
-                        correct_predictions += 1
-                        confidence_stats[confidence]['correct'] += 1
+        Returns:
+            List of bucket dictionaries with label, accuracy, total, correct
+        """
+        if len(predictions) == 0:
+            return []
 
-        # Calculate accuracy by confidence level
-        by_confidence = {}
-        for level in ['high', 'medium', 'low']:
-            stats = confidence_stats[level]
-            if stats['total'] > 0:
-                accuracy = round(100 * stats['correct'] / stats['total'], 1)
+        # Add confidence column (higher of home or away probability)
+        preds_with_conf = predictions.copy()
+        preds_with_conf['confidence'] = preds_with_conf['y_prob'].apply(lambda p: max(p, 1-p))
+
+        buckets = []
+        bucket_ranges = [(0, 0.6), (0.6, 0.7), (0.7, 0.8), (0.8, 0.9), (0.9, 1.0)]
+        bucket_labels = ['<60%', '60-70%', '70-80%', '80-90%', '90-100%']
+
+        for (low, high), label in zip(bucket_ranges, bucket_labels):
+            bucket_data = preds_with_conf[(preds_with_conf['confidence'] >= low) & (preds_with_conf['confidence'] < high)]
+            if high == 1.0:  # Include 1.0 in the last bucket
+                bucket_data = preds_with_conf[(preds_with_conf['confidence'] >= low) & (preds_with_conf['confidence'] <= high)]
+
+            total = len(bucket_data)
+            if total > 0:
+                correct = (bucket_data['y_pred'] == bucket_data['y_true']).sum()
+                accuracy = (correct / total * 100)
+                buckets.append({
+                    'label': label,
+                    'accuracy': round(accuracy, 1),
+                    'total': total,
+                    'correct': int(correct)
+                })
             else:
-                accuracy = None
+                buckets.append({
+                    'label': label,
+                    'accuracy': 0,
+                    'total': 0,
+                    'correct': 0
+                })
 
-            by_confidence[level] = {
-                'accuracy': accuracy,
-                'count': stats['total']
-            }
+        return buckets
 
-        overall_accuracy = round(100 * correct_predictions / total_predictions, 1) if total_predictions > 0 else None
+    def calculate_overall_stats(self, all_predictions: pd.DataFrame, mdf: pd.DataFrame) -> Dict[str, Any]:
+        """
+        Calculate comprehensive statistics including train/test splits.
+
+        Args:
+            all_predictions: All predictions from cache
+            mdf: Match metadata
+
+        Returns:
+            Complete statistics dictionary
+        """
+        print("\nCalculating comprehensive statistics...")
+
+        # Split by train/test
+        train_predictions = all_predictions[all_predictions['split'] == 'train']
+        test_predictions = all_predictions[all_predictions['split'] == 'test']
+
+        # Calculate overall accuracy
+        overall_correct = (all_predictions['y_pred'] == all_predictions['y_true']).sum()
+        overall_accuracy = (overall_correct / len(all_predictions)) * 100
+
+        # Calculate train accuracy
+        train_correct = (train_predictions['y_pred'] == train_predictions['y_true']).sum()
+        train_accuracy = (train_correct / len(train_predictions)) * 100 if len(train_predictions) > 0 else 0
+
+        # Calculate test accuracy
+        test_correct = (test_predictions['y_pred'] == test_predictions['y_true']).sum()
+        test_accuracy = (test_correct / len(test_predictions)) * 100 if len(test_predictions) > 0 else 0
+
+        # Calculate predicted accuracy (model confidence)
+        overall_pred_acc = self.calc_predicted_accuracy(all_predictions)
+        train_pred_acc = self.calc_predicted_accuracy(train_predictions)
+        test_pred_acc = self.calc_predicted_accuracy(test_predictions)
+
+        # Calculate accuracy trends by year
+        predictions_with_meta = all_predictions.merge(
+            mdf[['mid', 'year', 'round_num']],
+            on='mid',
+            how='left'
+        )
+
+        by_year = []
+        for year in sorted(predictions_with_meta['year'].dropna().unique()):
+            year_data = predictions_with_meta[predictions_with_meta['year'] == year]
+            total = len(year_data)
+            correct = (year_data['y_pred'] == year_data['y_true']).sum()
+            accuracy = (correct / total * 100) if total > 0 else 0
+
+            by_year.append({
+                'label': str(int(year)),
+                'total': int(total),
+                'correct': int(correct),
+                'incorrect': int(total - correct),
+                'accuracy': round(accuracy, 1)
+            })
+
+        # Calculate accuracy trends by round number
+        by_round = []
+        for round_num in sorted(predictions_with_meta['round_num'].dropna().unique()):
+            round_data = predictions_with_meta[predictions_with_meta['round_num'] == round_num]
+            total = len(round_data)
+            correct = (round_data['y_pred'] == round_data['y_true']).sum()
+            accuracy = (correct / total * 100) if total > 0 else 0
+
+            by_round.append({
+                'label': str(int(round_num)),
+                'total': int(total),
+                'correct': int(correct),
+                'incorrect': int(total - correct),
+                'accuracy': round(accuracy, 1)
+            })
 
         overall_stats = {
-            'total_rounds': len(rounds_data),
-            'total_predictions': total_predictions,
-            'overall_accuracy': overall_accuracy,
-            'by_confidence': by_confidence
+            'total_rounds': len(mdf['rid'].unique()),
+            'total_matches': len(mdf),
+            'overall': {
+                'total': len(all_predictions),
+                'correct': int(overall_correct),
+                'accuracy': round(overall_accuracy, 1),
+                'predicted_accuracy': round(overall_pred_acc, 1),
+                'top_30_metrics': self.calculate_top30_metrics(all_predictions),
+                'confidence_buckets': self.calculate_confidence_buckets(all_predictions)
+            },
+            'train': {
+                'total': len(train_predictions),
+                'correct': int(train_correct),
+                'accuracy': round(train_accuracy, 1),
+                'predicted_accuracy': round(train_pred_acc, 1),
+                'top_30_metrics': self.calculate_top30_metrics(train_predictions),
+                'confidence_buckets': self.calculate_confidence_buckets(train_predictions)
+            },
+            'test': {
+                'total': len(test_predictions),
+                'correct': int(test_correct),
+                'accuracy': round(test_accuracy, 1),
+                'predicted_accuracy': round(test_pred_acc, 1),
+                'top_30_metrics': self.calculate_top30_metrics(test_predictions),
+                'confidence_buckets': self.calculate_confidence_buckets(test_predictions)
+            },
+            'accuracy_trends': {
+                'by_year': by_year,
+                'by_round': by_round
+            }
         }
 
-        print(f"✅ Overall accuracy: {overall_accuracy}% across {total_predictions} predictions")
+        print(f"✅ Overall: {overall_stats['overall']['accuracy']}% accuracy ({overall_stats['overall']['correct']}/{overall_stats['overall']['total']} matches)")
+        print(f"   Predicted accuracy: {overall_stats['overall']['predicted_accuracy']}%")
+        print(f"   Train: {overall_stats['train']['accuracy']}% ({overall_stats['train']['total']} matches)")
+        print(f"   Test:  {overall_stats['test']['accuracy']}% ({overall_stats['test']['total']} matches)")
 
         return overall_stats
+
+    def generate_next_round_data(self) -> Dict[str, Any]:
+        """Generate predictions for next round from data/raw/next_round.py"""
+        print("\n=== Generating Next Round Predictions ===\n")
+
+        try:
+            # Import next_round fixture data
+            import importlib.util
+            next_round_path = self.settings.DATA_DIR / 'raw' / 'next_round.py'
+            spec = importlib.util.spec_from_file_location("next_round", next_round_path)
+            fixtures_module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(fixtures_module)
+            fixture_data = fixtures_module.next_round
+
+            # Convert fixtures to match tuples
+            matches = []
+            for match in fixture_data['matches']:
+                matches.append((match['home_team'], match['away_team'], match['venue']))
+
+            print(f"Loaded {len(matches)} matches for {fixture_data['round_name']} {fixture_data['year']}")
+
+            # Initialize prediction pipeline
+            from scripts.utils.simple_prediction_pipeline import SimplePredictionPipeline
+            pipeline = SimplePredictionPipeline()
+
+            # Get latest round from historical data
+            import pandas as pd
+            pldf = pd.read_parquet(self.settings.PROCESSED_VERSION_DIR / "pldf_processed.parquet")
+            max_available_round = int(pldf['rid'].max())
+            target_round = 9000 + fixture_data['round_num']
+
+            print(f"Generating predictions using data through round {max_available_round}")
+
+            # Generate predictions
+            result = pipeline.predict_matches(
+                matches=matches,
+                target_round=target_round,
+                save_report=False
+            )
+
+            predictions = result['predictions']
+
+            # Format matches in same structure as historical rounds
+            matches_data = []
+            for i, match_fixture in enumerate(fixture_data['matches']):
+                pred = predictions.iloc[i]
+
+                home_team = match_fixture['home_team']
+                away_team = match_fixture['away_team']
+                venue = match_fixture['venue']
+
+                # Get probabilities and predicted winner from predictions dataframe
+                home_win_prob = pred['home_win_prob']
+                away_win_prob = pred['away_win_prob']
+                confidence = pred['confidence']
+                predicted_winner = pred['predicted_winner']
+
+                # Determine confidence level
+                if confidence >= 0.7:
+                    confidence_level = "high"
+                elif confidence >= 0.6:
+                    confidence_level = "medium"
+                else:
+                    confidence_level = "low"
+
+                # Format like historical match data (with nested prediction and result objects)
+                matches_data.append({
+                    'mid': f"next_{i}",
+                    'home_team': home_team,
+                    'away_team': away_team,
+                    'venue': venue,
+                    'prediction': {
+                        'home_win_prob': home_win_prob,
+                        'away_win_prob': away_win_prob,
+                        'predicted_winner': predicted_winner,
+                        'confidence': confidence_level,
+                        'top_factors': []  # No factors for future predictions
+                    },
+                    'result': None  # No result yet since game hasn't been played
+                })
+
+            # Calculate summary statistics (confidence is now in prediction object as numeric value)
+            avg_confidence = sum(m['prediction']['home_win_prob'] if m['prediction']['predicted_winner'] == m['home_team']
+                               else m['prediction']['away_win_prob'] for m in matches_data) / len(matches_data) * 100
+
+            # Count predictions by team (for summary)
+            home_wins = sum(1 for m in matches_data if m['prediction']['predicted_winner'] == m['home_team'])
+            away_wins = len(matches_data) - home_wins
+
+            next_round_data = {
+                'round_num': fixture_data['round_num'],
+                'round_name': fixture_data['round_name'],
+                'year': fixture_data['year'],
+                'matches': matches_data,
+                'summary': {
+                    'total': len(matches_data),
+                    'home_wins': home_wins,
+                    'away_wins': away_wins,
+                    'avg_confidence': round(avg_confidence, 1),
+                    'accuracy': None,  # Can't calculate yet
+                    'correct': None
+                }
+            }
+
+            print(f"✅ Generated {len(matches_data)} predictions")
+            print(f"   Average confidence: {avg_confidence:.1f}%")
+            print(f"   Predicted home wins: {home_wins}, away wins: {away_wins}")
+
+            return next_round_data
+
+        except Exception as e:
+            print(f"⚠️  Could not generate next round predictions: {e}")
+            import traceback
+            traceback.print_exc()
+            return None
 
     def generate_web_data(self) -> Dict[str, Any]:
         """Generate complete web dashboard data."""
@@ -431,13 +699,13 @@ class WebDataGenerator:
         # Generate round data
         rounds_data = self.generate_round_data(mdf, all_predictions, xdf)
 
-        # Calculate overall statistics
-        overall_stats = self.calculate_overall_stats(rounds_data)
+        # Calculate comprehensive statistics (including train/test splits, confidence buckets, trends)
+        overall_stats = self.calculate_overall_stats(all_predictions, mdf)
 
         # Combine into final structure
         web_data = {
             'rounds': rounds_data,
-            'overall_stats': overall_stats
+            'stats': overall_stats  # Changed from 'overall_stats' to 'stats' to match API structure
         }
 
         return web_data
@@ -467,10 +735,25 @@ class WebDataGenerator:
 
             print("\n=== Web Data Generation Complete ===\n")
             print(f"Generated data for:")
-            print(f"  - {web_data['overall_stats']['total_rounds']} rounds")
-            print(f"  - {web_data['overall_stats']['total_predictions']} predictions")
-            print(f"  - Overall accuracy: {web_data['overall_stats']['overall_accuracy']}%")
-            print(f"\nNext step: Initialize React app and build dashboard components")
+            print(f"  - {web_data['stats']['total_rounds']} rounds")
+            print(f"  - {web_data['stats']['total_matches']} total matches")
+            print(f"  - Overall: {web_data['stats']['overall']['total']} predictions")
+            print(f"  - Train/Test split: {web_data['stats']['train']['total']}/{web_data['stats']['test']['total']}")
+            print(f"\nAccuracy metrics:")
+            print(f"  - Overall: {web_data['stats']['overall']['accuracy']}% (predicted: {web_data['stats']['overall']['predicted_accuracy']}%)")
+            print(f"  - Train:   {web_data['stats']['train']['accuracy']}%")
+            print(f"  - Test:    {web_data['stats']['test']['accuracy']}%")
+
+            # Generate next round predictions
+            next_round_data = self.generate_next_round_data()
+            if next_round_data:
+                next_round_path = Path(__file__).parent.parent / 'web' / 'public' / 'next_round.json'
+                self.save_web_data(next_round_data, next_round_path)
+                print(f"\n✅ Next round predictions saved to: {next_round_path.name}")
+
+            print(f"\n=== Complete ===")
+            print(f"\nWebsite is now fully static - no Flask server needed!")
+            print(f"Deploy to GitHub Pages, Netlify, or Vercel for free hosting.")
 
             return web_data
 

@@ -5,7 +5,26 @@
 *.csv
 *.parquet
 *.xlxs
-*.txt
+
+# Keep only essential data files for website
+# Exclude all data directories except what we need
+data/raw/*.csv
+data/raw/*.parquet
+data/processed/
+data/cached/
+reports/*.txt
+reports/*.md
+exports/
+models/
+*.pkl
+*.joblib
+
+# Keep only next_round.py fixture file
+!data/raw/next_round.py
+
+# Keep web data files (these are needed for deployment)
+!web/public/predictions_data.json
+!web/public/next_round.json
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

@@ -3,7 +3,7 @@
 Opening Round and Round 1
 """
 
-opening_round_2026 = {
+round_1_2026 = {
     'round_num': 1,  # Opening Round
     'round_name': 'Opening Round',
     'year': 2026,
@@ -65,7 +65,7 @@ opening_round_2026 = {
     ]
 }
 
-round_1_2026 = {
+round_2_2026 = {
     'round_num': 2,
     'year': 2026,
     'matches': [

@@ -216181,23 +216181,560 @@
       }
     }
   ],
-  "overall_stats": {
-    "total_rounds": 808,
-    "total_predictions": 5734,
-    "overall_accuracy": 66.8,
-    "by_confidence": {
-      "high": {
-        "accuracy": 91.8,
-        "count": 584
+  "stats": {
+    "total_rounds": 848,
+    "total_matches": 6036,
+    "overall": {
+      "total": 5736,
+      "correct": 3854,
+      "accuracy": 67.2,
+      "predicted_accuracy": 69.6,
+      "top_30_metrics": {
+        "actual": 82.2,
+        "predicted": 83.3
       },
-      "medium": {
-        "accuracy": 73.1,
-        "count": 2228
+      "confidence_buckets": [
+        {
+          "label": "<60%",
+          "accuracy": 52.2,
+          "total": 1439,
+          "correct": 751
+        },
+        {
+          "label": "60-70%",
+          "accuracy": 62.8,
+          "total": 1485,
+          "correct": 933
+        },
+        {
+          "label": "70-80%",
+          "accuracy": 70.6,
+          "total": 1546,
+          "correct": 1091
+        },
+        {
+          "label": "80-90%",
+          "accuracy": 84.3,
+          "total": 1171,
+          "correct": 987
+        },
+        {
+          "label": "90-100%",
+          "accuracy": 96.8,
+          "total": 95,
+          "correct": 92
+        }
+      ]
+    },
+    "train": {
+      "total": 4588,
+      "correct": 3080,
+      "accuracy": 67.1,
+      "predicted_accuracy": 69.6,
+      "top_30_metrics": {
+        "actual": 81.8,
+        "predicted": 83.2
       },
-      "low": {
-        "accuracy": 57.1,
-        "count": 2922
-      }
+      "confidence_buckets": [
+        {
+          "label": "<60%",
+          "accuracy": 50.9,
+          "total": 1158,
+          "correct": 589
+        },
+        {
+          "label": "60-70%",
+          "accuracy": 64.1,
+          "total": 1168,
+          "correct": 749
+        },
+        {
+          "label": "70-80%",
+          "accuracy": 70.8,
+          "total": 1262,
+          "correct": 893
+        },
+        {
+          "label": "80-90%",
+          "accuracy": 83.9,
+          "total": 926,
+          "correct": 777
+        },
+        {
+          "label": "90-100%",
+          "accuracy": 97.3,
+          "total": 74,
+          "correct": 72
+        }
+      ]
+    },
+    "test": {
+      "total": 1148,
+      "correct": 774,
+      "accuracy": 67.4,
+      "predicted_accuracy": 69.8,
+      "top_30_metrics": {
+        "actual": 83.4,
+        "predicted": 83.6
+      },
+      "confidence_buckets": [
+        {
+          "label": "<60%",
+          "accuracy": 57.7,
+          "total": 281,
+          "correct": 162
+        },
+        {
+          "label": "60-70%",
+          "accuracy": 58.0,
+          "total": 317,
+          "correct": 184
+        },
+        {
+          "label": "70-80%",
+          "accuracy": 69.7,
+          "total": 284,
+          "correct": 198
+        },
+        {
+          "label": "80-90%",
+          "accuracy": 85.7,
+          "total": 245,
+          "correct": 210
+        },
+        {
+          "label": "90-100%",
+          "accuracy": 95.2,
+          "total": 21,
+          "correct": 20
+        }
+      ]
+    },
+    "accuracy_trends": {
+      "by_year": [
+        {
+          "label": "1996",
+          "total": 70,
+          "correct": 49,
+          "incorrect": 21,
+          "accuracy": 70.0
+        },
+        {
+          "label": "1997",
+          "total": 185,
+          "correct": 108,
+          "incorrect": 77,
+          "accuracy": 58.4
+        },
+        {
+          "label": "1998",
+          "total": 185,
+          "correct": 130,
+          "incorrect": 55,
+          "accuracy": 70.3
+        },
+        {
+          "label": "1999",
+          "total": 185,
+          "correct": 115,
+          "incorrect": 70,
+          "accuracy": 62.2
+        },
+        {
+          "label": "2000",
+          "total": 185,
+          "correct": 126,
+          "incorrect": 59,
+          "accuracy": 68.1
+        },
+        {
+          "label": "2001",
+          "total": 185,
+          "correct": 123,
+          "incorrect": 62,
+          "accuracy": 66.5
+        },
+        {
+          "label": "2002",
+          "total": 185,
+          "correct": 122,
+          "incorrect": 63,
+          "accuracy": 65.9
+        },
+        {
+          "label": "2003",
+          "total": 185,
+          "correct": 128,
+          "incorrect": 57,
+          "accuracy": 69.2
+        },
+        {
+          "label": "2004",
+          "total": 185,
+          "correct": 123,
+          "incorrect": 62,
+          "accuracy": 66.5
+        },
+        {
+          "label": "2005",
+          "total": 185,
+          "correct": 119,
+          "incorrect": 66,
+          "accuracy": 64.3
+        },
+        {
+          "label": "2006",
+          "total": 185,
+          "correct": 118,
+          "incorrect": 67,
+          "accuracy": 63.8
+        },
+        {
+          "label": "2007",
+          "total": 185,
+          "correct": 116,
+          "incorrect": 69,
+          "accuracy": 62.7
+        },
+        {
+          "label": "2008",
+          "total": 185,
+          "correct": 124,
+          "incorrect": 61,
+          "accuracy": 67.0
+        },
+        {
+          "label": "2009",
+          "total": 185,
+          "correct": 128,
+          "incorrect": 57,
+          "accuracy": 69.2
+        },
+        {
+          "label": "2010",
+          "total": 186,
+          "correct": 120,
+          "incorrect": 66,
+          "accuracy": 64.5
+        },
+        {
+          "label": "2011",
+          "total": 196,
+          "correct": 143,
+          "incorrect": 53,
+          "accuracy": 73.0
+        },
+        {
+          "label": "2012",
+          "total": 207,
+          "correct": 153,
+          "incorrect": 54,
+          "accuracy": 73.9
+        },
+        {
+          "label": "2013",
+          "total": 207,
+          "correct": 151,
+          "incorrect": 56,
+          "accuracy": 72.9
+        },
+        {
+          "label": "2014",
+          "total": 207,
+          "correct": 146,
+          "incorrect": 61,
+          "accuracy": 70.5
+        },
+        {
+          "label": "2015",
+          "total": 206,
+          "correct": 146,
+          "incorrect": 60,
+          "accuracy": 70.9
+        },
+        {
+          "label": "2016",
+          "total": 207,
+          "correct": 143,
+          "incorrect": 64,
+          "accuracy": 69.1
+        },
+        {
+          "label": "2017",
+          "total": 207,
+          "correct": 127,
+          "incorrect": 80,
+          "accuracy": 61.4
+        },
+        {
+          "label": "2018",
+          "total": 207,
+          "correct": 141,
+          "incorrect": 66,
+          "accuracy": 68.1
+        },
+        {
+          "label": "2019",
+          "total": 207,
+          "correct": 138,
+          "incorrect": 69,
+          "accuracy": 66.7
+        },
+        {
+          "label": "2020",
+          "total": 162,
+          "correct": 112,
+          "incorrect": 50,
+          "accuracy": 69.1
+        },
+        {
+          "label": "2021",
+          "total": 207,
+          "correct": 139,
+          "incorrect": 68,
+          "accuracy": 67.1
+        },
+        {
+          "label": "2022",
+          "total": 207,
+          "correct": 143,
+          "incorrect": 64,
+          "accuracy": 69.1
+        },
+        {
+          "label": "2023",
+          "total": 216,
+          "correct": 147,
+          "incorrect": 69,
+          "accuracy": 68.1
+        },
+        {
+          "label": "2024",
+          "total": 216,
+          "correct": 130,
+          "incorrect": 86,
+          "accuracy": 60.2
+        },
+        {
+          "label": "2025",
+          "total": 216,
+          "correct": 146,
+          "incorrect": 70,
+          "accuracy": 67.6
+        }
+      ],
+      "by_round": [
+        {
+          "label": "1",
+          "total": 236,
+          "correct": 149,
+          "incorrect": 87,
+          "accuracy": 63.1
+        },
+        {
+          "label": "2",
+          "total": 246,
+          "correct": 163,
+          "incorrect": 83,
+          "accuracy": 66.3
+        },
+        {
+          "label": "3",
+          "total": 243,
+          "correct": 161,
+          "incorrect": 82,
+          "accuracy": 66.3
+        },
+        {
+          "label": "4",
+          "total": 242,
+          "correct": 140,
+          "incorrect": 102,
+          "accuracy": 57.9
+        },
+        {
+          "label": "5",
+          "total": 244,
+          "correct": 154,
+          "incorrect": 90,
+          "accuracy": 63.1
+        },
+        {
+          "label": "6",
+          "total": 244,
+          "correct": 170,
+          "incorrect": 74,
+          "accuracy": 69.7
+        },
+        {
+          "label": "7",
+          "total": 245,
+          "correct": 145,
+          "incorrect": 100,
+          "accuracy": 59.2
+        },
+        {
+          "label": "8",
+          "total": 243,
+          "correct": 166,
+          "incorrect": 77,
+          "accuracy": 68.3
+        },
+        {
+          "label": "9",
+          "total": 242,
+          "correct": 167,
+          "incorrect": 75,
+          "accuracy": 69.0
+        },
+        {
+          "label": "10",
+          "total": 240,
+          "correct": 161,
+          "incorrect": 79,
+          "accuracy": 67.1
+        },
+        {
+          "label": "11",
+          "total": 233,
+          "correct": 163,
+          "incorrect": 70,
+          "accuracy": 70.0
+        },
+        {
+          "label": "12",
+          "total": 222,
+          "correct": 146,
+          "incorrect": 76,
+          "accuracy": 65.8
+        },
+        {
+          "label": "13",
+          "total": 215,
+          "correct": 147,
+          "incorrect": 68,
+          "accuracy": 68.4
+        },
+        {
+          "label": "14",
+          "total": 223,
+          "correct": 161,
+          "incorrect": 62,
+          "accuracy": 72.2
+        },
+        {
+          "label": "15",
+          "total": 237,
+          "correct": 156,
+          "incorrect": 81,
+          "accuracy": 65.8
+        },
+        {
+          "label": "16",
+          "total": 247,
+          "correct": 173,
+          "incorrect": 74,
+          "accuracy": 70.0
+        },
+        {
+          "label": "17",
+          "total": 252,
+          "correct": 167,
+          "incorrect": 85,
+          "accuracy": 66.3
+        },
+        {
+          "label": "18",
+          "total": 254,
+          "correct": 182,
+          "incorrect": 72,
+          "accuracy": 71.7
+        },
+        {
+          "label": "19",
+          "total": 244,
+          "correct": 162,
+          "incorrect": 82,
+          "accuracy": 66.4
+        },
+        {
+          "label": "20",
+          "total": 245,
+          "correct": 175,
+          "incorrect": 70,
+          "accuracy": 71.4
+        },
+        {
+          "label": "21",
+          "total": 245,
+          "correct": 172,
+          "incorrect": 73,
+          "accuracy": 70.2
+        },
+        {
+          "label": "22",
+          "total": 245,
+          "correct": 177,
+          "incorrect": 68,
+          "accuracy": 72.2
+        },
+        {
+          "label": "23",
+          "total": 125,
+          "correct": 87,
+          "incorrect": 38,
+          "accuracy": 69.6
+        },
+        {
+          "label": "24",
+          "total": 35,
+          "correct": 21,
+          "incorrect": 14,
+          "accuracy": 60.0
+        },
+        {
+          "label": "25",
+          "total": 18,
+          "correct": 14,
+          "incorrect": 4,
+          "accuracy": 77.8
+        },
+        {
+          "label": "26",
+          "total": 52,
+          "correct": 30,
+          "incorrect": 22,
+          "accuracy": 57.7
+        },
+        {
+          "label": "27",
+          "total": 68,
+          "correct": 51,
+          "incorrect": 17,
+          "accuracy": 75.0
+        },
+        {
+          "label": "28",
+          "total": 60,
+          "correct": 38,
+          "incorrect": 22,
+          "accuracy": 63.3
+        },
+        {
+          "label": "29",
+          "total": 60,
+          "correct": 42,
+          "incorrect": 18,
+          "accuracy": 70.0
+        },
+        {
+          "label": "30",
+          "total": 31,
+          "correct": 14,
+          "incorrect": 17,
+          "accuracy": 45.2
+        }
+      ]
     }
   }
 }

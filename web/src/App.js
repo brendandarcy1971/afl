@@ -5,6 +5,8 @@ import MatchCard from './components/MatchCard';
 import RoundSummary from './components/RoundSummary';
 import Statistics from './components/Statistics';
 import AccuracyTrends from './components/AccuracyTrends';
+import About from './components/About';
+import NextRound from './components/NextRound';
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5001';
 
@@ -15,7 +17,7 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [roundLoading, setRoundLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [currentView, setCurrentView] = useState('predictions'); // 'predictions' or 'statistics'
+  const [currentView, setCurrentView] = useState('nextround'); // 'nextround', 'historical', 'statistics', 'trends', 'about'
 
   // Load rounds list on startup
   useEffect(() => {
@@ -92,10 +94,16 @@ function App() {
 
         <nav className="view-tabs">
           <button
-            className={`tab ${currentView === 'predictions' ? 'active' : ''}`}
-            onClick={() => setCurrentView('predictions')}
+            className={`tab ${currentView === 'nextround' ? 'active' : ''}`}
+            onClick={() => setCurrentView('nextround')}
           >
-            Predictions
+            Next Round
+          </button>
+          <button
+            className={`tab ${currentView === 'historical' ? 'active' : ''}`}
+            onClick={() => setCurrentView('historical')}
+          >
+            Historical
           </button>
           <button
             className={`tab ${currentView === 'statistics' ? 'active' : ''}`}
@@ -109,11 +117,19 @@ function App() {
           >
             Trends
           </button>
+          <button
+            className={`tab ${currentView === 'about' ? 'active' : ''}`}
+            onClick={() => setCurrentView('about')}
+          >
+            About
+          </button>
         </nav>
       </header>
 
       <main className="App-main">
-        {currentView === 'predictions' ? (
+        {currentView === 'nextround' ? (
+          <NextRound />
+        ) : currentView === 'historical' ? (
           <>
             <RoundSelector
               rounds={rounds}
@@ -152,8 +168,10 @@ function App() {
           </>
         ) : currentView === 'statistics' ? (
           <Statistics />
-        ) : (
+        ) : currentView === 'trends' ? (
           <AccuracyTrends />
+        ) : (
+          <About />
         )}
       </main>
 
