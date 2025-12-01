@@ -32,6 +32,9 @@ Pipfile
 Pipfile.lock
 pyproject.toml
 
+# Exclude API directory from deployment (not needed for static site)
+api/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
