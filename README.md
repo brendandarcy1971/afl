@@ -2,6 +2,7 @@
 
 ![AFL Data Analysis Banner Image](/assets/readme_banner.png)
 
+
 <div align="center">
   <img src="https://img.shields.io/github/last-commit/akareen/AFL-Data-Analysis">
   <img src="https://img.shields.io/github/contributors/akareen/AFL-Data-Analysis">
