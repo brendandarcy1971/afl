@@ -1,11 +1,8 @@
 {
-  "version": 2,
   "buildCommand": "cd web && npm install && npm run build",
   "outputDirectory": "web/build",
   "devCommand": "cd web && npm start",
   "installCommand": "cd web && npm install",
-  "framework": null,
-  "regions": ["syd1"],
   "rewrites": [
     {
       "source": "/(.*)",
