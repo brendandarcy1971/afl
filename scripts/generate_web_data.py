@@ -7,12 +7,14 @@ sys.path.append(str(Path(__file__).parent.parent))
 import pandas as pd
 import numpy as np
 import json
+import joblib
 from typing import Dict, List, Optional, Any
 from collections import defaultdict
 
 from config import Settings
 from src.utils.file_io import FileIO
 from src.models.prediction_cache import PredictionCache
+from src.utils.feature_preparation import prepare_features_for_prediction
 
 
 class WebDataGenerator:
@@ -21,27 +23,54 @@ class WebDataGenerator:
     def __init__(self):
         self.settings = Settings()
         self.model = None
-        self.feature_names = None
+        self.imputer = None
+        self.scaler = None
+        self.feature_bins = None
         self.feature_descriptions = self._get_feature_descriptions()
 
     def _get_feature_descriptions(self) -> Dict[str, str]:
-        """Map technical feature names to human-readable descriptions."""
+        """Map technical feature names to human-readable stat labels."""
         return {
-            'net_advantage_count': 'Overall performance advantage',
-            'net_fantasy_6': 'Fantasy scoring differential',
-            'net_team_won': 'Recent win/loss differential',
-            'net_team_margin': 'Average margin differential',
-            'net_disposals_6': 'Disposals differential',
-            'net_goals_6': 'Goals differential',
-            'net_marks_6': 'Marks differential',
-            'net_tackles_6': 'Tackles differential',
-            'net_clearances_6': 'Clearances differential',
-            'net_inside_50s_6': 'Inside 50s differential',
-            'away_team_travel': 'Away team interstate travel',
-            'net_contested_possessions_6': 'Contested possessions differential',
-            'net_rebound_50s_6': 'Rebound 50s differential',
-            'net_hit_outs_6': 'Hit outs differential',
-            'net_contested_marks_6': 'Contested marks differential',
+            # Net differentials
+            'net_advantage_count': 'overall form',
+            'net_fantasy6': 'fantasy scoring',
+            'net_disposal6': 'disposals',
+            'net_inexperience': 'experience',
+            'net_team_won': 'recent wins',
+            'net_team_margin': 'average margin',
+            'net_team_more_shots': 'scoring shots',
+            'net_team_shot_margin': 'shot margin',
+            # Individual home/away
+            'fantasy6_home': 'fantasy scoring',
+            'fantasy6_away': 'fantasy scoring',
+            'disposal6_home': 'disposals',
+            'disposal6_away': 'disposals',
+            'inexperience_home': 'experience',
+            'inexperience_away': 'experience',
+            'team_won_home': 'recent wins',
+            'team_won_away': 'recent wins',
+            'team_margin_home': 'average margin',
+            'team_margin_away': 'average margin',
+            'team_more_shots_home': 'scoring shots',
+            'team_more_shots_away': 'scoring shots',
+            'team_shot_margin_home': 'shot margin',
+            'team_shot_margin_away': 'shot margin',
+            'away_team_travel': 'travel disadvantage',
+            # Z-scores
+            'z_home_fantasy6': 'fantasy scoring',
+            'z_away_fantasy6': 'fantasy scoring',
+            'z_home_disposal6': 'disposals',
+            'z_away_disposal6': 'disposals',
+            'z_home_inexperience': 'experience',
+            'z_away_inexperience': 'experience',
+            'z_home_team_won': 'recent wins',
+            'z_away_team_won': 'recent wins',
+            'z_home_team_margin': 'average margin',
+            'z_away_team_margin': 'average margin',
+            'z_home_team_more_shots': 'scoring shots',
+            'z_away_team_more_shots': 'scoring shots',
+            'z_home_team_shot_margin': 'shot margin',
+            'z_away_team_shot_margin': 'shot margin',
         }
 
     def load_data(self) -> tuple:
@@ -63,9 +92,12 @@ class WebDataGenerator:
         all_predictions = prediction_cache.load_cached_predictions()
         print(f"✅ Loaded cached predictions for {len(all_predictions)} matches")
 
-        # Load model for coefficient extraction (used in top_factors)
+        # Load model and preprocessing artifacts for top_factors calculation
         model_path = self.settings.PROCESSED_VERSION_DIR / 'model.pkl'
         self.model = FileIO.load_model(model_path, verbose=True)
+        self.imputer = joblib.load(self.settings.PROCESSED_VERSION_DIR / 'imputer.pkl')
+        self.scaler = joblib.load(self.settings.PROCESSED_VERSION_DIR / 'scaler.pkl') if (self.settings.PROCESSED_VERSION_DIR / 'scaler.pkl').exists() else None
+        self.feature_bins = joblib.load(self.settings.PROCESSED_VERSION_DIR / 'feature_bins.pkl')
 
         return mdf, xdf, all_predictions
 
@@ -148,89 +180,115 @@ class WebDataGenerator:
         else:
             return 'low'
 
+    def _get_prepared_feature_row(self, raw_row: pd.Series) -> Optional[pd.Series]:
+        """
+        Run a raw feature row through the same preprocessing pipeline used during training.
+        Returns a Series with model-input feature names and their prepared values.
+        """
+        if self.imputer is None or self.feature_bins is None:
+            return None
+        try:
+            df = raw_row.to_frame().T
+            X = prepare_features_for_prediction(
+                x=df,
+                scaler=self.scaler,
+                feature_bins=self.feature_bins,
+                imputer=self.imputer,
+                settings=self.settings
+            )
+            return X.iloc[0]
+        except Exception:
+            return None
+
     def calculate_top_factors(
         self,
         mid: int,
         xdf: pd.DataFrame,
         home_team: str,
-        away_team: str
+        away_team: str,
+        feature_row=None
     ) -> List[Dict[str, str]]:
         """
         Calculate top 3 contributing factors for a prediction.
 
-        Uses model coefficients × feature values to determine importance.
-
-        Args:
-            mid: Match ID
-            xdf: Features dataframe
-            home_team: Home team name
-            away_team: Away team name
-
-        Returns:
-            List of top 3 factors with name, value, and description
+        Runs the raw feature row through the training preprocessing pipeline so
+        the coefficient × value products are correctly aligned.
         """
-        # Find match features
-        match_features = xdf[xdf['mid'] == mid]
-
-        if match_features.empty:
+        if self.model is None:
             return []
 
-        # Get feature values (drop mid column)
-        feature_row = match_features.drop('mid', axis=1).iloc[0]
+        if feature_row is None:
+            # Historical match: look up raw features from xdf
+            match_features = xdf[xdf['mid'] == mid]
+            if match_features.empty:
+                return []
+            drop_cols = [c for c in ['rid', 'mid'] if c in match_features.columns]
+            raw_row = match_features.drop(columns=drop_cols).iloc[0]
+        else:
+            raw_row = feature_row
 
-        # Get model coefficients
-        # The model is a pipeline: PolynomialFeatures -> LogisticModelL1
+        # Transform raw values through the same pipeline used at training time
+        prepared = self._get_prepared_feature_row(raw_row)
+        if prepared is None:
+            return []
+
         logistic_model = self.model.named_steps['logisticmodell1']
+        intercept = logistic_model.coef_[0]
         coefficients = logistic_model.coef_[1:]  # Skip intercept
 
-        # Calculate contributions (coef × value)
-        contributions = {}
-        feature_names = feature_row.index.tolist()
+        # Build contributions using correctly aligned feature names + values
+        seen_stats = {}  # deduplicate by stat label, keep highest contribution
+        for i, (feat_name, feat_value) in enumerate(prepared.items()):
+            if i >= len(coefficients):
+                break
+            if pd.isna(feat_value):
+                continue
 
-        for i, (feat_name, feat_value) in enumerate(feature_row.items()):
-            if i < len(coefficients):
-                # Skip NaN values
-                if pd.isna(feat_value):
-                    continue
+            contribution = abs(coefficients[i] * feat_value)
+            coef = coefficients[i]
+            is_away_feature = feat_name.endswith('_away') or feat_name.startswith('z_away_')
 
-                contribution = abs(coefficients[i] * feat_value)
-                contributions[feat_name] = {
+            contribution_sign = coef * feat_value
+            favours_home = (contribution_sign < 0) if is_away_feature else (contribution_sign > 0)
+            advantaged_team = home_team if favours_home else away_team
+
+            if feat_name == 'away_team_travel':
+                stat_label = 'travel disadvantage'
+            else:
+                stat_label = self.feature_descriptions.get(feat_name, feat_name)
+
+            key = (advantaged_team, stat_label)
+            if key not in seen_stats or contribution > seen_stats[key]['contribution']:
+                seen_stats[key] = {
                     'contribution': contribution,
-                    'raw_value': feat_value,
-                    'coefficient': coefficients[i]
+                    'advantaged_team': advantaged_team,
+                    'stat_label': stat_label,
+                    'feat_name': feat_name,
                 }
 
-        # Sort by absolute contribution
-        sorted_factors = sorted(
-            contributions.items(),
-            key=lambda x: x[1]['contribution'],
-            reverse=True
-        )[:3]
+        sorted_factors = sorted(seen_stats.values(), key=lambda x: x['contribution'], reverse=True)
 
-        # Format for display
-        top_factors = []
-        for feat_name, data in sorted_factors:
-            # Get human-readable description
-            description = self.feature_descriptions.get(feat_name, feat_name)
-
-            # Determine direction
-            raw_value = data['raw_value']
-            coef = data['coefficient']
-
-            # Positive coefficient × positive value = advantage for home team
-            # Negative coefficient × negative value = advantage for home team
-            if (coef > 0 and raw_value > 0) or (coef < 0 and raw_value < 0):
-                direction = f"{home_team} advantage"
-                value_str = f"+{abs(raw_value):.1f}"
-            else:
-                direction = f"{away_team} advantage"
-                value_str = f"-{abs(raw_value):.1f}"
-
-            top_factors.append({
-                'name': description,
-                'value': value_str,
-                'description': f"{description} ({direction})"
+        # Include home ground advantage when it outweighs the sum of the top 5 factors —
+        # i.e. when teams are evenly matched and home ground is the dominant story
+        intercept_contribution = abs(intercept)
+        top5_sum = sum(d['contribution'] for d in sorted_factors[:5])
+        if intercept_contribution > top5_sum:
+            sorted_factors.insert(0, {
+                'contribution': intercept_contribution,
+                'advantaged_team': home_team,
+                'stat_label': 'home ground advantage',
+                'feat_name': 'intercept',
             })
+
+        top_factors = []
+        for data in sorted_factors[:3]:
+            if data['feat_name'] == 'away_team_travel':
+                description = f"{away_team} travel disadvantage"
+            elif data['feat_name'] == 'intercept':
+                description = f"{home_team} home ground advantage"
+            else:
+                description = f"{data['advantaged_team']} stronger {data['stat_label']}"
+            top_factors.append({'name': description, 'description': description})
 
         return top_factors
 
@@ -574,35 +632,52 @@ class WebDataGenerator:
 
         return overall_stats
 
-    def generate_next_round_data(self) -> Dict[str, Any]:
-        """Generate predictions for next round from data/raw/next_round.py"""
-        print("\n=== Generating Next Round Predictions ===\n")
+    def generate_next_round_data(self, round_name: str) -> Dict[str, Any]:
+        """Generate predictions for a round from data/raw/2026_fixture_adjusted.json.
+
+        Args:
+            round_name: RoundName to predict, e.g. "Opening Round" or "Round 1"
+        """
+        print(f"\n=== Generating Predictions: {round_name} ===\n")
 
         try:
-            # Import next_round fixture data
-            import importlib.util
-            next_round_path = self.settings.DATA_DIR / 'raw' / 'next_round.py'
-            spec = importlib.util.spec_from_file_location("next_round", next_round_path)
-            fixtures_module = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(fixtures_module)
-            fixture_data = fixtures_module.next_round
+            import pandas as pd
+            from scripts.utils.simple_prediction_pipeline import SimplePredictionPipeline
 
-            # Convert fixtures to match tuples
-            matches = []
-            for match in fixture_data['matches']:
-                matches.append((match['home_team'], match['away_team'], match['venue']))
+            # Load round from fixture
+            fixture_path = self.settings.DATA_DIR / 'raw' / '2026_fixture_adjusted.json'
+            with open(fixture_path) as f:
+                all_matches = json.load(f)
 
-            print(f"Loaded {len(matches)} matches for {fixture_data['round_name']} {fixture_data['year']}")
+            round_matches = [m for m in all_matches if m['RoundName'] == round_name]
+            if not round_matches:
+                available = sorted({m['RoundName'] for m in all_matches})
+                raise ValueError(
+                    f"Round '{round_name}' not found. Available: {', '.join(available)}"
+                )
+
+            rid = round_matches[0]['rid']
+            matches = [(m['HomeTeam'], m['AwayTeam'], m['Location']) for m in round_matches]
+
+            print(f"Loaded {len(matches)} matches for {round_name} (rid={rid})")
+
+            # Load model and preprocessing artifacts for top_factors calculation
+            if self.model is None:
+                model_path = self.settings.PROCESSED_VERSION_DIR / 'model.pkl'
+                self.model = FileIO.load_model(model_path, verbose=False)
+                self.imputer = joblib.load(self.settings.PROCESSED_VERSION_DIR / 'imputer.pkl')
+                scaler_path = self.settings.PROCESSED_VERSION_DIR / 'scaler.pkl'
+                self.scaler = joblib.load(scaler_path) if scaler_path.exists() else None
+                self.feature_bins = joblib.load(self.settings.PROCESSED_VERSION_DIR / 'feature_bins.pkl')
 
             # Initialize prediction pipeline
-            from scripts.utils.simple_prediction_pipeline import SimplePredictionPipeline
             pipeline = SimplePredictionPipeline()
 
-            # Get latest round from historical data
-            import pandas as pd
             pldf = pd.read_parquet(self.settings.PROCESSED_VERSION_DIR / "pldf_processed.parquet")
             max_available_round = int(pldf['rid'].max())
-            target_round = 9000 + fixture_data['round_num']
+
+            # Use real rid from fixture — already beyond historical data
+            target_round = rid
 
             print(f"Generating predictions using data through round {max_available_round}")
 
@@ -610,27 +685,23 @@ class WebDataGenerator:
             result = pipeline.predict_matches(
                 matches=matches,
                 target_round=target_round,
-                save_report=False
+                save_report=False,
+                round_name=round_name
             )
 
             predictions = result['predictions']
+            features_df = result.get('features')
 
             # Format matches in same structure as historical rounds
             matches_data = []
-            for i, match_fixture in enumerate(fixture_data['matches']):
+            for i, match_fixture in enumerate(round_matches):
                 pred = predictions.iloc[i]
 
-                home_team = match_fixture['home_team']
-                away_team = match_fixture['away_team']
-                venue = match_fixture['venue']
-
-                # Get probabilities and predicted winner from predictions dataframe
                 home_win_prob = pred['home_win_prob']
                 away_win_prob = pred['away_win_prob']
                 confidence = pred['confidence']
                 predicted_winner = pred['predicted_winner']
 
-                # Determine confidence level
                 if confidence >= 0.7:
                     confidence_level = "high"
                 elif confidence >= 0.6:
@@ -638,41 +709,54 @@ class WebDataGenerator:
                 else:
                     confidence_level = "low"
 
-                # Format like historical match data (with nested prediction and result objects)
+                # Calculate top factors using the engineered features for this match
+                feature_row = None
+                if features_df is not None and i < len(features_df):
+                    drop_cols = [c for c in ['rid', 'mid', 'home_team', 'away_team', 'venue'] if c in features_df.columns]
+                    feature_row = features_df.drop(columns=drop_cols).iloc[i]
+                top_factors = self.calculate_top_factors(
+                    mid=match_fixture['mid'],
+                    xdf=None,
+                    home_team=match_fixture['HomeTeam'],
+                    away_team=match_fixture['AwayTeam'],
+                    feature_row=feature_row
+                )
+
                 matches_data.append({
-                    'mid': f"next_{i}",
-                    'home_team': home_team,
-                    'away_team': away_team,
-                    'venue': venue,
+                    'mid': match_fixture['mid'],
+                    'home_team': match_fixture['HomeTeam'],
+                    'away_team': match_fixture['AwayTeam'],
+                    'venue': match_fixture['Location'],
                     'prediction': {
                         'home_win_prob': home_win_prob,
                         'away_win_prob': away_win_prob,
                         'predicted_winner': predicted_winner,
                         'confidence': confidence_level,
-                        'top_factors': []  # No factors for future predictions
+                        'top_factors': top_factors
                     },
-                    'result': None  # No result yet since game hasn't been played
+                    'result': None
                 })
 
-            # Calculate summary statistics (confidence is now in prediction object as numeric value)
-            avg_confidence = sum(m['prediction']['home_win_prob'] if m['prediction']['predicted_winner'] == m['home_team']
-                               else m['prediction']['away_win_prob'] for m in matches_data) / len(matches_data) * 100
+            avg_confidence = sum(
+                m['prediction']['home_win_prob'] if m['prediction']['predicted_winner'] == m['home_team']
+                else m['prediction']['away_win_prob']
+                for m in matches_data
+            ) / len(matches_data) * 100
 
-            # Count predictions by team (for summary)
             home_wins = sum(1 for m in matches_data if m['prediction']['predicted_winner'] == m['home_team'])
             away_wins = len(matches_data) - home_wins
 
             next_round_data = {
-                'round_num': fixture_data['round_num'],
-                'round_name': fixture_data['round_name'],
-                'year': fixture_data['year'],
+                'rid': rid,
+                'round_name': round_name,
+                'year': 2026,
                 'matches': matches_data,
                 'summary': {
                     'total': len(matches_data),
                     'home_wins': home_wins,
                     'away_wins': away_wins,
                     'avg_confidence': round(avg_confidence, 1),
-                    'accuracy': None,  # Can't calculate yet
+                    'accuracy': None,
                     'correct': None
                 }
             }
@@ -723,8 +807,14 @@ class WebDataGenerator:
         size_mb = output_path.stat().st_size / (1024 * 1024)
         print(f"   File size: {size_mb:.2f} MB")
 
-    def run(self):
-        """Run the complete web data generation pipeline."""
+    def run(self, next_round_name: str = None):
+        """Run the complete web data generation pipeline.
+
+        Args:
+            next_round_name: RoundName from 2026_fixture_adjusted.json to generate
+                             next-round predictions for, e.g. "Opening Round" or "Round 1".
+                             If None, next_round.json is not generated.
+        """
         try:
             # Generate data
             web_data = self.generate_web_data()
@@ -744,12 +834,15 @@ class WebDataGenerator:
             print(f"  - Train:   {web_data['stats']['train']['accuracy']}%")
             print(f"  - Test:    {web_data['stats']['test']['accuracy']}%")
 
-            # Generate next round predictions
-            next_round_data = self.generate_next_round_data()
-            if next_round_data:
-                next_round_path = Path(__file__).parent.parent / 'web' / 'public' / 'next_round.json'
-                self.save_web_data(next_round_data, next_round_path)
-                print(f"\n✅ Next round predictions saved to: {next_round_path.name}")
+            # Generate next round predictions if a round name was supplied
+            if next_round_name:
+                next_round_data = self.generate_next_round_data(next_round_name)
+                if next_round_data:
+                    next_round_path = Path(__file__).parent.parent / 'web' / 'public' / 'next_round.json'
+                    self.save_web_data(next_round_data, next_round_path)
+                    print(f"\n✅ Next round predictions saved to: {next_round_path.name}")
+            else:
+                print("\nℹ️  No --round specified; skipping next_round.json generation.")
 
             print(f"\n=== Complete ===")
             print(f"\nWebsite is now fully static - no Flask server needed!")
@@ -765,5 +858,12 @@ class WebDataGenerator:
 
 
 if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description="Generate web dashboard data")
+    parser.add_argument('--round', default=None,
+                        help='RoundName to generate next-round predictions for, '
+                             'e.g. "Opening Round" or "Round 1"')
+    args = parser.parse_args()
+
     generator = WebDataGenerator()
-    generator.run()
+    generator.run(next_round_name=args.round)

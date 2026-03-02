@@ -158,10 +158,16 @@ class TrainingPipeline:
         metrics_path = self.settings.PROCESSED_VERSION_DIR / "model_metrics.json"
         FileIO.save_json(metrics, metrics_path, verbose=True)
     
-    def run(self):
-        """Run the complete training pipeline."""
+    def run(self, run_grid_search: bool = True, run_cv: bool = True):
+        """Run the complete training pipeline.
+
+        Args:
+            run_grid_search: Run hyperparameter grid search before training and
+                             apply best found params to the model.
+            run_cv: Run cross-validation after training.
+        """
         print("\n=== Starting Model Training Pipeline ===\n")
-        
+
         # Load data
         x, y = self.load_data()
 
@@ -182,11 +188,26 @@ class TrainingPipeline:
         # Extract target
         y_array = y['home_team_won'].fillna(False).astype(int).values
 
+        # --- Grid search ---
+        if run_grid_search:
+            print("\n=== Hyperparameter Grid Search ===")
+            from scripts.hyperparameter_tuning import HyperparameterTuner
+            tuner = HyperparameterTuner()
+            tuner.run_grid_search()
+            tuner.print_results_matrix()
+            tuner.save_results()
+            best = tuner.results['best_combination']
+            print(f"\n✅ Best params: L1={best['l1_regularization']}, Batch Size={best['batch_size']}")
+            # Apply best params to this pipeline's settings
+            self.settings.L1_REGULARIZATION = best['l1_regularization']
+            self.settings.BATCH_SIZE = best['batch_size']
+
         print(f"\nFeature shape: {X.shape}")
         print(f"Target shape: {y_array.shape}")
 
         # Run cross-validation if requested
-        if self.use_cross_validation:
+        if run_cv or self.use_cross_validation:
+            print("\n=== Cross-Validation ===")
             cv_pipeline = CrossValidationPipeline(cv_type=self.cv_type)
             self.cv_results = cv_pipeline.run_cross_validation(X, y_array)
             cv_pipeline.save_cv_results()
@@ -233,12 +254,28 @@ class TrainingPipeline:
 
         # Save model
         self.save_model(model, metrics)
-        
+
+        # Generate detailed report
+        print("\n=== Generating Model Report ===")
+        from scripts.utils.reporting_pipeline import ReportingPipeline
+        reporting = ReportingPipeline()
+        reporting.run(['detailed'])
+        print(f"✅ Report saved to reports/")
+
         print("\n=== Training Pipeline Complete ===")
-        
+
         return model, metrics
 
 
 if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--no-grid-search', action='store_true', help='Skip hyperparameter grid search')
+    parser.add_argument('--no-cv', action='store_true', help='Skip cross-validation')
+    args = parser.parse_args()
+
     pipeline = TrainingPipeline()
-    model, metrics = pipeline.run()
+    model, metrics = pipeline.run(
+        run_grid_search=not args.no_grid_search,
+        run_cv=not args.no_cv,
+    )

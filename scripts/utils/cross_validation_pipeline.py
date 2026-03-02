@@ -202,13 +202,10 @@ class CrossValidationPipeline:
             scores = [fold[metric] for fold in fold_results]
             cv_stats[metric] = self._calculate_cv_statistics(scores)
         
-        # Feature stability analysis
-        feature_names = ['1'] + ['away_team_travel']  # bias + binary feature
-        bin_labels = self.settings.BIN_LABELS[1:]  # Skip first label due to drop='first'
-        for col in FEATURE_CONTINUOUS:
-            for label in bin_labels:
-                feature_names.append(f'{col}_binned_{label}')
-        
+        # Feature stability analysis — derive names from actual coef length
+        n_coefs = fold_coefficients[0].shape[0] if fold_coefficients else 0
+        feature_names = [f'feature_{i}' for i in range(n_coefs)]
+
         stability_analysis = self._analyze_feature_stability(fold_coefficients, feature_names)
         
         # Overall CV results

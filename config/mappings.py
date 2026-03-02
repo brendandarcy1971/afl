@@ -29,6 +29,21 @@ venue_cities = {
     "Barossa Oval": "Barossa",
     "Blacktown": "Sydney",
     "Riverway Stadium": "Townsville",
+    # Modern venue name aliases (2026 fixture)
+    "MCG": "Melbourne",
+    "Marvel Stadium": "Melbourne",
+    "SCG": "Sydney",
+    "ENGIE Stadium": "Sydney",
+    "GMHBA Stadium": "Geelong",
+    "Optus Stadium": "Perth",
+    "People First Stadium": "Gold Coast",
+    "UTAS Stadium": "Launceston",
+    "TIO Stadium": "Darwin",
+    "TIO Traeger Park": "Alice Springs",
+    "Corroboree Group Oval Manuka": "Canberra",
+    "Barossa Park": "Barossa",
+    "Ninja Stadium": "Hobart",
+    "Hands Oval": "Bunbury",
 }
 
 # Team to city mappings

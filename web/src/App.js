@@ -7,30 +7,25 @@ import Statistics from './components/Statistics';
 import AccuracyTrends from './components/AccuracyTrends';
 import About from './components/About';
 import NextRound from './components/NextRound';
-
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5001';
+import Blog from './components/Blog';
 
 function App() {
   const [rounds, setRounds] = useState([]);
+  const [stats, setStats] = useState(null);
   const [selectedRoundIndex, setSelectedRoundIndex] = useState(0);
-  const [selectedRoundData, setSelectedRoundData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [roundLoading, setRoundLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [currentView, setCurrentView] = useState('nextround'); // 'nextround', 'historical', 'statistics', 'trends', 'about'
+  const [currentView, setCurrentView] = useState('nextround');
 
-  // Load rounds list on startup
   useEffect(() => {
-    fetch(`${API_BASE_URL}/api/rounds`)
+    fetch('/predictions_data.json')
       .then(response => {
-        if (!response.ok) {
-          throw new Error('Failed to load rounds list');
-        }
+        if (!response.ok) throw new Error('Failed to load predictions data');
         return response.json();
       })
       .then(data => {
         setRounds(data.rounds);
-        // Start with the most recent round
+        setStats(data.stats);
         setSelectedRoundIndex(data.rounds.length - 1);
         setLoading(false);
       })
@@ -39,33 +34,6 @@ function App() {
         setLoading(false);
       });
   }, []);
-
-  // Fetch predictions when round is selected
-  useEffect(() => {
-    if (rounds.length === 0) return;
-
-    const selectedRound = rounds[selectedRoundIndex];
-    if (!selectedRound) return;
-
-    setRoundLoading(true);
-    setSelectedRoundData(null);
-
-    fetch(`${API_BASE_URL}/api/predict/round/${selectedRound.rid}`)
-      .then(response => {
-        if (!response.ok) {
-          throw new Error(`Failed to load predictions for round ${selectedRound.rid}`);
-        }
-        return response.json();
-      })
-      .then(data => {
-        setSelectedRoundData(data);
-        setRoundLoading(false);
-      })
-      .catch(err => {
-        setError(err.message);
-        setRoundLoading(false);
-      });
-  }, [selectedRoundIndex, rounds]);
 
   if (loading) {
     return (
@@ -83,13 +51,15 @@ function App() {
     );
   }
 
+  const selectedRoundData = rounds[selectedRoundIndex] || null;
+
   return (
     <div className="App">
       <header className="App-header">
         <h1>AFL Match Predictions Dashboard</h1>
-        <p className="subtitle">Historical predictions with results and analysis</p>
+        <p className="subtitle">Next round and historical predictions with results and analysis</p>
         <p className="subtitle" style={{ fontSize: '0.85rem', marginTop: '0.5rem' }}>
-          Predictions generated on-demand using only historical data
+          Predictions generated based on modern data science techniques
         </p>
 
         <nav className="view-tabs">
@@ -123,6 +93,12 @@ function App() {
           >
             About
           </button>
+          <button
+            className={`tab ${currentView === 'blog' ? 'active' : ''}`}
+            onClick={() => setCurrentView('blog')}
+          >
+            Blog
+          </button>
         </nav>
       </header>
 
@@ -136,14 +112,7 @@ function App() {
               selectedIndex={selectedRoundIndex}
               onSelectRound={setSelectedRoundIndex}
             />
-
-            {roundLoading ? (
-              <div className="round-content">
-                <div className="loading" style={{ minHeight: '400px' }}>
-                  Calculating predictions for this round...
-                </div>
-              </div>
-            ) : selectedRoundData ? (
+            {selectedRoundData ? (
               <div className="round-content">
                 <div className="round-header">
                   <h2>
@@ -151,7 +120,6 @@ function App() {
                   </h2>
                   <RoundSummary summary={selectedRoundData.summary} />
                 </div>
-
                 <div className="matches-grid">
                   {selectedRoundData.matches.map(match => (
                     <MatchCard key={match.mid} match={match} />
@@ -167,9 +135,11 @@ function App() {
             )}
           </>
         ) : currentView === 'statistics' ? (
-          <Statistics />
+          <Statistics stats={stats} />
         ) : currentView === 'trends' ? (
-          <AccuracyTrends />
+          <AccuracyTrends trends={stats?.accuracy_trends} />
+        ) : currentView === 'blog' ? (
+          <Blog />
         ) : (
           <About />
         )}
@@ -177,7 +147,7 @@ function App() {
 
       <footer className="App-footer">
         <p>
-          AFL Data Analysis Platform | Predictions calculated on-demand |{' '}
+          AFL Predictions Analysis Platform | (c) Footy Science |{' '}
           {rounds.length} rounds available
         </p>
       </footer>

@@ -1,75 +1,140 @@
 {
-  "round_num": 1,
+  "rid": 3019,
   "round_name": "Opening Round",
   "year": 2026,
   "matches": [
     {
-      "mid": "next_0",
+      "mid": 6037,
       "home_team": "Sydney",
       "away_team": "Carlton",
       "venue": "SCG",
       "prediction": {
-        "home_win_prob": 0.6779661016949154,
-        "away_win_prob": 0.32203389830508455,
+        "home_win_prob": 0.550653594771242,
+        "away_win_prob": 0.449346405228758,
         "predicted_winner": "Sydney",
-        "confidence": "medium",
-        "top_factors": []
+        "confidence": "low",
+        "top_factors": [
+          {
+            "name": "Carlton stronger overall form",
+            "description": "Carlton stronger overall form"
+          },
+          {
+            "name": "Carlton travel disadvantage",
+            "description": "Carlton travel disadvantage"
+          },
+          {
+            "name": "Carlton stronger recent wins",
+            "description": "Carlton stronger recent wins"
+          }
+        ]
       },
       "result": null
     },
     {
-      "mid": "next_1",
+      "mid": 6038,
       "home_team": "Gold Coast",
       "away_team": "Geelong",
       "venue": "People First Stadium",
       "prediction": {
-        "home_win_prob": 0.3260869565217392,
-        "away_win_prob": 0.6739130434782608,
+        "home_win_prob": 0.41176470588235303,
+        "away_win_prob": 0.588235294117647,
         "predicted_winner": "Geelong",
-        "confidence": "medium",
-        "top_factors": []
+        "confidence": "low",
+        "top_factors": [
+          {
+            "name": "Gold Coast stronger recent wins",
+            "description": "Gold Coast stronger recent wins"
+          },
+          {
+            "name": "Gold Coast stronger average margin",
+            "description": "Gold Coast stronger average margin"
+          },
+          {
+            "name": "Geelong stronger average margin",
+            "description": "Geelong stronger average margin"
+          }
+        ]
       },
       "result": null
     },
     {
-      "mid": "next_2",
+      "mid": 6039,
       "home_team": "Greater Western Sydney",
       "away_team": "Hawthorn",
       "venue": "ENGIE Stadium",
       "prediction": {
-        "home_win_prob": 0.5433962264150943,
-        "away_win_prob": 0.45660377358490567,
+        "home_win_prob": 0.5637254901960784,
+        "away_win_prob": 0.4362745098039216,
         "predicted_winner": "Greater Western Sydney",
         "confidence": "low",
-        "top_factors": []
+        "top_factors": [
+          {
+            "name": "Greater Western Sydney stronger disposals",
+            "description": "Greater Western Sydney stronger disposals"
+          },
+          {
+            "name": "Greater Western Sydney stronger overall form",
+            "description": "Greater Western Sydney stronger overall form"
+          },
+          {
+            "name": "Hawthorn travel disadvantage",
+            "description": "Hawthorn travel disadvantage"
+          }
+        ]
       },
       "result": null
     },
     {
-      "mid": "next_3",
+      "mid": 6040,
       "home_team": "Brisbane Lions",
       "away_team": "Western Bulldogs",
       "venue": "Gabba",
       "prediction": {
-        "home_win_prob": 0.5565610859728507,
-        "away_win_prob": 0.4434389140271493,
+        "home_win_prob": 0.550653594771242,
+        "away_win_prob": 0.449346405228758,
         "predicted_winner": "Brisbane Lions",
         "confidence": "low",
-        "top_factors": []
+        "top_factors": [
+          {
+            "name": "Brisbane Lions stronger average margin",
+            "description": "Brisbane Lions stronger average margin"
+          },
+          {
+            "name": "Brisbane Lions stronger recent wins",
+            "description": "Brisbane Lions stronger recent wins"
+          },
+          {
+            "name": "Western Bulldogs travel disadvantage",
+            "description": "Western Bulldogs travel disadvantage"
+          }
+        ]
       },
       "result": null
     },
     {
-      "mid": "next_4",
+      "mid": 6041,
       "home_team": "St Kilda",
       "away_team": "Collingwood",
       "venue": "MCG",
       "prediction": {
-        "home_win_prob": 0.30193905817174516,
-        "away_win_prob": 0.6980609418282548,
+        "home_win_prob": 0.28232189973614785,
+        "away_win_prob": 0.7176781002638521,
         "predicted_winner": "Collingwood",
-        "confidence": "medium",
-        "top_factors": []
+        "confidence": "high",
+        "top_factors": [
+          {
+            "name": "Collingwood stronger shot margin",
+            "description": "Collingwood stronger shot margin"
+          },
+          {
+            "name": "St Kilda stronger overall form",
+            "description": "St Kilda stronger overall form"
+          },
+          {
+            "name": "St Kilda stronger recent wins",
+            "description": "St Kilda stronger recent wins"
+          }
+        ]
       },
       "result": null
     }
@@ -78,7 +143,7 @@
     "total": 5,
     "home_wins": 3,
     "away_wins": 2,
-    "avg_confidence": 63.0,
+    "avg_confidence": 59.4,
     "accuracy": null,
     "correct": null
   }

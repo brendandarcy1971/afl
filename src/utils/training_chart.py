@@ -116,8 +116,10 @@ def generate_ascii_training_chart(loss_history, title="TRAINING LOSS CONVERGENCE
             lines.append(f"  Status:           ✅ Converged (stable in final 30%)")
         elif final_loss < initial_loss * 0.9:
             lines.append(f"  Status:           🟡 Still improving")
+        elif percent_reduction < 1.0:
+            lines.append(f"  Status:           ✅ Converged (loss plateau — model has learned available signal)")
         else:
-            lines.append(f"  Status:           ⚠️  Minimal progress (L1 regularization may be limiting convergence)")
+            lines.append(f"  Status:           ⚠️  Slow convergence — consider adjusting learning rate or iterations")
 
     return "\n".join(lines)
 

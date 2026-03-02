@@ -94,7 +94,7 @@ class TeamFeatureEngineer:
         # Merge lineup with player features
         agg_stats = (
             pldf.groupby(['team', 'rid'])[['fantasy6', 'disposal6', 'inexperience']]
-            .sum()
+            .mean()
             .reset_index()
             .rename(columns={'team': 'team_name'})
         )
@@ -429,18 +429,66 @@ class TeamFeatureEngineer:
         if not is_future_prediction:
             print(f"Player stats at round {data_round} contain rolling data from previous rounds (shift applied)")
 
-        # Get lineup data for the data round
-        round_lineups = ldf[ldf['rid'] == data_round]
+        # Get lineup data for this round.
+        # For future predictions: load data/raw/next_round_lineups.json and filter by RoundName.
+        # For historical rounds: use ldf_processed.
+        if is_future_prediction:
+            from pathlib import Path
+            import json as _json
+            lineup_json = Path(self.settings.RAW_DATA_DIR) / "next_round_lineups.json"
+            round_name_slug = getattr(self, '_prediction_round_name', None)
+            if lineup_json.exists() and round_name_slug:
+                with open(lineup_json) as f:
+                    all_lineups = _json.load(f)
+                matching = [r for r in all_lineups if r['RoundName'] == round_name_slug]
+                if matching:
+                    # Convert players list → semicolon string to match ldf format
+                    rows = [{'team_name': r['team'], 'players': ';'.join(r['players'])} for r in matching]
+                    round_lineups = pd.DataFrame(rows)
+                    print(f"   📋 Loaded {len(round_lineups)} lineups from next_round_lineups.json for '{round_name_slug}'")
+                else:
+                    round_lineups = pd.DataFrame()
+                    print(f"   No lineups found in next_round_lineups.json for '{round_name_slug}', using all players")
+            else:
+                round_lineups = pd.DataFrame()
+                print(f"   No next_round_lineups.json found, using all players")
+        else:
+            round_lineups = ldf[ldf['rid'] == data_round]
 
         if round_lineups.empty:
-            print(f"WARNING: No lineup data found for round {data_round}, falling back to all players")
-            # Fallback to old behavior if no lineup data
-            latest_team_stats = (
-                pldf_lagged[pldf_lagged['rid'] == data_round]
-                .groupby('team')[['fantasy6', 'disposal6', 'inexperience']]
-                .sum()
-                .reset_index()
-            )
+            print(f"No lineup data for round {data_round}, using all players (per-player mean)")
+            teams_in_matches = set()
+            for home, away, _ in suggested_matches:
+                teams_in_matches.add(home)
+                teams_in_matches.add(away)
+
+            fallback_stats_list = []
+            for team in teams_in_matches:
+                team_rounds = pldf_lagged[pldf_lagged['team'] == team]['rid'].unique()
+                team_rounds = sorted([r for r in team_rounds if r <= data_round], reverse=True)
+
+                if team_rounds:
+                    most_recent_round = team_rounds[0]
+                    team_stats = (
+                        pldf_lagged[
+                            (pldf_lagged['team'] == team) &
+                            (pldf_lagged['rid'] == most_recent_round)
+                        ]
+                        [['fantasy6', 'disposal6', 'inexperience']]
+                        .mean()
+                    )
+                    fallback_stats_list.append({
+                        'team': team,
+                        'fantasy6': team_stats['fantasy6'],
+                        'disposal6': team_stats['disposal6'],
+                        'inexperience': team_stats['inexperience']
+                    })
+                    if most_recent_round != data_round:
+                        print(f"    {team}: using data from round {most_recent_round} (most recent available)")
+                else:
+                    print(f"    WARNING: No data found for team {team}")
+
+            latest_team_stats = pd.DataFrame(fallback_stats_list)
         else:
             # Build team stats using only selected players from lineup
             print(f"Using lineup data: {len(round_lineups)} teams with announced lineups")
@@ -476,12 +524,13 @@ class TeamFeatureEngineer:
                 # Filter player data to selected lineup
                 selected_pldf = team_pldf[team_pldf['player_name'].isin(selected_players)]
 
-                # Aggregate stats for selected players only
+                # Aggregate stats for selected players only (per-player average)
+                n = len(selected_pldf)
                 team_stats = {
                     'team': team,
-                    'fantasy6': selected_pldf['fantasy6'].sum(),
-                    'disposal6': selected_pldf['disposal6'].sum(),
-                    'inexperience': selected_pldf['inexperience'].sum()
+                    'fantasy6': selected_pldf['fantasy6'].mean() if n > 0 else 0,
+                    'disposal6': selected_pldf['disposal6'].mean() if n > 0 else 0,
+                    'inexperience': selected_pldf['inexperience'].mean() if n > 0 else 0,
                 }
                 team_stats_list.append(team_stats)
 
@@ -521,7 +570,7 @@ class TeamFeatureEngineer:
                                 (pldf_lagged['rid'] == most_recent_round)
                             ]
                             [['fantasy6', 'disposal6', 'inexperience']]
-                            .sum()
+                            .mean()
                         )
                         fallback_stats_list.append({
                             'team': team,
@@ -565,10 +614,10 @@ class TeamFeatureEngineer:
                 ]
 
                 if not team_players.empty:
-                    # Current fantasy6 is sum(rounds N-6 to N-1)
-                    # We need to add round N and subtract round N-7
-                    current_round_fantasy = team_players['fantasy_score'].sum()
-                    current_round_disposal = team_players['disposals'].sum()
+                    # Current fantasy6 is mean(rounds N-6 to N-1)
+                    # We need to add round N and subtract round N-7 (per-player averages)
+                    current_round_fantasy = team_players['fantasy_score'].mean()
+                    current_round_disposal = team_players['disposals'].mean()
 
                     # Get the round that's 7 rounds back (will be dropped from window)
                     oldest_round = data_round - 6  # The 7th round back
@@ -577,8 +626,8 @@ class TeamFeatureEngineer:
                         (pldf_lagged['rid'] == oldest_round)
                     ]
 
-                    oldest_fantasy = oldest_players['fantasy_score'].sum() if not oldest_players.empty else 0
-                    oldest_disposal = oldest_players['disposals'].sum() if not oldest_players.empty else 0
+                    oldest_fantasy = oldest_players['fantasy_score'].mean() if not oldest_players.empty else 0
+                    oldest_disposal = oldest_players['disposals'].mean() if not oldest_players.empty else 0
 
                     # Calculate adjusted values
                     adjusted_fantasy6 = team_row['fantasy6'] + current_round_fantasy - oldest_fantasy

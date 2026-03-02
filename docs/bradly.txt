@@ -1,0 +1,318 @@
+Below is a concise, practical explanation of the Bradley–Terry (BT) model and the time-variant Bradley–Terry model as used for AFL match prediction. 
+
+ 
+
+ 
+ 
+
+ 
+
+1. Core idea 
+
+ 
+
+The Bradley–Terry model is a paired-comparison model. 
+
+Each team i has an underlying strength parameter s_i. 
+
+The probability that team i beats team j is: 
+
+ 
+
+P(i \text{ beats } j)=\frac{e^{s_i}}{e^{s_i}+e^{s_j}} 
+
+ 
+
+Equivalent form: 
+
+ 
+
+\log \frac{P(i)}{1-P(i)} = s_i - s_j 
+
+ 
+
+This is just logistic regression where the only predictors are the teams’ strengths. 
+
+ 
+
+ 
+ 
+
+ 
+
+2. Why it works for AFL 
+
+ 
+
+AFL is a pairwise match system → fits the BT structure. 
+
+You can encode home-ground advantage as an additive term h. 
+
+You can encode time-decay of form so recent matches influence strength more. 
+
+Strengths update as the season progresses. 
+
+ 
+
+The model naturally produces: 
+
+ 
+
+team ratings, 
+
+predicted match probabilities, 
+
+strength trajectories across the season. 
+
+ 
+
+ 
+ 
+
+ 
+
+3. Time-variant Bradley–Terry (best-performing public variant) 
+
+ 
+
+The standard BT assumes each team has a fixed s_i. 
+
+This is unrealistic: in the AFL, team quality changes with injuries, trades, form, etc. 
+
+ 
+
+A time-variant version solves this. 
+
+ 
+
+ 
+
+3.1. Structure 
+
+ 
+
+Each team’s strength is a latent state evolving through time: 
+
+ 
+
+s_{i,t} = s_{i,t-1} + \epsilon_{i,t} 
+
+ 
+
+where \epsilon_{i,t} \sim N(0,\sigma^2) controls how fast teams can change. 
+
+ 
+
+Then match probability at time t is: 
+
+ 
+
+P(i \text{ beats } j \mid t) = \frac{\exp(s_{i,t} + H_{i,j,t})}{\exp(s_{i,t} + H_{i,j,t}) + \exp(s_{j,t})} 
+
+ 
+
+Where H_{i,j,t} is a coded home advantage term (could be one scalar or venue-specific). 
+
+ 
+
+ 
+
+3.2. Implementation method 
+
+ 
+
+There are two common estimation approaches: 
+
+ 
+
+ 
+
+A.  
+
+State–space model (Kalman filter / Bayesian smoothing) 
+
+ 
+
+Treat strengths as hidden variables. 
+
+Update continuously as matches occur. 
+
+Produces smooth, stable team-form estimates. 
+
+ 
+
+ 
+
+B.  
+
+Weighted likelihood with exponential decay 
+
+ 
+
+Down-weight old games by \lambda^k 
+(e.g., 0.9 per round). 
+
+Makes recent games count more in estimating s_i. 
+
+ 
+
+Both work well; the state-space method usually performs best. 
+
+ 
+
+ 
+ 
+
+ 
+
+4. Model extensions for AFL 
+
+ 
+
+You can add structure without losing interpretability: 
+
+ 
+
+ 
+
+4.1 Home-ground advantage 
+
+ 
+
+One or more terms: 
+
+ 
+
+generic home advantage 
+
+club-specific 
+
+venue-specific (MCG, Adelaide Oval, Marvel, Gabba, TIO, etc.) 
+
+ 
+
+ 
+
+4.2 Margin model 
+
+ 
+
+Instead of binary win/lose, model score margin as: 
+
+ 
+
+\text{Margin} = (s_{i,t} - s_{j,t}) + H + \eta 
+
+ 
+
+Then convert predicted margin to win probability. 
+
+ 
+
+ 
+
+4.3 Offensive + defensive ratings 
+
+ 
+
+Split strength: 
+
+ 
+
+o_i = attack 
+
+d_i = defence 
+
+ 
+
+Then expected score: 
+
+ 
+
+E[\text{score}_i] = o_i + d_j + H 
+
+ 
+
+Better for predicting totals and line bets. 
+
+ 
+
+ 
+ 
+
+ 
+
+5. Accuracy benchmark 
+
+ 
+
+The best public implementation (2024–2025 academic work): 
+
+ 
+
+Trained on 2015–2023 data 
+
+Time-varying strengths 
+
+Home advantage 
+
+Some venue adjustments 
+
+No player-level data 
+
+ 
+
+Achieved ~71.5% match-winner accuracy. 
+
+ 
+
+This is about as good as any public model without betting-market inputs. 
+
+ 
+
+ 
+ 
+
+ 
+
+6. Why it’s often better than machine learning for AFL 
+
+ 
+
+AFL has limited sample size (≈ 198 matches per season). 
+Tree models and neural nets often overfit. 
+
+BT uses only the essential structure (team vs team). 
+
+It’s easy to update weekly. 
+
+It produces stable, meaningful ratings. 
+
+ 
+
+ML can beat BT only when you use rich player-level or tracking data. 
+
+ 
+
+ 
+ 
+
+ 
+
+7. If you want, I can give you 
+
+ 
+
+A full formula sheet 
+
+A ready-to-run Python implementation (BT + time-variant) 
+
+A step-by-step explanation of how to use AFL data (from fitzRoy) 
+
+A combined BT + margin + venue model 
+
+Comparison with Elo and Glicko 
+
+ 
+
+Tell me what level of detail you want. 

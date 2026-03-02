@@ -1,43 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import '../App.css';
 
-function AccuracyTrends() {
-  const [trends, setTrends] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [viewType, setViewType] = useState('year'); // 'year' or 'round'
-  const [showTop30, setShowTop30] = useState(false); // Toggle for top 30% confidence
-
-  const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5001';
-
-  useEffect(() => {
-    fetch(`${API_BASE_URL}/api/accuracy-trends`)
-      .then(response => {
-        if (!response.ok) {
-          throw new Error('Failed to load accuracy trends');
-        }
-        return response.json();
-      })
-      .then(data => {
-        setTrends(data);
-        setLoading(false);
-      })
-      .catch(err => {
-        setError(err.message);
-        setLoading(false);
-      });
-  }, [API_BASE_URL]);
-
-  if (loading) {
-    return <div className="accuracy-trends loading">Loading accuracy trends...</div>;
-  }
-
-  if (error) {
-    return <div className="accuracy-trends error">Error: {error}</div>;
-  }
+function AccuracyTrends({ trends }) {
+  const [viewType, setViewType] = useState('year');
+  const [showTop30, setShowTop30] = useState(false);
 
   if (!trends) {
-    return <div className="accuracy-trends error">No trends data available</div>;
+    return <div className="accuracy-trends loading">Loading accuracy trends...</div>;
   }
 
   const data = viewType === 'year' ? trends.by_year : trends.by_round;

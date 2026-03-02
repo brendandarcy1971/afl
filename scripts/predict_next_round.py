@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """
-Predict next round of AFL matches using fixtures from data/raw/next_round.py
+Predict next round of AFL matches using fixtures from data/raw/2026_fixture_adjusted.json
 
 Usage:
-    python3 scripts/predict_next_round.py
+    python3 scripts/predict_next_round.py --round "Opening Round"
+    python3 scripts/predict_next_round.py --round "Round 1"
 """
 
 import sys
+import json
 import argparse
 from pathlib import Path
 
@@ -17,61 +19,55 @@ sys.path.append(str(project_root))
 from scripts.utils.simple_prediction_pipeline import SimplePredictionPipeline
 from config.settings import Settings
 
-# Import the next round fixtures
-import importlib.util
-spec = importlib.util.spec_from_file_location("next_round", project_root / "data" / "raw" / "next_round.py")
-fixtures_module = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(fixtures_module)
 
-next_round = fixtures_module.next_round
+FIXTURE_PATH = project_root / "data" / "raw" / "2026_fixture_adjusted.json"
 
 
-def convert_fixtures_to_matches(fixture_data):
+def load_round_from_fixture(round_name: str) -> dict:
     """
-    Convert fixture dictionary to list of (home_team, away_team, venue) tuples.
+    Load matches for a given RoundName from 2026_fixture_adjusted.json.
 
-    Args:
-        fixture_data: Dictionary with 'matches' key containing list of match dicts
-
-    Returns:
-        List of (home_team, away_team, venue) tuples
+    Returns a dict with keys: round_name, rid, matches (list of match dicts).
     """
-    matches = []
-    for match in fixture_data['matches']:
-        home_team = match['home_team']
-        away_team = match['away_team']
-        venue = match['venue']
-        matches.append((home_team, away_team, venue))
+    with open(FIXTURE_PATH) as f:
+        all_matches = json.load(f)
 
-    return matches
+    round_matches = [m for m in all_matches if m['RoundName'] == round_name]
+    if not round_matches:
+        available = sorted({m['RoundName'] for m in all_matches})
+        raise ValueError(
+            f"Round '{round_name}' not found in fixture. "
+            f"Available rounds: {', '.join(available)}"
+        )
+
+    # All matches in a round share the same rid
+    rid = round_matches[0]['rid']
+    return {'round_name': round_name, 'rid': rid, 'matches': round_matches}
 
 
 def predict_round(fixture_data, save_results=True):
     """
-    Predict matches for the next round using fixture data.
+    Predict matches for a round using fixture data loaded from 2026_fixture_adjusted.json.
 
     Args:
-        fixture_data: Dictionary containing round information and matches
+        fixture_data: Dict with round_name, rid, matches
         save_results: Whether to save predictions to file
     """
-    # Extract round details
-    round_num = fixture_data['round_num']
-    year = fixture_data['year']
-    round_name = fixture_data.get('round_name', f'Round {round_num}')
+    round_name = fixture_data['round_name']
+    rid = fixture_data['rid']
+    matches_raw = fixture_data['matches']
 
-    # Convert fixtures to match tuples
-    matches = convert_fixtures_to_matches(fixture_data)
+    matches = [(m['HomeTeam'], m['AwayTeam'], m['Location']) for m in matches_raw]
 
     print(f"\n{'='*80}")
-    print(f"🏈 AFL {year} - {round_name}")
+    print(f"🏈 AFL 2026 - {round_name}")
     print(f"{'='*80}")
-    print(f"Round Number: {round_num}")
+    print(f"RID: {rid}")
     print(f"Number of Matches: {len(matches)}")
     print(f"\nFixture:")
 
-    for i, match in enumerate(fixture_data['matches'], 1):
-        print(f"  {i:2d}. {match['day']} {match['date']}: "
-              f"{match['home_team']} vs {match['away_team']} @ {match['venue']}")
+    for i, m in enumerate(matches_raw, 1):
+        print(f"  {i:2d}. {m['DateUtc']}: {m['HomeTeam']} vs {m['AwayTeam']} @ {m['Location']}")
 
     print(f"\n{'='*80}")
     print(f"Generating Predictions...")
@@ -80,28 +76,25 @@ def predict_round(fixture_data, save_results=True):
     # Initialize pipeline
     pipeline = SimplePredictionPipeline()
 
-    # Get the latest round from historical data
     import pandas as pd
     settings = Settings()
-
-    # Use the processed player data to get the latest available round
     pldf = pd.read_parquet(settings.PROCESSED_VERSION_DIR / "pldf_processed.parquet")
     max_available_round = int(pldf['rid'].max())
 
-    # For future predictions, use a high round number (9000 + round_num)
-    # The feature engineering system will use the latest available round's data
-    # but maintain the target round ID for predictions
-    target_round = 9000 + round_num
+    # Use the real rid from the fixture — it's already beyond historical data
+    # so future prediction mode triggers correctly in feature engineering
+    target_round = rid
 
     print(f"📅 Latest round in historical data: {max_available_round}")
-    print(f"📅 Predicting {year} {round_name} (round {target_round})")
+    print(f"📅 Predicting {round_name} (rid={target_round})")
     print(f"   Using player stats from the most recent season\n")
 
     # Generate predictions
     result = pipeline.predict_matches(
         matches=matches,
         target_round=target_round,
-        save_report=save_results
+        save_report=save_results,
+        round_name=round_name
     )
 
     predictions = result['predictions']
@@ -122,13 +115,11 @@ def predict_round(fixture_data, save_results=True):
 
     # Save if requested
     if save_results:
-        # Save predictions CSV
-        filename = f"{year}_{round_name.lower().replace(' ', '_')}_predictions.csv"
+        slug = round_name.lower().replace(' ', '_')
+        filename = f"2026_{slug}_predictions.csv"
         pipeline.save_predictions(predictions, filename)
 
-        # Save detailed report
-        report_filename = f"{year}_{round_name.lower().replace(' ', '_')}_report"
-        report_path = pipeline.save_report_to_file(report, report_filename)
+        report_path = pipeline.save_report_to_file(report, f"2026_{slug}_report")
 
         print(f"\n✅ Results saved:")
         print(f"   - Predictions: {filename}")
@@ -140,27 +131,29 @@ def predict_round(fixture_data, save_results=True):
 def main():
     """Main entry point with command line arguments."""
     parser = argparse.ArgumentParser(
-        description="Predict next round of AFL matches using fixture data",
+        description="Predict an AFL 2026 round from data/raw/2026_fixture_adjusted.json",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  python scripts/predict_next_round.py              # Predict and save results
-  python scripts/predict_next_round.py --no-save    # Display only, don't save
+  python scripts/predict_next_round.py --round "Opening Round"
+  python scripts/predict_next_round.py --round "Round 1"
+  python scripts/predict_next_round.py --round "Round 1" --no-save
         """
     )
 
+    parser.add_argument('--round', required=True,
+                        help='RoundName to predict, e.g. "Opening Round" or "Round 1"')
     parser.add_argument('--no-save', action='store_true',
                         help='Do not save results to files')
 
     args = parser.parse_args()
-
-    # Predict the round
     save_results = not args.no_save
 
     try:
-        predict_round(next_round, save_results)
+        fixture_data = load_round_from_fixture(args.round)
+        predict_round(fixture_data, save_results)
     except Exception as e:
-        print(f"\n❌ Error predicting next round: {e}")
+        print(f"\n❌ Error predicting round: {e}")
         import traceback
         traceback.print_exc()
         sys.exit(1)

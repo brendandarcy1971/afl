@@ -1,41 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import '../App.css';
 
-function Statistics() {
-  const [stats, setStats] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5001';
-
-  useEffect(() => {
-    fetch(`${API_BASE_URL}/api/stats`)
-      .then(response => {
-        if (!response.ok) {
-          throw new Error('Failed to load statistics');
-        }
-        return response.json();
-      })
-      .then(data => {
-        setStats(data);
-        setLoading(false);
-      })
-      .catch(err => {
-        setError(err.message);
-        setLoading(false);
-      });
-  }, [API_BASE_URL]);
-
-  if (loading) {
-    return <div className="statistics loading">Loading statistics...</div>;
-  }
-
-  if (error) {
-    return <div className="statistics error">Error: {error}</div>;
-  }
-
+function Statistics({ stats }) {
   if (!stats) {
-    return <div className="statistics error">No statistics available</div>;
+    return <div className="statistics loading">Loading statistics...</div>;
   }
 
   const StatCard = ({ title, data }) => {

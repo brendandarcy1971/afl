@@ -3,7 +3,8 @@ import '../App.css';
 import ConfidenceBadge from './ConfidenceBadge';
 
 function MatchCard({ match }) {
-  const { home_team, away_team, venue, prediction, result, top_factors } = match;
+  const { home_team, away_team, venue, prediction, result } = match;
+  const top_factors = prediction?.top_factors;
 
   // Team colors mapping
   const teamColors = {
@@ -69,43 +70,39 @@ function MatchCard({ match }) {
         </div>
       </div>
 
-      {/* Result Section */}
-      {result ? (
-        <div className="match-result-section">
-          <span className={`result-indicator ${result.correct ? 'correct' : 'incorrect'}`}>
-            {result.correct ? '✓' : '✗'}
-          </span>
-          <div className="result-scores">
-            <div className="result-score">
-              {result.home_score}
-              {result.winning_team === home_team && <span className="winner-indicator">★</span>}
+      {/* Result + Top Factors — share one grid cell */}
+      <div className="match-info-section">
+        {result && (
+          <div className="match-result-section">
+            <span className={`result-indicator ${result.correct ? 'correct' : 'incorrect'}`}>
+              {result.correct ? '✓' : '✗'}
+            </span>
+            <div className="result-scores">
+              <div className="result-score">
+                {result.home_score}
+                {result.winning_team === home_team && <span className="winner-indicator">★</span>}
+              </div>
+              <div className="result-score">
+                {result.away_score}
+                {result.winning_team === away_team && <span className="winner-indicator">★</span>}
+              </div>
             </div>
-            <div className="result-score">
-              {result.away_score}
-              {result.winning_team === away_team && <span className="winner-indicator">★</span>}
-            </div>
+            <div className="result-margin">by {result.margin}</div>
           </div>
-          <div className="result-margin">by {result.margin}</div>
-        </div>
-      ) : (
-        <div className="match-result-section no-result">
-          <span className="pending-text">Pending</span>
-        </div>
-      )}
-
-      {/* Top Factors (collapsible info) */}
-      <div className="match-factors-section">
-        {top_factors && top_factors.length > 0 ? (
-          <div className="factors-compact">
-            {top_factors.map((factor, idx) => (
-              <span key={idx} className="factor-item">
-                {factor.explanation}
-              </span>
-            ))}
-          </div>
-        ) : (
-          <span className="no-factors-text">-</span>
         )}
+        <div className="match-factors-section">
+          {top_factors && top_factors.length > 0 ? (
+            <div className="factors-compact">
+              {top_factors.map((factor, idx) => (
+                <span key={idx} className="factor-item">
+                  {factor.description}
+                </span>
+              ))}
+            </div>
+          ) : (
+            <span className="no-factors-text">-</span>
+          )}
+        </div>
       </div>
     </div>
   );

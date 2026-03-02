@@ -1,74 +1,416 @@
 {
-  "test_accuracy": 0.6742160278745645,
-  "test_log_loss": 0.598486601578517,
-  "train_accuracy": 0.6713164777680907,
-  "train_log_loss": 0.5975733499952774,
+  "test_accuracy": 0.6628919860627178,
+  "test_log_loss": 0.6051642596690726,
+  "train_accuracy": 0.675893635571055,
+  "train_log_loss": 0.6001847176001719,
   "top_10_percent_accuracy": 92.10526315789474,
-  "top_30_percent_accuracy": 82.7485380116959,
+  "top_30_percent_accuracy": 80.4093567251462,
   "calibration": {
     "uncalibrated": {
-      "ece": 0.030659721024017022,
-      "mce": 0.08501376532279958,
-      "brier": 0.20607796589223776,
-      "log_loss": 0.5975733499952774,
-      "accuracy": 0.6713164777680907,
+      "ece": 0.023566848050832225,
+      "mce": 0.06294310683536342,
+      "brier": 0.20750975395569152,
+      "log_loss": 0.6001847176001719,
+      "accuracy": 0.675893635571055,
       "calibration_curve": {
         "prob_true": [
-          0.1686746987951807,
-          0.29699248120300753,
-          0.38003502626970226,
-          0.533457249070632,
-          0.5451612903225806,
-          0.661641541038526,
-          0.7109589041095891,
-          0.8407894736842105,
-          0.972972972972973
+          0.19327731092436976,
+          0.2724458204334365,
+          0.33176470588235296,
+          0.42451154529307283,
+          0.5514511873350924,
+          0.6338862559241706,
+          0.684472049689441,
+          0.8629032258064516,
+          0.9389312977099237
         ],
         "prob_pred": [
-          0.1789303598685691,
-          0.2508425335564158,
-          0.3515743626739606,
-          0.4484434837478324,
-          0.5522839879552275,
-          0.650016886576265,
-          0.7515183926001706,
-          0.8495101755144973,
-          0.9076757800022595
+          0.17081856811949755,
+          0.25233037929540425,
+          0.352538470258601,
+          0.45006446570077724,
+          0.5512890541471918,
+          0.6487997259122202,
+          0.7474151565248044,
+          0.847483958796112,
+          0.9175521774718293
         ]
       }
     },
     "isotonic": {
-      "ece": 8.861397037056904e-16,
-      "mce": 1.6653345369377348e-15,
-      "brier": 0.20265628893779897,
-      "log_loss": 0.5879886097905829,
-      "accuracy": 0.6800348735832606,
+      "ece": 2.605866215438569e-15,
+      "mce": 4.773959005888173e-15,
+      "brier": 0.20483515614859402,
+      "log_loss": 0.5917942545702993,
+      "accuracy": 0.6763295553618134,
       "calibration_curve": {
         "prob_true": [
           0.0,
-          0.16312056737588654,
-          0.23484848484848486,
-          0.31776913099870296,
-          0.46445497630331756,
-          0.540080971659919,
-          0.6671270718232044,
-          0.7357237715803453,
-          0.8015873015873016,
-          0.9222903885480572
+          0.13333333333333333,
+          0.26640926640926643,
+          0.3757828810020877,
+          0.45,
+          0.552319309600863,
+          0.6512287334593573,
+          0.726027397260274,
+          0.84472049689441,
+          0.9351851851851852
         ],
         "prob_pred": [
           0.0,
-          0.1631205673758865,
-          0.23484848484848436,
-          0.317769130998703,
-          0.46445497630331856,
-          0.5400809716599178,
-          0.6671270718232041,
-          0.7357237715803436,
-          0.8015873015873032,
-          0.9222903885480561
+          0.1333333333333332,
+          0.26640926640926565,
+          0.37578288100208573,
+          0.44999999999999835,
+          0.5523193096008582,
+          0.6512287334593546,
+          0.726027397260271,
+          0.8447204968944092,
+          0.9351851851851862
         ]
       }
+    }
+  },
+  "cross_validation": {
+    "cv_statistics": {
+      "train_accuracy": {
+        "mean": 0.6629617600786385,
+        "std": 0.0055437219729984515,
+        "min": 0.6567879712355633,
+        "max": 0.6711701895837873,
+        "median": 0.6620178688167356,
+        "confidence_interval_lower": 0.6568676745479267,
+        "confidence_interval_upper": 0.6707779472651993
+      },
+      "train_log_loss": {
+        "mean": 0.6120210616705275,
+        "std": 0.004223506317241004,
+        "min": 0.6051259350689976,
+        "max": 0.6174130959752433,
+        "median": 0.6134988201338518,
+        "confidence_interval_lower": 0.6055887985121325,
+        "confidence_interval_upper": 0.6171030751451387
+      },
+      "val_accuracy": {
+        "mean": 0.6607353222616795,
+        "std": 0.021795504497205846,
+        "min": 0.6251089799476897,
+        "max": 0.6829268292682927,
+        "median": 0.6669572798605057,
+        "confidence_interval_lower": 0.6273757628596338,
+        "confidence_interval_upper": 0.6827248176579412
+      },
+      "val_log_loss": {
+        "mean": 0.6121926254082735,
+        "std": 0.018898326979334086,
+        "min": 0.5890346039460365,
+        "max": 0.6415922850999681,
+        "median": 0.6155551200394298,
+        "confidence_interval_lower": 0.5895902115373539,
+        "confidence_interval_upper": 0.6394521003996435
+      },
+      "top_10_percent_accuracy": {
+        "mean": 90.87719298245614,
+        "std": 2.807017543859651,
+        "min": 87.71929824561403,
+        "max": 95.6140350877193,
+        "median": 90.35087719298247,
+        "confidence_interval_lower": 87.80701754385964,
+        "confidence_interval_upper": 95.26315789473685
+      },
+      "top_30_percent_accuracy": {
+        "mean": 80.29239766081871,
+        "std": 2.422493003182222,
+        "min": 77.19298245614034,
+        "max": 84.50292397660819,
+        "median": 80.11695906432749,
+        "confidence_interval_lower": 77.36842105263158,
+        "confidence_interval_upper": 84.12280701754386
+      }
+    },
+    "cv_analysis": {
+      "val_accuracy": {
+        "mean": 0.6607353222616795,
+        "std": 0.021795504497205846,
+        "cv_coefficient": 0.03298674031729034,
+        "min": 0.6251089799476897,
+        "max": 0.6829268292682927,
+        "range": 0.057817849320603076,
+        "confidence_interval": [
+          0.6304783113733876,
+          0.6909923331499714
+        ],
+        "normality_p_value": 0.4519660548649335,
+        "is_normal": true
+      },
+      "val_log_loss": {
+        "mean": 0.6121926254082735,
+        "std": 0.018898326979334086,
+        "cv_coefficient": 0.030869903020546405,
+        "min": 0.5890346039460365,
+        "max": 0.6415922850999681,
+        "range": 0.05255768115393167,
+        "confidence_interval": [
+          0.5859575416891737,
+          0.6384277091273732
+        ],
+        "normality_p_value": 0.7117324564506113,
+        "is_normal": true
+      },
+      "top_10_percent_accuracy": {
+        "mean": 90.87719298245614,
+        "std": 2.807017543859651,
+        "cv_coefficient": 0.030888030887996923,
+        "min": 87.71929824561403,
+        "max": 95.6140350877193,
+        "range": 7.894736842105274,
+        "confidence_interval": [
+          86.9804279225294,
+          94.77395804238287
+        ],
+        "normality_p_value": 0.6847040600864276,
+        "is_normal": true
+      },
+      "top_30_percent_accuracy": {
+        "mean": 80.29239766081871,
+        "std": 2.422493003182222,
+        "cv_coefficient": 0.0301708888232807,
+        "min": 77.19298245614034,
+        "max": 84.50292397660819,
+        "range": 7.309941520467845,
+        "confidence_interval": [
+          76.9294382402881,
+          83.65535708134931
+        ],
+        "normality_p_value": 0.7428746910000024,
+        "is_normal": true
+      },
+      "overall_stability": {
+        "stability_score": 0.9687711092377214,
+        "mean_cv_coefficient": 0.031228890762278593,
+        "interpretation": "Very Stable"
+      }
+    },
+    "feature_stability": {
+      "feature_stats": {
+        "feature_0": {
+          "mean_importance": 0.05894934553909557,
+          "std_importance": 0.003017883253174763,
+          "cv_coefficient": 0.05119451658803969,
+          "min_importance": 0.05343415544966558,
+          "max_importance": 0.06220945454071976
+        },
+        "feature_1": {
+          "mean_importance": 0.06013820897659154,
+          "std_importance": 0.0031425500492288125,
+          "cv_coefficient": 0.052255464495566964,
+          "min_importance": 0.05600148323336863,
+          "max_importance": 0.0639736570991089
+        },
+        "feature_2": {
+          "mean_importance": 0.059157378714418916,
+          "std_importance": 0.002717266992767778,
+          "cv_coefficient": 0.0459328497513733,
+          "min_importance": 0.05594904961346937,
+          "max_importance": 0.06390230418579745
+        },
+        "feature_3": {
+          "mean_importance": 0.05428705302386074,
+          "std_importance": 0.001998625314770513,
+          "cv_coefficient": 0.03681587413136004,
+          "min_importance": 0.050718662023244335,
+          "max_importance": 0.056331548522374965
+        },
+        "feature_4": {
+          "mean_importance": 0.05597769509685765,
+          "std_importance": 0.0020801915213804496,
+          "cv_coefficient": 0.03716107842713079,
+          "min_importance": 0.05377849859492914,
+          "max_importance": 0.05994014893433214
+        },
+        "feature_5": {
+          "mean_importance": 0.06729675440349006,
+          "std_importance": 0.003142822747925704,
+          "cv_coefficient": 0.04670095565697325,
+          "min_importance": 0.06328370184350539,
+          "max_importance": 0.07291430744996753
+        },
+        "feature_6": {
+          "mean_importance": 0.06919426162711802,
+          "std_importance": 0.0015591940188824274,
+          "cv_coefficient": 0.022533574027156094,
+          "min_importance": 0.06758457672152102,
+          "max_importance": 0.07140204342342225
+        },
+        "feature_7": {
+          "mean_importance": 0.07170082882870528,
+          "std_importance": 0.002901049507686694,
+          "cv_coefficient": 0.04046047376343881,
+          "min_importance": 0.06834510781158239,
+          "max_importance": 0.07620116889586062
+        },
+        "feature_8": {
+          "mean_importance": 0.06398283491645233,
+          "std_importance": 0.002200913014635191,
+          "cv_coefficient": 0.03439849162778198,
+          "min_importance": 0.061718906993563735,
+          "max_importance": 0.0676039457324712
+        },
+        "feature_9": {
+          "mean_importance": 0.030954053179112772,
+          "std_importance": 0.004564250288189481,
+          "cv_coefficient": 0.14745242721635274,
+          "min_importance": 0.023248157279889967,
+          "max_importance": 0.037436826957392345
+        },
+        "feature_10": {
+          "mean_importance": 0.03537102248469967,
+          "std_importance": 0.002260871198334992,
+          "cv_coefficient": 0.06391874006246485,
+          "min_importance": 0.03198493085851911,
+          "max_importance": 0.03812212433305286
+        },
+        "feature_11": {
+          "mean_importance": 0.03580467489849346,
+          "std_importance": 0.004986065560137574,
+          "cv_coefficient": 0.13925738916349248,
+          "min_importance": 0.029488410486774815,
+          "max_importance": 0.043902566034015766
+        },
+        "feature_12": {
+          "mean_importance": 0.03628079476216862,
+          "std_importance": 0.0030360610141780993,
+          "cv_coefficient": 0.08368231803388401,
+          "min_importance": 0.03287420699693453,
+          "max_importance": 0.04158677074486528
+        },
+        "feature_13": {
+          "mean_importance": 0.031224492671600334,
+          "std_importance": 0.004471698314276616,
+          "cv_coefficient": 0.14321123955434648,
+          "min_importance": 0.024540972688510305,
+          "max_importance": 0.036234755465901616
+        },
+        "feature_14": {
+          "mean_importance": 0.03772626888089126,
+          "std_importance": 0.005285763588068516,
+          "cv_coefficient": 0.1401083046602305,
+          "min_importance": 0.0300431535040825,
+          "max_importance": 0.043879014516509364
+        },
+        "feature_15": {
+          "mean_importance": 0.044709804964237945,
+          "std_importance": 0.0020564326139268126,
+          "cv_coefficient": 0.045995114739869274,
+          "min_importance": 0.04084588863949058,
+          "max_importance": 0.0467281728910623
+        },
+        "feature_16": {
+          "mean_importance": 0.049442450988002866,
+          "std_importance": 0.0043956343110153374,
+          "cv_coefficient": 0.0889040533850461,
+          "min_importance": 0.04378116157087363,
+          "max_importance": 0.053354655034292396
+        },
+        "feature_17": {
+          "mean_importance": 0.0443596874161216,
+          "std_importance": 0.002934232599130948,
+          "cv_coefficient": 0.06614637666382485,
+          "min_importance": 0.03989054442399139,
+          "max_importance": 0.047445102276589456
+        },
+        "feature_18": {
+          "mean_importance": 0.05330986174082386,
+          "std_importance": 0.002640983954160883,
+          "cv_coefficient": 0.04954025133373088,
+          "min_importance": 0.051820824338615123,
+          "max_importance": 0.05858816299735705
+        },
+        "feature_19": {
+          "mean_importance": 0.04376869382695871,
+          "std_importance": 0.004560853416593166,
+          "cv_coefficient": 0.1042035529825114,
+          "min_importance": 0.03857759324277377,
+          "max_importance": 0.050003552381351096
+        },
+        "feature_20": {
+          "mean_importance": 0.04752156493730694,
+          "std_importance": 0.003364238881860604,
+          "cv_coefficient": 0.07079394121846573,
+          "min_importance": 0.04281390545624345,
+          "max_importance": 0.052060273991011714
+        },
+        "feature_21": {
+          "mean_importance": 0.04518589390010175,
+          "std_importance": 0.003330534628068746,
+          "cv_coefficient": 0.07370739700449981,
+          "min_importance": 0.040272387242109464,
+          "max_importance": 0.049795385418906636
+        },
+        "feature_22": {
+          "mean_importance": 0.056618550214934026,
+          "std_importance": 0.0036380887874642694,
+          "cv_coefficient": 0.06425612749227644,
+          "min_importance": 0.052709548721216117,
+          "max_importance": 0.06277120127443492
+        },
+        "feature_23": {
+          "mean_importance": 0.050693041271911654,
+          "std_importance": 0.0038016662327245575,
+          "cv_coefficient": 0.07499384787023275,
+          "min_importance": 0.04482563308393615,
+          "max_importance": 0.055980477672246155
+        }
+      },
+      "overall_stability": {
+        "mean_cv_coefficient": 0.07181768166041873,
+        "stable_features": 24,
+        "unstable_features": 0
+      }
+    },
+    "cv_type": "stratified",
+    "n_folds": 5
+  },
+  "cv_vs_single_split": {
+    "test_accuracy": {
+      "single_split_value": 0.6628919860627178,
+      "cv_mean": 0.6607353222616795,
+      "cv_std": 0.021795504497205846,
+      "difference": 0.0021566638010382944,
+      "z_score": 0.09894993673671476,
+      "within_1_std": true,
+      "within_2_std": true,
+      "interpretation": "Within expected range"
+    },
+    "test_log_loss": {
+      "single_split_value": 0.6051642596690726,
+      "cv_mean": 0.6121926254082735,
+      "cv_std": 0.018898326979334086,
+      "difference": -0.007028365739200848,
+      "z_score": -0.3719041219731341,
+      "within_1_std": true,
+      "within_2_std": true,
+      "interpretation": "Within expected range"
+    },
+    "top_10_percent_accuracy": {
+      "single_split_value": 92.10526315789474,
+      "cv_mean": 90.87719298245614,
+      "cv_std": 2.807017543859651,
+      "difference": 1.228070175438603,
+      "z_score": 0.437499999984416,
+      "within_1_std": true,
+      "within_2_std": true,
+      "interpretation": "Within expected range"
+    },
+    "top_30_percent_accuracy": {
+      "single_split_value": 80.4093567251462,
+      "cv_mean": 80.29239766081871,
+      "cv_std": 2.422493003182222,
+      "difference": 0.1169590643274887,
+      "z_score": 0.04828045495653508,
+      "within_1_std": true,
+      "within_2_std": true,
+      "interpretation": "Within expected range"
     }
   }
 }

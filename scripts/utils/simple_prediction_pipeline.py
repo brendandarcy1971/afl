@@ -67,15 +67,17 @@ class SimplePredictionPipeline:
         )
         return X
     
-    def predict_matches(self, matches, target_round=None, save_report=True):
+    def predict_matches(self, matches, target_round=None, save_report=True, round_name=None):
         """
         Predict outcomes for a list of matches.
-        
+
         Args:
             matches: List of (home_team, away_team, venue) tuples
             target_round: Round number to use for predictions (None = auto-detect latest + 1)
             save_report: Whether to generate and save detailed report
-            
+            round_name: Human-readable round name (e.g. "Opening Round") used to locate
+                        a future lineup CSV at data/raw/lineups/2026_{slug}_lineups.csv
+
         Returns:
             dict with 'predictions' and 'features' DataFrames
         """
@@ -95,6 +97,8 @@ class SimplePredictionPipeline:
         
         # Generate features for the matches
         print(f"📊 Generating features for {len(matches)} matches...")
+        # Pass round_name so the feature engineer can locate the correct future lineup CSV
+        self.feature_engineer._prediction_round_name = round_name
         features_df = self.feature_engineer.engineer_prediction_features(
             target_round=target_round,
             suggested_matches=matches,
