@@ -1,4 +1,4 @@
-.PHONY: help setup scrape process train train-fast clean test all report site predict blog predict-round predict-deep predict-compare
+.PHONY: help setup scrape process train train-fast clean test all report site predict blog lineups breakdown predict-round predict-deep predict-compare deploy push
 
 ROUND ?= $(shell python3 scripts/next_round_name.py)
 
@@ -9,6 +9,8 @@ help:
 	@echo "  make process        - Process raw data into features"
 	@echo "  make train          - Full train: grid search + CV + report"
 	@echo "  make train-fast     - Train only (skip grid search and CV)"
+	@echo "  make lineups        - Scrape announced lineups from FootyWire (auto round)"
+	@echo "  make lineups ROUND='Round 1' - Scrape lineups for a specific round"
 	@echo "  make predict        - Build blog + predict next round (auto-detected)"
 	@echo "  make predict ROUND='Round 1' - Predict a specific round"
 	@echo "  make blog           - Build blog.json from blog/posts/*.md"
@@ -18,6 +20,8 @@ help:
 	@echo "  make clean          - Clean processed data"
 	@echo "  make all            - Run complete pipeline"
 	@echo "  make report         - Generate detailed model report"
+	@echo "  make breakdown ROUND='Opening Round' MATCH='Sydney vs Carlton' - Detailed match breakdown"
+	@echo "  make deploy         - Build + deploy to footyscience.com"
 
 setup:
 	pip install -r requirements.txt
@@ -45,6 +49,10 @@ clean:
 all: setup process train
 	@echo "Complete pipeline finished!"
 
+lineups:
+	@echo "Scraping lineups for: $(ROUND)"
+	python3 scripts/scrape_lineups.py --round "$(ROUND)"
+
 blog:
 	@echo "Building blog..."
 	python3 scripts/generate_blog_data.py
@@ -52,6 +60,10 @@ blog:
 predict: blog
 	@echo "Predicting next round: $(ROUND)"
 	python3 scripts/generate_web_data.py --round "$(ROUND)"
+
+breakdown:
+	@echo "Generating breakdown for: $(ROUND) - $(MATCH)"
+	python3 scripts/generate_match_breakdown.py --round "$(ROUND)" --match "$(MATCH)" --save
 
 site: predict
 
@@ -75,3 +87,19 @@ predict-deep:
 predict-compare:
 	@echo "🏈 Comparing Round 20 vs 21 predictions..."
 	./scripts/predict_round_summary.sh compare
+
+LIGHTSAIL_HOST = bitnami@13.55.191.244
+LIGHTSAIL_KEY  = ~/.ssh/lightsail.pem
+REMOTE_DIR     = /opt/bitnami/react-app
+
+deploy: predict
+	@echo "Building React app..."
+	cd web && npm run build
+	@echo "Deploying to footyscience.com..."
+	rsync -avz --delete -e "ssh -i $(LIGHTSAIL_KEY)" web/build/ $(LIGHTSAIL_HOST):$(REMOTE_DIR)/
+	@echo "Deploy complete. https://www.footyscience.com"
+
+push:
+	@echo "Pushing existing build to footyscience.com..."
+	rsync -avz --delete -e "ssh -i $(LIGHTSAIL_KEY)" web/build/ $(LIGHTSAIL_HOST):$(REMOTE_DIR)/
+	@echo "Push complete. https://www.footyscience.com"

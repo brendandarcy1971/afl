@@ -9,13 +9,22 @@ function Blog() {
   const [activeTag, setActiveTag] = useState('All');
 
   useEffect(() => {
-    fetch('/blog.json')
-      .then(response => {
-        if (!response.ok) throw new Error('Blog posts not available');
-        return response.json();
-      })
-      .then(data => {
-        setPosts(data.posts);
+    const WP_API = 'https://cms.footyscience.com/wp-json/wp/v2';
+    Promise.all([
+      fetch(`${WP_API}/posts?per_page=20&status=publish&_embed=1`).then(r => r.json()),
+      fetch(`${WP_API}/tags?per_page=100`).then(r => r.json()),
+    ])
+      .then(([wpPosts, wpTags]) => {
+        const tagMap = Object.fromEntries(wpTags.map(t => [t.id, t.name]));
+        const posts = wpPosts.map(wp => ({
+          slug: wp.slug,
+          title: wp.title.rendered,
+          date: wp.date.slice(0, 10),
+          tags: (wp.tags || []).map(id => tagMap[id]).filter(Boolean),
+          excerpt: wp.excerpt.rendered.replace(/<[^>]+>/g, '').trim(),
+          content_html: wp.content.rendered,
+        }));
+        setPosts(posts);
         setLoading(false);
       })
       .catch(err => {

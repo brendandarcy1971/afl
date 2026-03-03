@@ -1,6 +1,6 @@
 ---
 title: "Opening Round 2026 Preview"
-date: 2026-03-05
+date: 2026-03-03
 tags: [Tips, Analysis]
 excerpt: "The 2026 season kicks off with five intriguing clashes. The model is giving Collingwood a clear edge over St Kilda, but most other games look competitive."
 ---
@@ -15,7 +15,7 @@ The model's most confident call this round. Collingwood have strong fantasy scor
 
 ## Sydney vs Carlton at the SCG
 
-A tight one. Carlton's away travel is a factor, but their recent form is actually solid. The model gives Sydney a slight edge at 55/45 — I'd treat this as a genuine 50/50.
+The model's second most confident call. Carlton's away travel is a significant factor, and Sydney's disposal and form metrics are strong at home. The model gives Sydney a clear edge at 70/30 — this is a high confidence pick.
 
 ## Geelong vs Gold Coast at People First Stadium
 
@@ -33,10 +33,10 @@ Brisbane at the Gabba is a stronghold. 55% model confidence, with Brisbane's ave
 
 | Match | Model Pick | Confidence |
 |-------|-----------|------------|
-| Sydney vs Carlton | Sydney | Low (55%) |
-| Gold Coast vs Geelong | Geelong | Low (59%) |
+| Sydney vs Carlton | Sydney | High (70%) |
+| Gold Coast vs Geelong | Geelong | Medium (60%) |
 | GWS vs Hawthorn | GWS | Low (56%) |
 | Brisbane vs W. Bulldogs | Brisbane | Low (55%) |
 | St Kilda vs Collingwood | Collingwood | High (72%) |
 
-The only high-confidence call is Collingwood. For the rest, I'd be cautious — Opening Round always throws up surprises.
+Two high-confidence calls this round: Collingwood and Sydney. For the rest, I'd be cautious — Opening Round always throws up surprises.

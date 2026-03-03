@@ -9,11 +9,15 @@
       "away_team": "Carlton",
       "venue": "SCG",
       "prediction": {
-        "home_win_prob": 0.550653594771242,
-        "away_win_prob": 0.449346405228758,
+        "home_win_prob": 0.7046979865771812,
+        "away_win_prob": 0.2953020134228188,
         "predicted_winner": "Sydney",
-        "confidence": "low",
+        "confidence": "high",
         "top_factors": [
+          {
+            "name": "Carlton stronger disposals",
+            "description": "Carlton stronger disposals"
+          },
           {
             "name": "Carlton stronger overall form",
             "description": "Carlton stronger overall form"
@@ -21,10 +25,6 @@
           {
             "name": "Carlton travel disadvantage",
             "description": "Carlton travel disadvantage"
-          },
-          {
-            "name": "Carlton stronger recent wins",
-            "description": "Carlton stronger recent wins"
           }
         ]
       },
@@ -36,10 +36,10 @@
       "away_team": "Geelong",
       "venue": "People First Stadium",
       "prediction": {
-        "home_win_prob": 0.41176470588235303,
-        "away_win_prob": 0.588235294117647,
+        "home_win_prob": 0.4,
+        "away_win_prob": 0.6,
         "predicted_winner": "Geelong",
-        "confidence": "low",
+        "confidence": "medium",
         "top_factors": [
           {
             "name": "Gold Coast stronger recent wins",
@@ -143,7 +143,7 @@
     "total": 5,
     "home_wins": 3,
     "away_wins": 2,
-    "avg_confidence": 59.4,
+    "avg_confidence": 62.7,
     "accuracy": null,
     "correct": null
   }
