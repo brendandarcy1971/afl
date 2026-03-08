@@ -55,8 +55,8 @@ class PlayerTransformer:
             try:
                 df = pd.read_csv(filepath)
                 
-                # Check for exact schema match
-                if list(df.columns) == EXPECTED_COLUMNS:
+                # Accept exact schema or extended schema (FW backfill adds extra cols)
+                if set(EXPECTED_COLUMNS).issubset(set(df.columns)):
                     # Extract player name from filename
                     player_name = '_'.join(filepath.stem.split('_')[:2])
                     df['player_name'] = player_name

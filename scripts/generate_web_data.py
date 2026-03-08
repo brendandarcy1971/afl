@@ -257,7 +257,7 @@ class WebDataGenerator:
             else:
                 stat_label = self.feature_descriptions.get(feat_name, feat_name)
 
-            key = (advantaged_team, stat_label)
+            key = stat_label
             if key not in seen_stats or contribution > seen_stats[key]['contribution']:
                 seen_stats[key] = {
                     'contribution': contribution,
@@ -773,6 +773,67 @@ class WebDataGenerator:
             traceback.print_exc()
             return None
 
+    def append_to_season_file(self, round_data: Dict[str, Any]) -> None:
+        """Append a predicted round to season_2026.json. Skips if round already exists (frozen)."""
+        from datetime import datetime, timezone
+
+        season_path = Path(__file__).parent.parent / 'web' / 'public' / 'season_2026.json'
+        round_name = round_data['round_name']
+
+        # Load existing or start fresh
+        if season_path.exists():
+            with open(season_path) as f:
+                season = json.load(f)
+        else:
+            season = {'season': 2026, 'generated_at': None, 'season_summary': {}, 'rounds': []}
+
+        # Skip if round already frozen
+        existing_names = {r['round_name'] for r in season['rounds']}
+        if round_name in existing_names:
+            print(f"ℹ️  {round_name} already in season_2026.json — skipping (frozen)")
+            return
+
+        # Build normalised round entry
+        matches = round_data['matches']
+        season_round = {
+            'rid': round_data['rid'],
+            'round_name': round_name,
+            'year': round_data['year'],
+            'predicted_at': datetime.now(timezone.utc).isoformat(),
+            'matches': matches,
+            'summary': {
+                'total_matches': len(matches),
+                'correct': None,
+                'accuracy': None,
+            }
+        }
+        season['rounds'].append(season_round)
+
+        # Recalculate season_summary
+        rounds_with_results = [r for r in season['rounds'] if any(m['result'] is not None for m in r['matches'])]
+        total_with_results = sum(
+            sum(1 for m in r['matches'] if m['result'] is not None) for r in rounds_with_results
+        )
+        correct = sum(
+            sum(1 for m in r['matches'] if m['result'] is not None and m['result'].get('correct')) for r in rounds_with_results
+        )
+        high_conf = [m for r in rounds_with_results for m in r['matches'] if m['result'] is not None and m['prediction']['confidence'] == 'high']
+        high_conf_correct = sum(1 for m in high_conf if m['result'].get('correct'))
+
+        season['season_summary'] = {
+            'rounds_completed': len(rounds_with_results),
+            'rounds_predicted': len(season['rounds']),
+            'total_matches_with_results': total_with_results,
+            'correct_predictions': correct,
+            'accuracy': round(100 * correct / total_with_results, 1) if total_with_results > 0 else None,
+            'high_confidence_accuracy': round(100 * high_conf_correct / len(high_conf), 1) if high_conf else None,
+        }
+        season['generated_at'] = datetime.now(timezone.utc).isoformat()
+
+        with open(season_path, 'w') as f:
+            json.dump(season, f, indent=2)
+        print(f"✅ Appended {round_name} to season_2026.json ({len(season['rounds'])} rounds total)")
+
     def generate_web_data(self) -> Dict[str, Any]:
         """Generate complete web dashboard data."""
         print("\n=== Generating Web Dashboard Data ===\n")
@@ -841,6 +902,7 @@ class WebDataGenerator:
                     next_round_path = Path(__file__).parent.parent / 'web' / 'public' / 'next_round.json'
                     self.save_web_data(next_round_data, next_round_path)
                     print(f"\n✅ Next round predictions saved to: {next_round_path.name}")
+                    self.append_to_season_file(next_round_data)
             else:
                 print("\nℹ️  No --round specified; skipping next_round.json generation.")
 

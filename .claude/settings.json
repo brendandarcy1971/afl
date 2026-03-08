@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "defaultMode": "default",
+    "allow": [
+      "Bash(make *)",
+      "Bash(npm *)",
+      "Bash(python3 scripts/*)",
+      "Bash(pytest *)",
+      "Bash(git status)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(ssh -i ~/.ssh/lightsail.pem bitnami@13.55.191.244 *)",
+      "Bash(rsync *)",
+      "Bash(curl *)",
+      "Bash(sips *)"
+    ],
+    "ask": [
+      "Bash(rm -rf *)",
+      "Bash(git push --force*)",
+      "Bash(git reset --hard*)",
+      "Bash(chmod *)",
+      "Bash(sudo *)"
+    ]
+  }
+}

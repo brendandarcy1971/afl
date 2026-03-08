@@ -1,0 +1,258 @@
+{
+  "season": 2026,
+  "current_round": "Opening Round",
+  "generated_at": "2026-03-08T02:10:57.821354+00:00",
+  "simulations": 10000,
+  "teams": [
+    {
+      "team": "Western Bulldogs",
+      "wins": 1,
+      "losses": 0,
+      "draws": 0,
+      "points": 4,
+      "percentage": 104.7,
+      "strength_margin": 5.0,
+      "predicted_total_wins": 15.6,
+      "finals_probability": 0.9223,
+      "recent_form": [
+        "W"
+      ],
+      "ladder_position": 1
+    },
+    {
+      "team": "Geelong",
+      "wins": 0,
+      "losses": 1,
+      "draws": 0,
+      "points": 0,
+      "percentage": 55.2,
+      "strength_margin": -56.0,
+      "predicted_total_wins": 15.3,
+      "finals_probability": 0.8663,
+      "recent_form": [
+        "L"
+      ],
+      "ladder_position": 2
+    },
+    {
+      "team": "Adelaide",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "percentage": null,
+      "strength_margin": 15.15,
+      "predicted_total_wins": 14.7,
+      "finals_probability": 0.8425,
+      "recent_form": [],
+      "ladder_position": 3
+    },
+    {
+      "team": "Brisbane Lions",
+      "wins": 0,
+      "losses": 1,
+      "draws": 0,
+      "points": 0,
+      "percentage": 95.5,
+      "strength_margin": -5.0,
+      "predicted_total_wins": 14.3,
+      "finals_probability": 0.7224,
+      "recent_form": [
+        "L"
+      ],
+      "ladder_position": 4
+    },
+    {
+      "team": "Sydney",
+      "wins": 1,
+      "losses": 0,
+      "draws": 0,
+      "points": 4,
+      "percentage": 191.3,
+      "strength_margin": 63.0,
+      "predicted_total_wins": 14.0,
+      "finals_probability": 0.788,
+      "recent_form": [
+        "W"
+      ],
+      "ladder_position": 5
+    },
+    {
+      "team": "Greater Western Sydney",
+      "wins": 1,
+      "losses": 0,
+      "draws": 0,
+      "points": 4,
+      "percentage": 128.4,
+      "strength_margin": 27.0,
+      "predicted_total_wins": 14.0,
+      "finals_probability": 0.799,
+      "recent_form": [
+        "W"
+      ],
+      "ladder_position": 6
+    },
+    {
+      "team": "Collingwood",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "percentage": null,
+      "strength_margin": 4.18,
+      "predicted_total_wins": 13.8,
+      "finals_probability": 0.7424,
+      "recent_form": [],
+      "ladder_position": 7
+    },
+    {
+      "team": "Hawthorn",
+      "wins": 0,
+      "losses": 1,
+      "draws": 0,
+      "points": 0,
+      "percentage": 77.9,
+      "strength_margin": -27.0,
+      "predicted_total_wins": 13.3,
+      "finals_probability": 0.6176,
+      "recent_form": [
+        "L"
+      ],
+      "ladder_position": 8
+    },
+    {
+      "team": "Gold Coast",
+      "wins": 1,
+      "losses": 0,
+      "draws": 0,
+      "points": 4,
+      "percentage": 181.2,
+      "strength_margin": 56.0,
+      "predicted_total_wins": 12.9,
+      "finals_probability": 0.6025,
+      "recent_form": [
+        "W"
+      ],
+      "ladder_position": 9
+    },
+    {
+      "team": "Fremantle",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "percentage": null,
+      "strength_margin": 6.73,
+      "predicted_total_wins": 12.7,
+      "finals_probability": 0.4755,
+      "recent_form": [],
+      "ladder_position": 10
+    },
+    {
+      "team": "Melbourne",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "percentage": null,
+      "strength_margin": 0.58,
+      "predicted_total_wins": 12.5,
+      "finals_probability": 0.439,
+      "recent_form": [],
+      "ladder_position": 11
+    },
+    {
+      "team": "St Kilda",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "percentage": null,
+      "strength_margin": -9.8,
+      "predicted_total_wins": 9.9,
+      "finals_probability": 0.1009,
+      "recent_form": [],
+      "ladder_position": 12
+    },
+    {
+      "team": "Carlton",
+      "wins": 0,
+      "losses": 1,
+      "draws": 0,
+      "points": 0,
+      "percentage": 52.3,
+      "strength_margin": -63.0,
+      "predicted_total_wins": 9.3,
+      "finals_probability": 0.0438,
+      "recent_form": [
+        "L"
+      ],
+      "ladder_position": 13
+    },
+    {
+      "team": "North Melbourne",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "percentage": null,
+      "strength_margin": -25.36,
+      "predicted_total_wins": 7.7,
+      "finals_probability": 0.0145,
+      "recent_form": [],
+      "ladder_position": 14
+    },
+    {
+      "team": "Port Adelaide",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "percentage": null,
+      "strength_margin": -25.0,
+      "predicted_total_wins": 7.6,
+      "finals_probability": 0.0144,
+      "recent_form": [],
+      "ladder_position": 15
+    },
+    {
+      "team": "Richmond",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "percentage": null,
+      "strength_margin": -32.15,
+      "predicted_total_wins": 7.2,
+      "finals_probability": 0.0058,
+      "recent_form": [],
+      "ladder_position": 16
+    },
+    {
+      "team": "Essendon",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "percentage": null,
+      "strength_margin": -31.0,
+      "predicted_total_wins": 6.2,
+      "finals_probability": 0.0022,
+      "recent_form": [],
+      "ladder_position": 17
+    },
+    {
+      "team": "West Coast",
+      "wins": 0,
+      "losses": 0,
+      "draws": 0,
+      "points": 0,
+      "percentage": null,
+      "strength_margin": -47.23,
+      "predicted_total_wins": 6.0,
+      "finals_probability": 0.0009,
+      "recent_form": [],
+      "ladder_position": 18
+    }
+  ]
+}

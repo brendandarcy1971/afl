@@ -705,6 +705,18 @@ body {
   border-bottom-color: var(--color-primary);
 }
 
+.view-tabs .coffee-link {
+  margin-left: auto;
+  text-decoration: none;
+  color: var(--color-text-secondary);
+  border-bottom-color: transparent;
+}
+
+.view-tabs .coffee-link:hover {
+  color: #f59e0b;
+  background: rgba(245, 158, 11, 0.08);
+}
+
 /* Statistics Page */
 .statistics {
   max-width: 1200px;

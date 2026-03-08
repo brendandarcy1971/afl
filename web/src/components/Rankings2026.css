@@ -1,0 +1,222 @@
+.rankings-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+/* Sort bar */
+.rankings-sort-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.rankings-sort-label {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-right: 0.25rem;
+}
+
+.sort-btn {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  background: white;
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.sort-btn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.sort-btn.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: white;
+  font-weight: 600;
+}
+
+/* Table */
+.rankings-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+
+.rankings-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.rankings-table thead tr {
+  border-bottom: 2px solid var(--color-border);
+}
+
+.rankings-table th {
+  padding: 0.75rem 0.75rem;
+  text-align: right;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-secondary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rankings-table th.col-team {
+  text-align: left;
+}
+
+.rankings-table th.col-pos {
+  text-align: center;
+  width: 40px;
+}
+
+.rankings-table th.col-highlight {
+  color: var(--color-primary);
+}
+
+.rankings-row td {
+  padding: 0.65rem 0.75rem;
+  text-align: right;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+}
+
+.rankings-row:last-child td {
+  border-bottom: none;
+}
+
+.rankings-row.finals-zone {
+  background: rgba(59, 130, 246, 0.03);
+}
+
+.rankings-row:hover {
+  background: rgba(59, 130, 246, 0.06);
+}
+
+/* Position column */
+.col-pos {
+  text-align: center !important;
+  width: 40px;
+}
+
+.pos-num {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  line-height: 24px;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 50%;
+  color: var(--color-text-secondary);
+}
+
+.pos-finals {
+  background: var(--color-primary);
+  color: white;
+}
+
+/* Team name */
+.col-team {
+  text-align: left !important;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Numbers */
+.col-num {
+  font-variant-numeric: tabular-nums;
+  min-width: 50px;
+}
+
+/* Highlighted columns */
+.col-highlight {
+  background: rgba(59, 130, 246, 0.04);
+}
+
+/* Finals probability */
+.finals-prob {
+  font-weight: 700;
+}
+
+.prob-high { color: #16a34a; }
+.prob-mid  { color: #d97706; }
+.prob-low  { color: var(--color-text-secondary); }
+
+/* Strength margin */
+.strength { font-variant-numeric: tabular-nums; }
+.strength-pos { color: #16a34a; }
+.strength-neg { color: #dc2626; }
+
+/* Form badges */
+.col-form { min-width: 100px; }
+
+.form-badges {
+  display: flex;
+  gap: 3px;
+  justify-content: flex-end;
+}
+
+.form-badge {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  line-height: 20px;
+  text-align: center;
+  font-size: 0.65rem;
+  font-weight: 700;
+  border-radius: 3px;
+}
+
+.form-w { background: #dcfce7; color: #15803d; }
+.form-l { background: #fee2e2; color: #b91c1c; }
+.form-d { background: #f3f4f6; color: #6b7280; }
+
+.form-none {
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+}
+
+/* Finals cutoff line */
+.cutoff-row td {
+  padding: 0;
+  border-bottom: none;
+}
+
+.cutoff-line {
+  height: 2px;
+  background: var(--color-primary);
+  opacity: 0.3;
+}
+
+/* Footer note */
+.rankings-footer {
+  margin-top: 1rem;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+  .rankings-table th,
+  .rankings-row td {
+    padding: 0.5rem 0.4rem;
+    font-size: 0.8rem;
+  }
+
+  .col-form { display: none; }
+}

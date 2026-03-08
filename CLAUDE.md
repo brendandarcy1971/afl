@@ -17,15 +17,37 @@ make scrape        # Scrape new match and player data
 
 ### Predictions & Site
 ```bash
+make scrape-fw                        # Scrape all played FW results (auto-increments until empty page)
+make scrape-fw ROUND='Round 1'        # Scrape FootyWire results for a specific round only
 make lineups                          # Scrape announced lineups (auto-detects round)
 make lineups ROUND='Round 1'          # Scrape lineups for a specific round
 make blog                             # Sync local markdown → WordPress; fetch WP → blog.json
 make predict                          # make blog + generate next_round.json (auto round)
 make predict ROUND='Round 1'          # Predict a specific round
 make site                             # Alias for make predict
+make results                          # Fill all season results into season_2026.json → deploy
+make results RESULTS_ROUND='Round 1'  # Fill results for one round → deploy
 make breakdown ROUND='Opening Round' MATCH='Sydney vs Carlton'  # Detailed match breakdown report
 make deploy                           # make predict + npm build + rsync to Lightsail
 make push                             # rsync existing build to Lightsail (no rebuild)
+```
+
+### Weekly Workflows
+
+**After last game of the round:**
+```bash
+make scrape-fw       # scrape results + player stats + historical lineups → raw CSVs
+make process         # rebuild parquets
+make train-fast      # retrain model
+make predict         # generate next round predictions
+make results         # fill results into season_2026.json → deploy
+```
+
+**After lineup announcements (Thursday night, can repeat daily as teams announce):**
+```bash
+make lineups         # scrape announced squads → next_round_lineups.json
+make predict         # regenerate predictions with actual lineups
+make push            # deploy (no rebuild needed)
 ```
 
 ### Manual Scripts
@@ -34,6 +56,9 @@ python3 scripts/generate_web_data.py --round "Opening Round"   # Produce predict
 python3 scripts/generate_blog_data.py                          # Sync markdown → WP; fetch WP → blog.json
 python3 scripts/generate_match_breakdown.py --round "Opening Round" --match "Sydney vs Carlton" --save
 python3 scripts/scrape_lineups.py --round "Round 1"
+python3 scripts/scrape_fw_match.py --round "Round 1"   # FW scraper (2026+)
+python3 scripts/scrape_fw_match.py --mid 6037          # scrape one game by internal mid
+python3 scripts/player_report.py "Patrick Cripps"      # player career history report
 ```
 
 ### Testing
@@ -97,6 +122,24 @@ All ID mappings stored as JSON in `data/processed/v1/`.
 ### 2026 Fixture
 
 `data/raw/2026_fixture_adjusted.json` — full 2026 season fixture with real `rid` and `mid` values continuing sequentially from historical data (RIDs 3019–3043, MIDs 6037–6243). Use `RoundName` (e.g. `"Opening Round"`, `"Round 1"`) to look up rounds. Generated from `data/raw/2026_fixture.json` via a one-off script.
+
+### 2026 Data Pipeline (FootyWire scraper)
+
+Historical data (pre-2026) comes from `afltables.com` scraped into `data/raw/players/` and `data/raw/matches/`. For 2026 onwards, results are scraped from FootyWire match stats pages and appended to the **same raw CSV schema** so `make process` works unchanged.
+
+- **FW MID formula**: `fw_mid = 11405 + (our_mid - 6037)` (our mid 6037 = FW mid 11405 = first 2026 game)
+- Scraper fetches both basic tab (kicks/marks/goals/etc) and `?advv=Y` tab (CP/UP/CM/MI5/TOG%/etc), merges by player last name
+- Appends to `data/raw/players/{last}_{first}_*_performance_details.csv` and `data/raw/matches/matches_2026.csv`
+- `Opening Round` maps to round=0 via `non_numeric_map` in `config/mappings.py`
+- Snapshots of pre-2026 parquets: `data/processed/v1/pldf_processed_2025_snapshot.parquet`, `mdf_processed_2025_snapshot.parquet`
+
+**Post-round workflow:**
+```bash
+make scrape-fw ROUND='Round 1'   # scrape FW results
+make process                      # rebuild parquets (now includes 2026)
+make train-fast                   # retrain
+make predict ROUND='Round 2'      # predict next round
+```
 
 ### Feature Engineering
 

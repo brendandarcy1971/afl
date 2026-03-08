@@ -223,6 +223,26 @@ def fetch_categories() -> dict:
     return {c["id"]: c["name"] for c in resp.json()}
 
 
+def fetch_comments(post_id: int) -> list:
+    """Fetch approved comments for a post."""
+    resp = requests.get(
+        f"{WP_API_URL}/comments",
+        params={"post": post_id, "status": "approve", "per_page": 100},
+        auth=WP_AUTH,
+        timeout=15,
+    )
+    resp.raise_for_status()
+    return [
+        {
+            "id": c["id"],
+            "author_name": c["author_name"],
+            "date": c["date"][:10],
+            "content": strip_html(c["content"]["rendered"]),
+        }
+        for c in resp.json()
+    ]
+
+
 def strip_html(html: str) -> str:
     return re.sub(r"<[^>]+>", "", html).strip()
 
@@ -250,6 +270,7 @@ def generate_blog_data():
 
     posts = []
     for wp in wp_posts:
+        post_id = wp["id"]
         slug = wp["slug"]
         title = wp["title"]["rendered"]
         date = wp["date"][:10]
@@ -267,7 +288,13 @@ def generate_blog_data():
                 if cid in cat_map and cat_map[cid] != "Uncategorized"
             ]
 
+        try:
+            comments = fetch_comments(post_id)
+        except requests.exceptions.RequestException:
+            comments = []
+
         posts.append({
+            "id": post_id,
             "slug": slug,
             "title": title,
             "date": date,
@@ -275,8 +302,9 @@ def generate_blog_data():
             "excerpt": excerpt,
             "content_html": content_html,
             "link": wp.get("link", ""),
+            "comments": comments,
         })
-        print(f"  ✅ {date} — {title}")
+        print(f"  ✅ {date} — {title} ({len(comments)} comment(s))")
 
     posts.sort(key=lambda p: p["date"], reverse=True)
 

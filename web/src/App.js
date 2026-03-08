@@ -8,6 +8,8 @@ import AccuracyTrends from './components/AccuracyTrends';
 import About from './components/About';
 import NextRound from './components/NextRound';
 import Blog from './components/Blog';
+import Season2026 from './components/Season2026';
+import Rankings2026 from './components/Rankings2026';
 
 function App() {
   const [rounds, setRounds] = useState([]);
@@ -70,6 +72,18 @@ function App() {
             Next Round
           </button>
           <button
+            className={`tab ${currentView === 'season2026' ? 'active' : ''}`}
+            onClick={() => setCurrentView('season2026')}
+          >
+            Season 2026
+          </button>
+          <button
+            className={`tab ${currentView === 'rankings' ? 'active' : ''}`}
+            onClick={() => setCurrentView('rankings')}
+          >
+            Rankings
+          </button>
+          <button
             className={`tab ${currentView === 'historical' ? 'active' : ''}`}
             onClick={() => setCurrentView('historical')}
           >
@@ -99,12 +113,24 @@ function App() {
           >
             Blog
           </button>
+          <a
+            className="tab coffee-link"
+            href="https://buymeacoffee.com/footy_science"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            ☕ Support
+          </a>
         </nav>
       </header>
 
       <main className="App-main">
         {currentView === 'nextround' ? (
           <NextRound />
+        ) : currentView === 'season2026' ? (
+          <Season2026 />
+        ) : currentView === 'rankings' ? (
+          <Rankings2026 />
         ) : currentView === 'historical' ? (
           <>
             <RoundSelector

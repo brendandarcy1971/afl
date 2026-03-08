@@ -1,6 +1,7 @@
 {
   "posts": [
     {
+      "id": 10,
       "slug": "opening-round",
       "title": "Opening Round 2026 Preview",
       "date": "2026-03-03",
@@ -10,7 +11,15 @@
       ],
       "excerpt": "The 2026 season kicks off with five intriguing clashes. The model is giving Collingwood a clear edge over St Kilda, but most other games look competitive.",
       "content_html": "<h2>Welcome to 2026</h2>\n<p>The AFL season is back, and so are the predictions. This week I&#8217;m running the model over Opening Round — five games, no second chances to make a first impression.</p>\n<h2>The Marquee Game: Collingwood vs St Kilda at the MCG</h2>\n<p>The model&#8217;s most confident call this round. Collingwood have strong fantasy scoring and disposal form heading into the game, while St Kilda&#8217;s metrics are below average. The MCG gives Collingwood an additional edge. <strong>72% confidence</strong> — this is one to trust.</p>\n<h2>Sydney vs Carlton at the SCG</h2>\n<p>The model&#8217;s second most confident call. Carlton&#8217;s away travel is a significant factor, and Sydney&#8217;s disposal and form metrics are strong at home. The model gives Sydney a clear edge at 70/30 — this is a high confidence pick.</p>\n<h2>Geelong vs Gold Coast at People First Stadium</h2>\n<p>Geelong travelling north but the model still likes them at 59%. Their average margin and fantasy scoring are both strong coming off the 2025 Grand Final campaign. Gold Coast have decent recent wins but the quality gap shows in the numbers.</p>\n<h2>GWS vs Hawthorn at ENGIE Stadium</h2>\n<p>GWS at home is a decent advantage. The model calls this 56/44 GWS. Hawthorn are travelling but have reasonable form — worth watching if you&#8217;re looking for an upset.</p>\n<h2>Brisbane Lions vs Western Bulldogs at the Gabba</h2>\n<p>Brisbane at the Gabba is a stronghold. 55% model confidence, with Brisbane&#8217;s average margin being the key differentiating factor. The Bulldogs have interstate travel working against them.</p>\n<h2>Summary</h2>\n<table>\n<thead>\n<tr>\n<th>Match</th>\n<th>Model Pick</th>\n<th>Confidence</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Sydney vs Carlton</td>\n<td>Sydney</td>\n<td>High (70%)</td>\n</tr>\n<tr>\n<td>Gold Coast vs Geelong</td>\n<td>Geelong</td>\n<td>Medium (60%)</td>\n</tr>\n<tr>\n<td>GWS vs Hawthorn</td>\n<td>GWS</td>\n<td>Low (56%)</td>\n</tr>\n<tr>\n<td>Brisbane vs W. Bulldogs</td>\n<td>Brisbane</td>\n<td>Low (55%)</td>\n</tr>\n<tr>\n<td>St Kilda vs Collingwood</td>\n<td>Collingwood</td>\n<td>High (72%)</td>\n</tr>\n</tbody>\n</table>\n<p>Two high-confidence calls this round: Collingwood and Sydney. For the rest, I&#8217;d be cautious — Opening Round always throws up surprises.</p>\n",
-      "link": "https://cms.footyscience.com/2026/03/03/opening-round/"
+      "link": "https://cms.footyscience.com/2026/03/03/opening-round/",
+      "comments": [
+        {
+          "id": 3,
+          "author_name": "Brendan",
+          "date": "2026-03-03",
+          "content": "Great content, congrats!"
+        }
+      ]
     }
   ]
 }

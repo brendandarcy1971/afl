@@ -46,6 +46,21 @@ function About() {
             Thank you for visiting, and I look forward to providing you with valuable insights throughout the AFL season!
           </p>
         </div>
+
+        <div className="about-section about-support">
+          <h3>Support the Project</h3>
+          <p>
+            Footy Science is a free, independent project. If you find it useful, a coffee goes a long way towards keeping the servers running and the model improving.
+          </p>
+          <a
+            className="coffee-btn"
+            href="https://buymeacoffee.com/footy_science"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            ☕ Buy me a coffee
+          </a>
+        </div>
       </div>
     </div>
   );

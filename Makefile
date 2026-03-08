@@ -1,4 +1,4 @@
-.PHONY: help setup scrape process train train-fast clean test all report site predict blog lineups breakdown predict-round predict-deep predict-compare deploy push
+.PHONY: help setup scrape scrape-fw update process train train-fast clean test all report site predict blog lineups breakdown predict-round predict-deep predict-compare deploy push results rankings
 
 ROUND ?= $(shell python3 scripts/next_round_name.py)
 
@@ -9,6 +9,9 @@ help:
 	@echo "  make process        - Process raw data into features"
 	@echo "  make train          - Full train: grid search + CV + report"
 	@echo "  make train-fast     - Train only (skip grid search and CV)"
+	@echo "  make update         - Fetch all played results + next round lineups (updates raw CSVs only)"
+	@echo "  make scrape-fw      - Scrape all played FW results (auto-increments until empty page)"
+	@echo "  make scrape-fw ROUND='Round 1' - Scrape FW results for a specific round only"
 	@echo "  make lineups        - Scrape announced lineups from FootyWire (auto round)"
 	@echo "  make lineups ROUND='Round 1' - Scrape lineups for a specific round"
 	@echo "  make predict        - Build blog + predict next round (auto-detected)"
@@ -21,6 +24,8 @@ help:
 	@echo "  make all            - Run complete pipeline"
 	@echo "  make report         - Generate detailed model report"
 	@echo "  make breakdown ROUND='Opening Round' MATCH='Sydney vs Carlton' - Detailed match breakdown"
+	@echo "  make results                 - Update all season results → deploy"
+	@echo "  make results RESULTS_ROUND='Opening Round' - Update one round → deploy"
 	@echo "  make deploy         - Build + deploy to footyscience.com"
 
 setup:
@@ -49,6 +54,22 @@ clean:
 all: setup process train
 	@echo "Complete pipeline finished!"
 
+scrape-fw:
+ifdef ROUND
+	@echo "Scraping FootyWire results for: $(ROUND)"
+	python3 scripts/scrape_fw_match.py --round "$(ROUND)"
+else
+	@echo "Scraping all played FootyWire results (auto-increment)..."
+	python3 scripts/scrape_fw_match.py --update
+endif
+
+update:
+	@echo "Fetching all played results..."
+	python3 scripts/scrape_fw_match.py --update
+	@echo "Fetching next round lineups: $(ROUND)"
+	python3 scripts/scrape_lineups.py --round "$(ROUND)"
+	@echo "Done. Run 'make process && make train-fast && make predict' to rebuild."
+
 lineups:
 	@echo "Scraping lineups for: $(ROUND)"
 	python3 scripts/scrape_lineups.py --round "$(ROUND)"
@@ -57,13 +78,29 @@ blog:
 	@echo "Building blog..."
 	python3 scripts/generate_blog_data.py
 
-predict: blog
+predict:
 	@echo "Predicting next round: $(ROUND)"
 	python3 scripts/generate_web_data.py --round "$(ROUND)"
+
+results:
+ifdef RESULTS_ROUND
+	@echo "Updating results for: $(RESULTS_ROUND)"
+	python3 scripts/update_season_results.py --round "$(RESULTS_ROUND)"
+else
+	@echo "Updating all season results..."
+	python3 scripts/update_season_results.py --all
+endif
+	cd web && npm run build
+	rsync -avz --delete -e "ssh -i $(LIGHTSAIL_KEY)" web/build/ $(LIGHTSAIL_HOST):$(REMOTE_DIR)/
+	@echo "Results deployed. https://www.footyscience.com"
 
 breakdown:
 	@echo "Generating breakdown for: $(ROUND) - $(MATCH)"
 	python3 scripts/generate_match_breakdown.py --round "$(ROUND)" --match "$(MATCH)" --save
+
+rankings:
+	@echo "Generating team rankings..."
+	python3 scripts/generate_rankings.py
 
 site: predict
 

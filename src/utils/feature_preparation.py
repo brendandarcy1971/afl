@@ -1,7 +1,10 @@
 """Unified feature preparation for training and prediction."""
 
+import warnings
 import pandas as pd
 import numpy as np
+
+pd.set_option('future.no_silent_downcasting', True)
 from typing import Optional, Dict, Any
 from sklearn.preprocessing import StandardScaler
 
@@ -58,13 +61,10 @@ class FeaturePreparator:
             preparator = FeaturePreparator(scaler=saved_scaler, feature_bins=saved_bins)
             X_pred = preparator.prepare_features(x_pred, fit=False)
         """
-        print("Preparing features with mixed continuous/binned approach...")
-
         # Extract all continuous and binary features (including z-scores if enabled)
         continuous_cols = FEATURE_CONTINUOUS.copy()
         if self.settings.USE_ZSCORE_FEATURES:
             continuous_cols += FEATURE_ZSCORE
-            print(f"Z-score features enabled: adding {len(FEATURE_ZSCORE)} z-score features")
 
         x_cont = x[continuous_cols]
         x_bin = x[FEATURE_BINARY].fillna(0).astype(int)
@@ -88,9 +88,6 @@ class FeaturePreparator:
         # Split continuous features based on configuration
         continuous_features = self.settings.CONTINUOUS_FEATURES
         binned_features = self.settings.get_binned_features()
-
-        print(f"Keeping {len(continuous_features)} features continuous: {continuous_features}")
-        print(f"Binning {len(binned_features)} features: {binned_features}")
 
         feature_components = []
 
@@ -137,10 +134,6 @@ class FeaturePreparator:
         # Combine all feature types in the same order as training
         X = pd.concat(feature_components, axis=1)
 
-        print(f"Final feature matrix shape: {X.shape}")
-        print(f"Feature breakdown: {len(continuous_features)} continuous + "
-              f"{len(binned_features)} ordinal-binned + {len(FEATURE_BINARY)} binary = {X.shape[1]} total")
-
         return X
 
     def _apply_quantile_binning(self, x_to_bin: pd.DataFrame, fit: bool = False) -> pd.DataFrame:
@@ -154,7 +147,6 @@ class FeaturePreparator:
         Returns:
             DataFrame with binned features (ordinal encoded).
         """
-        print(f"Calculating quantile bins for {len(x_to_bin.columns)} features...")
 
         X_binned_df = x_to_bin.copy()
 

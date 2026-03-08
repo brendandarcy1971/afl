@@ -57,6 +57,30 @@
   color: #16213e;
 }
 
+.about-support {
+  text-align: center;
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 2px solid #eee;
+}
+
+.coffee-btn {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 0.7rem 1.6rem;
+  background: #f59e0b;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 6px;
+  text-decoration: none;
+  transition: opacity 0.15s;
+}
+
+.coffee-btn:hover {
+  opacity: 0.85;
+}
+
 /* Responsive design */
 @media (max-width: 768px) {
   .about-content {

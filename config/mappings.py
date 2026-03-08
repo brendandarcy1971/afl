@@ -73,6 +73,7 @@ team_cities = {
 
 # Round type mappings
 non_numeric_map = {
+    'Opening Round': '0',
     'EF': '26',
     'Elimination Final': '26',
     'QF': '27',

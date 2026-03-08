@@ -96,7 +96,6 @@ class SimplePredictionPipeline:
             print(f"🔍 Auto-detected latest round: {latest_round}, predicting round {target_round}")
         
         # Generate features for the matches
-        print(f"📊 Generating features for {len(matches)} matches...")
         # Pass round_name so the feature engineer can locate the correct future lineup CSV
         self.feature_engineer._prediction_round_name = round_name
         features_df = self.feature_engineer.engineer_prediction_features(
@@ -104,16 +103,11 @@ class SimplePredictionPipeline:
             suggested_matches=matches,
             save=False
         )
-        
+
         if features_df.empty:
             raise RuntimeError("Failed to generate features")
-        
-        # Apply the same feature preparation as training pipeline
-        print("🔧 Applying feature preprocessing...")
+
         X_processed = self._prepare_features(features_df)
-        
-        # Make predictions
-        print("🔮 Making predictions...")
 
         # Get uncalibrated predictions first
         y_proba = self.model.predict_proba(X_processed.values)
