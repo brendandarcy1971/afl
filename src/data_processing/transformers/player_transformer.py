@@ -156,6 +156,15 @@ class PlayerTransformer:
                 df.groupby('player_name')['disposals']
                 .transform(lambda s: s.shift(1).rolling(window, min_periods=1).sum())
             )
+            for col, out in [('metres_gained', 'mg6'), ('score_involvements', 'si6'),
+                             ('turnovers', 'to6'), ('effective_disposals', 'ed6')]:
+                if col in df.columns:
+                    df[out] = (
+                        df.groupby('player_name')[col]
+                        .transform(lambda s: s.shift(1).rolling(window, min_periods=1).mean())
+                    )
+                else:
+                    df[out] = 0.0
         else:
             # Current features for prediction (includes most recent data)
             df['fantasy6'] = (
@@ -166,7 +175,16 @@ class PlayerTransformer:
                 df.groupby('player_name')['disposals']
                 .transform(lambda s: s.rolling(window, min_periods=1).sum())
             )
-        
+            for col, out in [('metres_gained', 'mg6'), ('score_involvements', 'si6'),
+                             ('turnovers', 'to6'), ('effective_disposals', 'ed6')]:
+                if col in df.columns:
+                    df[out] = (
+                        df.groupby('player_name')[col]
+                        .transform(lambda s: s.rolling(window, min_periods=1).mean())
+                    )
+                else:
+                    df[out] = 0.0
+
         return df
     
     def transform(self, save: bool = True) -> pd.DataFrame:
@@ -239,7 +257,16 @@ class PlayerTransformer:
             df.groupby('player_name')['disposals']
             .transform(lambda s: s.rolling(window, min_periods=1).sum())
         )
-        
+        for col, out in [('metres_gained', 'mg6'), ('score_involvements', 'si6'),
+                         ('turnovers', 'to6'), ('effective_disposals', 'ed6')]:
+            if col in df.columns:
+                df[out] = (
+                    df.groupby('player_name')[col]
+                    .transform(lambda s: s.rolling(window, min_periods=1).mean())
+                )
+            else:
+                df[out] = 0.0
+
         if save:
             # Save prediction data
             print("Saving prediction data...")

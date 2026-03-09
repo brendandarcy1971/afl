@@ -1,4 +1,4 @@
-.PHONY: help setup scrape scrape-fw update process train train-fast clean test all report site predict blog lineups breakdown predict-round predict-deep predict-compare deploy push results rankings
+.PHONY: help setup scrape scrape-fw update process merge-fw train train-fast clean test all report site predict blog lineups breakdown predict-round predict-deep predict-compare deploy push results rankings
 
 ROUND ?= $(shell python3 scripts/next_round_name.py)
 
@@ -37,6 +37,9 @@ scrape:
 
 process:
 	python scripts/process_data.py
+
+merge-fw:
+	python3 scripts/merge_fw_raw.py --write
 
 train:
 	python3 scripts/utils/training_pipeline.py

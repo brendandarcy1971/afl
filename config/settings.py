@@ -53,7 +53,7 @@ class Settings:
     CV_CONFIDENCE_LEVEL = 0.95
     
     # Processing settings
-    MIN_YEAR_FILTER = 1995
+    MIN_YEAR_FILTER = 2012
     MAX_GAMES_INEXPERIENCE = 50
     ROLLING_WINDOW = 20
     
@@ -83,7 +83,11 @@ class Settings:
         'net_team_margin',      # Good/bad form thresholds
         'net_team_more_shots',  # Count-based with clear levels
         'net_team_shot_margin',  # Performance tier effects
-        'net_advantage_count'   # Count of metrics favoring home team (-6 to +6)
+        'net_advantage_count',  # Count of metrics favoring home team
+        'net_mg6',              # Ball movement differential
+        'net_si6',              # Score involvement differential
+        'net_to6',              # Turnover differential (inverted signal)
+        'net_ed6',              # Effective disposal differential
     ]
 
     # Add z-score features to binning if enabled
@@ -102,6 +106,10 @@ class Settings:
                 'z_home_team_margin', 'z_away_team_margin',
                 'z_home_team_more_shots', 'z_away_team_more_shots',
                 'z_home_team_shot_margin', 'z_away_team_shot_margin',
+                'z_home_mg6', 'z_away_mg6',
+                'z_home_si6', 'z_away_si6',
+                'z_home_to6', 'z_away_to6',
+                'z_home_ed6', 'z_away_ed6',
             ])
 
         return binned

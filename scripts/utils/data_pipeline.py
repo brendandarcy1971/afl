@@ -1,5 +1,6 @@
 """Main data processing pipeline."""
 
+import subprocess
 import sys
 from pathlib import Path
 sys.path.append(str(Path(__file__).parent.parent))
@@ -9,6 +10,8 @@ from src.data_processing.transformers.match_transformer import MatchTransformer
 from src.data_processing.transformers.lineup_transformer import LineupTransformer
 from src.data_processing.feature_engineering.team_features import TeamFeatureEngineer
 from config import Settings
+
+PROJECT_ROOT = Path(__file__).parent.parent.parent
 
 
 class DataPipeline:
@@ -43,6 +46,31 @@ class DataPipeline:
         ldf = self.lineup_transformer.transform()
         print(f"✓ Processed {len(ldf)} lineup records")
         
+        # 3b. Merge FW raw stats into pldf (patches FW-exclusive columns in-place)
+        #     Must run after Steps 1+2 (mdf required for fw_mid→mid mapping)
+        print("\nStep 3b: Merging FootyWire stats into player data...")
+        merge_script = PROJECT_ROOT / "scripts" / "merge_fw_raw.py"
+        result = subprocess.run(
+            [sys.executable, str(merge_script), "--write"],
+            capture_output=False
+        )
+        if result.returncode != 0:
+            print("Warning: merge_fw_raw.py returned non-zero exit code — continuing anyway")
+        else:
+            # Recompute rolling features on the now-patched pldf so mg6/si6/to6/ed6 are populated
+            print("\nStep 3c: Recomputing rolling features on patched player data...")
+            import pandas as pd
+            pldf_patched = pd.read_parquet(
+                self.settings.PROCESSED_VERSION_DIR / "pldf_processed.parquet"
+            )
+            pldf_patched = self.player_transformer.add_features(pldf_patched, use_lag=True)
+            pldf_patched.to_parquet(
+                self.settings.PROCESSED_VERSION_DIR / "pldf_processed.parquet",
+                engine=self.settings.PARQUET_ENGINE
+            )
+            pldf = pldf_patched
+            print(f"✓ Rolling features recomputed ({len(pldf)} rows)")
+
         # 4. Engineer features
         print("\nStep 4: Engineering features...")
         xdf = self.feature_engineer.engineer_features()

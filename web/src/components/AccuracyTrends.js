@@ -11,10 +11,11 @@ function AccuracyTrends({ trends }) {
 
   const data = viewType === 'year' ? trends.by_year : trends.by_round;
 
-  // Use top 30% accuracy if showTop30 is enabled, otherwise use overall accuracy
-  const accuracyKey = showTop30 ? 'top_30_accuracy' : 'accuracy';
-  const totalKey = showTop30 ? 'top_30_total' : 'total';
-  const correctKey = showTop30 ? 'top_30_correct' : 'correct';
+  // Use top 30% accuracy if showTop30 is enabled and data supports it
+  const hasTop30Data = data.length > 0 && data[0].top_30_accuracy !== undefined;
+  const accuracyKey = (showTop30 && hasTop30Data) ? 'top_30_accuracy' : 'accuracy';
+  const totalKey = (showTop30 && hasTop30Data) ? 'top_30_total' : 'total';
+  const correctKey = (showTop30 && hasTop30Data) ? 'top_30_correct' : 'correct';
 
   const maxAccuracy = Math.max(...data.map(d => d[accuracyKey]));
   const minAccuracy = Math.min(...data.map(d => d[accuracyKey]));

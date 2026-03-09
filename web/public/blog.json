@@ -1,6 +1,41 @@
 {
   "posts": [
     {
+      "id": 15,
+      "slug": "model-improvements",
+      "title": "Under the Hood: Model Improvements for 2026",
+      "date": "2026-03-09",
+      "tags": [
+        "Analysis",
+        "Model"
+      ],
+      "excerpt": "The prediction model has been rebuilt ahead of Round 1 with a richer picture of how teams have been playing — not just their results, but how they&#8217;ve been moving the ball.",
+      "content_html": "<h2>A Better Picture of Form</h2>\n<p>Going into 2026, I&#8217;ve made the most significant changes to the prediction model since the site launched. The short version: the model now has a better sense of <em>how</em> teams have been playing, not just whether they&#8217;ve been winning.</p>\n<p>Previously, the main form signals came from things like recent win rates, scoring margins, and player quality (measured through fantasy scoring). These are solid indicators, but they miss something. A team can win a few scrappy games and look fine on paper while actually playing pretty poor football — and vice versa. A team can lose a close game while dominating possession and territory.</p>\n<p>The new version of the model picks up on some of those subtler signals.</p>\n<hr />\n<h2>What&#8217;s New</h2>\n<p><strong>How far teams move the ball.</strong> One of the new inputs tracks how much territory a team&#8217;s players gain with the ball in hand — not just whether they&#8217;re taking possessions, but whether those possessions are actually advancing the team forward. A team that consistently pushes the play into attacking positions tends to create more scoring opportunities, and the model now accounts for that.</p>\n<p><strong>How often teams are involved in scores.</strong> This measures how many players in a team&#8217;s lineup are regularly contributing to scoring chains — the sequences of kicks and handballs that lead directly to a goal or behind. It&#8217;s a sign of a team playing connected, structured football rather than relying on individuals to do everything.</p>\n<p><strong>Quality of ball use.</strong> Two sides of the same coin: how often players use the ball effectively, and how often they give it straight back to the opposition through poor decisions. Raw disposal counts have always been in the model, but this new layer separates the clean, purposeful ball use from the messy stuff.</p>\n<hr />\n<h2>Why It Matters</h2>\n<p>All four of these measures are calculated as rolling averages across each team&#8217;s last six games, then compared against the opposing team. A large gap in any of these areas tends to be a meaningful predictor of the result — more so than the raw score from last week.</p>\n<p>The model still uses all the same signals it always has (recent wins and margins, player experience, travel disadvantage, scoring shot rates). The new features sit alongside them, giving a fuller picture.</p>\n<hr />\n<h2>A Note on the Numbers</h2>\n<p>Test accuracy on historical data came in at <strong>69.4%</strong> with the new model — a solid improvement over previous versions. That figure comes from games the model had never seen during training, so it&#8217;s a genuine out-of-sample measure rather than a self-congratulatory one.</p>\n<p>For the top 30% of predictions where the model is most confident, historical accuracy is considerably higher. Those are the picks worth paying most attention to.</p>\n<hr />\n<p>Round 1 predictions are coming. The new model has Opening Round data to work with, so it&#8217;s already picking up on how teams looked in the first week back.</p>\n",
+      "link": "https://cms.footyscience.com/2026/03/09/model-improvements/",
+      "comments": []
+    },
+    {
+      "id": 13,
+      "slug": "opening-round-results",
+      "title": "Opening Round: 3 from 5",
+      "date": "2026-03-09",
+      "tags": [
+        "Results",
+        "Tips"
+      ],
+      "excerpt": "The model went 3 from 5 in Opening Round, picking Sydney, GWS and Collingwood correctly. Gold Coast&#8217;s demolition of Geelong and a 5-point Bulldogs win at the Gabba were the misses.",
+      "content_html": "<p>The 2026 season is underway, and the model opened with a 3 from 5 record. A solid start, though the two misses were hard to ignore.</p>\n<h2>The Results</h2>\n<p><strong>Sydney 132 def Carlton 69</strong> — <em>Predicted: Sydney (70%)</em> ✓</p>\n<p>The Swans were dominant from the first bounce, running out 63-point winners. This was about as clean a result as you&#8217;d hope for — high confidence, high margin, correct. Carlton&#8217;s off-season moves didn&#8217;t translate into anything threatening on the night.</p>\n<p><strong>Gold Coast 125 def Geelong 69</strong> — <em>Predicted: Geelong (60%)</em> ✗</p>\n<p>The miss of the round. Gold Coast weren&#8217;t just better — they were 56 points better, which is a statement win at home to open the season. The model gave Geelong 60% based on their stronger form profile, but the Cats looked flat and the Suns were sharp. Worth watching whether this is a genuine shift in Gold Coast&#8217;s ceiling or an early-season blip from Geelong.</p>\n<p><strong>GWS 122 def Hawthorn 95</strong> — <em>Predicted: GWS (56%)</em> ✓</p>\n<p>A low-confidence prediction that came through comfortably. GWS were the better team by some margin — 27 points in the end. The model flagged GWS&#8217;s disposal and form advantages, and Hawthorn&#8217;s travel disadvantage; all three factors showed up on the day.</p>\n<p><strong>Western Bulldogs 111 def Brisbane Lions 106</strong> — <em>Predicted: Brisbane (55%)</em> ✗</p>\n<p>The tightest game of the round — five points at the Gabba, with the Bulldogs coming away as visitors. The model had Brisbane as slight favourites based on home ground and recent form. In a game this close, no model is going to be right reliably. Brisbane will be stinging.</p>\n<p><strong>Collingwood 78 def St Kilda 66</strong> — <em>Predicted: Collingwood (72%)</em> ✓</p>\n<p>The model&#8217;s most confident prediction of the round (after Sydney) came good. Collingwood were never seriously threatened, winning by 12. St Kilda showed some fight — their form metrics had flagged as surprisingly competitive — but Collingwood&#8217;s shot quality was the difference.</p>\n<h2>Takeaways</h2>\n<p>Three from five is a reasonable opening, but the Gold Coast result is worth noting. A 56-point loss for Geelong at a ground where the model expected them to win suggests either Geelong are in worse shape than last year&#8217;s form data indicates, or Gold Coast have genuinely improved. We&#8217;ll know more after Round 1.</p>\n<p>The Brisbane-Bulldogs game is exactly the kind of coin-flip the model acknowledges with a low confidence rating. At 55-45, you&#8217;re essentially picking at random — the margin for error is the same as the game margin itself.</p>\n<p>Round 1 predictions are up on the site. Eight games this week, with plenty of tighter matchups to navigate.</p>\n",
+      "link": "https://cms.footyscience.com/2026/03/09/opening-round-results/",
+      "comments": [
+        {
+          "id": 4,
+          "author_name": "tankie2600",
+          "date": "2026-03-09",
+          "content": "Pretty good start for a new model."
+        }
+      ]
+    },
+    {
       "id": 10,
       "slug": "opening-round",
       "title": "Opening Round 2026 Preview",

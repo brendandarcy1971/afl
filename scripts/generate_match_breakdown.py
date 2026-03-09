@@ -28,11 +28,15 @@ NEXT_ROUND_FILE = Path(__file__).parent.parent / "web" / "public" / "next_round.
 MODEL_FEATURE_NAMES = [
     "net_fantasy6", "net_disposal6", "net_inexperience", "net_team_won",
     "net_team_margin", "net_team_more_shots", "net_team_shot_margin",
-    "away_team_travel", "net_advantage_count", "z_home_fantasy6", "z_away_fantasy6",
+    "away_team_travel", "net_advantage_count",
+    "net_mg6", "net_si6", "net_to6", "net_ed6",
+    "z_home_fantasy6", "z_away_fantasy6",
     "z_home_disposal6", "z_away_disposal6", "z_home_inexperience",
     "z_away_inexperience", "z_home_team_won", "z_away_team_won",
     "z_home_team_margin", "z_away_team_margin", "z_home_team_more_shots",
     "z_away_team_more_shots", "z_home_team_shot_margin", "z_away_team_shot_margin",
+    "z_home_mg6", "z_away_mg6", "z_home_si6", "z_away_si6",
+    "z_home_to6", "z_away_to6", "z_home_ed6", "z_away_ed6",
 ]
 
 FEATURE_LABELS = {
@@ -45,6 +49,10 @@ FEATURE_LABELS = {
     "net_team_shot_margin":   "Shot Margin",
     "away_team_travel":       "Away Travel Disadvantage",
     "net_advantage_count":    "Overall Advantage Count",
+    "net_mg6":                "Metres Gained (6gm avg)",
+    "net_si6":                "Score Involvements (6gm avg)",
+    "net_to6":                "Turnovers (6gm avg)",
+    "net_ed6":                "Effective Disposals (6gm avg)",
     "z_home_fantasy6":        "Home Fantasy (z)",
     "z_away_fantasy6":        "Away Fantasy (z)",
     "z_home_disposal6":       "Home Disposals (z)",
@@ -59,6 +67,14 @@ FEATURE_LABELS = {
     "z_away_team_more_shots": "Away Shots (z)",
     "z_home_team_shot_margin":"Home Shot Margin (z)",
     "z_away_team_shot_margin":"Away Shot Margin (z)",
+    "z_home_mg6":             "Home Metres Gained (z)",
+    "z_away_mg6":             "Away Metres Gained (z)",
+    "z_home_si6":             "Home Score Involvements (z)",
+    "z_away_si6":             "Away Score Involvements (z)",
+    "z_home_to6":             "Home Turnovers (z)",
+    "z_away_to6":             "Away Turnovers (z)",
+    "z_home_ed6":             "Home Effective Disposals (z)",
+    "z_away_ed6":             "Away Effective Disposals (z)",
 }
 
 LEAGUE_MEDIANS = {

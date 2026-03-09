@@ -206,11 +206,13 @@ class CalibrationPipeline:
         # Expected Calibration Error (ECE)
         # Average absolute difference between predicted and true probabilities
         bin_counts, _ = np.histogram(y_prob, bins=n_bins, range=(0, 1))
-        bin_counts = bin_counts[bin_counts > 0]  # Only non-empty bins
+        bin_counts_nonzero = bin_counts[bin_counts > 0]  # Only non-empty bins
 
         # Weight by number of samples in each bin
+        # calibration_curve returns one point per non-empty bin — lengths must match
         total_samples = len(y_true)
-        ece = np.sum(np.abs(prob_pred - prob_true) * bin_counts) / total_samples
+        n_pts = min(len(prob_pred), len(bin_counts_nonzero))
+        ece = np.sum(np.abs(prob_pred[:n_pts] - prob_true[:n_pts]) * bin_counts_nonzero[:n_pts]) / total_samples
 
         # Maximum Calibration Error (MCE)
         # Worst calibration error across all bins

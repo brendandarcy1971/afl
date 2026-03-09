@@ -40,6 +40,10 @@ class WebDataGenerator:
             'net_team_margin': 'average margin',
             'net_team_more_shots': 'scoring shots',
             'net_team_shot_margin': 'shot margin',
+            'net_mg6': 'metres gained',
+            'net_si6': 'score involvements',
+            'net_to6': 'ball use',
+            'net_ed6': 'disposal efficiency',
             # Individual home/away
             'fantasy6_home': 'fantasy scoring',
             'fantasy6_away': 'fantasy scoring',
@@ -55,6 +59,14 @@ class WebDataGenerator:
             'team_more_shots_away': 'scoring shots',
             'team_shot_margin_home': 'shot margin',
             'team_shot_margin_away': 'shot margin',
+            'mg6_home': 'metres gained',
+            'mg6_away': 'metres gained',
+            'si6_home': 'score involvements',
+            'si6_away': 'score involvements',
+            'to6_home': 'ball use',
+            'to6_away': 'ball use',
+            'ed6_home': 'disposal efficiency',
+            'ed6_away': 'disposal efficiency',
             'away_team_travel': 'travel disadvantage',
             # Z-scores
             'z_home_fantasy6': 'fantasy scoring',
@@ -71,6 +83,14 @@ class WebDataGenerator:
             'z_away_team_more_shots': 'scoring shots',
             'z_home_team_shot_margin': 'shot margin',
             'z_away_team_shot_margin': 'shot margin',
+            'z_home_mg6': 'metres gained',
+            'z_away_mg6': 'metres gained',
+            'z_home_si6': 'score involvements',
+            'z_away_si6': 'score involvements',
+            'z_home_to6': 'ball use',
+            'z_away_to6': 'ball use',
+            'z_home_ed6': 'disposal efficiency',
+            'z_away_ed6': 'disposal efficiency',
         }
 
     def load_data(self) -> tuple:
@@ -561,35 +581,58 @@ class WebDataGenerator:
             how='left'
         )
 
+        # Use test-set only for trends — training matches inflate early-year accuracy
+        test_only = predictions_with_meta[predictions_with_meta['split'] == 'test']
+
+        def top30_for_group(group_data):
+            """Return top_30_total, top_30_correct, top_30_accuracy for a predictions slice."""
+            if len(group_data) == 0:
+                return 0, 0, 0.0
+            conf = group_data['y_prob'].apply(lambda p: max(p, 1 - p))
+            n = max(1, int(len(group_data) * 0.3))
+            top = group_data.loc[conf.nlargest(n).index]
+            t30_total = len(top)
+            t30_correct = int((top['y_pred'] == top['y_true']).sum())
+            t30_acc = round(t30_correct / t30_total * 100, 1) if t30_total > 0 else 0.0
+            return t30_total, t30_correct, t30_acc
+
         by_year = []
-        for year in sorted(predictions_with_meta['year'].dropna().unique()):
-            year_data = predictions_with_meta[predictions_with_meta['year'] == year]
+        for year in sorted(test_only['year'].dropna().unique()):
+            year_data = test_only[test_only['year'] == year]
             total = len(year_data)
-            correct = (year_data['y_pred'] == year_data['y_true']).sum()
+            correct = int((year_data['y_pred'] == year_data['y_true']).sum())
             accuracy = (correct / total * 100) if total > 0 else 0
+            t30_total, t30_correct, t30_acc = top30_for_group(year_data)
 
             by_year.append({
                 'label': str(int(year)),
                 'total': int(total),
-                'correct': int(correct),
+                'correct': correct,
                 'incorrect': int(total - correct),
-                'accuracy': round(accuracy, 1)
+                'accuracy': round(accuracy, 1),
+                'top_30_total': t30_total,
+                'top_30_correct': t30_correct,
+                'top_30_accuracy': t30_acc
             })
 
-        # Calculate accuracy trends by round number
+        # Calculate accuracy trends by round number (test-set only)
         by_round = []
-        for round_num in sorted(predictions_with_meta['round_num'].dropna().unique()):
-            round_data = predictions_with_meta[predictions_with_meta['round_num'] == round_num]
+        for round_num in sorted(test_only['round_num'].dropna().unique()):
+            round_data = test_only[test_only['round_num'] == round_num]
             total = len(round_data)
-            correct = (round_data['y_pred'] == round_data['y_true']).sum()
+            correct = int((round_data['y_pred'] == round_data['y_true']).sum())
             accuracy = (correct / total * 100) if total > 0 else 0
+            t30_total, t30_correct, t30_acc = top30_for_group(round_data)
 
             by_round.append({
                 'label': str(int(round_num)),
                 'total': int(total),
-                'correct': int(correct),
+                'correct': correct,
                 'incorrect': int(total - correct),
-                'accuracy': round(accuracy, 1)
+                'accuracy': round(accuracy, 1),
+                'top_30_total': t30_total,
+                'top_30_correct': t30_correct,
+                'top_30_accuracy': t30_acc
             })
 
         overall_stats = {

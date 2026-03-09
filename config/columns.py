@@ -72,7 +72,11 @@ FEATURE_CONTINUOUS = [
     'net_team_margin',
     'net_team_more_shots',
     'net_team_shot_margin',
-    'net_advantage_count'
+    'net_advantage_count',
+    'net_mg6',
+    'net_si6',
+    'net_to6',
+    'net_ed6',
 ]
 
 # Z-score features (experimental)
@@ -91,4 +95,12 @@ FEATURE_ZSCORE = [
     'z_away_team_more_shots',
     'z_home_team_shot_margin',
     'z_away_team_shot_margin',
+    'z_home_mg6',
+    'z_away_mg6',
+    'z_home_si6',
+    'z_away_si6',
+    'z_home_to6',
+    'z_away_to6',
+    'z_home_ed6',
+    'z_away_ed6',
 ]

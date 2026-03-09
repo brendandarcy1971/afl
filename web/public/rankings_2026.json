@@ -1,24 +1,9 @@
 {
   "season": 2026,
   "current_round": "Opening Round",
-  "generated_at": "2026-03-08T02:10:57.821354+00:00",
+  "generated_at": "2026-03-09T09:52:27.270007+00:00",
   "simulations": 10000,
   "teams": [
-    {
-      "team": "Western Bulldogs",
-      "wins": 1,
-      "losses": 0,
-      "draws": 0,
-      "points": 4,
-      "percentage": 104.7,
-      "strength_margin": 5.0,
-      "predicted_total_wins": 15.6,
-      "finals_probability": 0.9223,
-      "recent_form": [
-        "W"
-      ],
-      "ladder_position": 1
-    },
     {
       "team": "Geelong",
       "wins": 0,
@@ -27,24 +12,41 @@
       "points": 0,
       "percentage": 55.2,
       "strength_margin": -56.0,
-      "predicted_total_wins": 15.3,
-      "finals_probability": 0.8663,
+      "predicted_total_wins": 17.0,
+      "finals_probability": 0.955,
       "recent_form": [
         "L"
+      ],
+      "ladder_position": 1
+    },
+    {
+      "team": "Western Bulldogs",
+      "wins": 1,
+      "losses": 0,
+      "draws": 0,
+      "points": 4,
+      "percentage": 104.7,
+      "strength_margin": 5.0,
+      "predicted_total_wins": 16.9,
+      "finals_probability": 0.9582,
+      "recent_form": [
+        "W"
       ],
       "ladder_position": 2
     },
     {
-      "team": "Adelaide",
-      "wins": 0,
+      "team": "Greater Western Sydney",
+      "wins": 1,
       "losses": 0,
       "draws": 0,
-      "points": 0,
-      "percentage": null,
-      "strength_margin": 15.15,
-      "predicted_total_wins": 14.7,
-      "finals_probability": 0.8425,
-      "recent_form": [],
+      "points": 4,
+      "percentage": 128.4,
+      "strength_margin": 27.0,
+      "predicted_total_wins": 15.4,
+      "finals_probability": 0.9011,
+      "recent_form": [
+        "W"
+      ],
       "ladder_position": 3
     },
     {
@@ -55,12 +57,27 @@
       "points": 0,
       "percentage": 95.5,
       "strength_margin": -5.0,
-      "predicted_total_wins": 14.3,
-      "finals_probability": 0.7224,
+      "predicted_total_wins": 15.1,
+      "finals_probability": 0.7918,
       "recent_form": [
         "L"
       ],
       "ladder_position": 4
+    },
+    {
+      "team": "Collingwood",
+      "wins": 1,
+      "losses": 0,
+      "draws": 0,
+      "points": 4,
+      "percentage": 118.2,
+      "strength_margin": 12.0,
+      "predicted_total_wins": 14.8,
+      "finals_probability": 0.8172,
+      "recent_form": [
+        "W"
+      ],
+      "ladder_position": 5
     },
     {
       "team": "Sydney",
@@ -70,55 +87,25 @@
       "points": 4,
       "percentage": 191.3,
       "strength_margin": 63.0,
-      "predicted_total_wins": 14.0,
-      "finals_probability": 0.788,
-      "recent_form": [
-        "W"
-      ],
-      "ladder_position": 5
-    },
-    {
-      "team": "Greater Western Sydney",
-      "wins": 1,
-      "losses": 0,
-      "draws": 0,
-      "points": 4,
-      "percentage": 128.4,
-      "strength_margin": 27.0,
-      "predicted_total_wins": 14.0,
-      "finals_probability": 0.799,
+      "predicted_total_wins": 14.4,
+      "finals_probability": 0.8047,
       "recent_form": [
         "W"
       ],
       "ladder_position": 6
     },
     {
-      "team": "Collingwood",
+      "team": "Adelaide",
       "wins": 0,
       "losses": 0,
       "draws": 0,
       "points": 0,
       "percentage": null,
-      "strength_margin": 4.18,
-      "predicted_total_wins": 13.8,
-      "finals_probability": 0.7424,
+      "strength_margin": 15.15,
+      "predicted_total_wins": 14.1,
+      "finals_probability": 0.7046,
       "recent_form": [],
       "ladder_position": 7
-    },
-    {
-      "team": "Hawthorn",
-      "wins": 0,
-      "losses": 1,
-      "draws": 0,
-      "points": 0,
-      "percentage": 77.9,
-      "strength_margin": -27.0,
-      "predicted_total_wins": 13.3,
-      "finals_probability": 0.6176,
-      "recent_form": [
-        "L"
-      ],
-      "ladder_position": 8
     },
     {
       "team": "Gold Coast",
@@ -128,10 +115,25 @@
       "points": 4,
       "percentage": 181.2,
       "strength_margin": 56.0,
-      "predicted_total_wins": 12.9,
-      "finals_probability": 0.6025,
+      "predicted_total_wins": 13.5,
+      "finals_probability": 0.6356,
       "recent_form": [
         "W"
+      ],
+      "ladder_position": 8
+    },
+    {
+      "team": "Hawthorn",
+      "wins": 0,
+      "losses": 1,
+      "draws": 0,
+      "points": 0,
+      "percentage": 77.9,
+      "strength_margin": -27.0,
+      "predicted_total_wins": 13.0,
+      "finals_probability": 0.4931,
+      "recent_form": [
+        "L"
       ],
       "ladder_position": 9
     },
@@ -143,8 +145,8 @@
       "points": 0,
       "percentage": null,
       "strength_margin": 6.73,
-      "predicted_total_wins": 12.7,
-      "finals_probability": 0.4755,
+      "predicted_total_wins": 12.8,
+      "finals_probability": 0.4191,
       "recent_form": [],
       "ladder_position": 10
     },
@@ -156,22 +158,24 @@
       "points": 0,
       "percentage": null,
       "strength_margin": 0.58,
-      "predicted_total_wins": 12.5,
-      "finals_probability": 0.439,
+      "predicted_total_wins": 12.8,
+      "finals_probability": 0.438,
       "recent_form": [],
       "ladder_position": 11
     },
     {
       "team": "St Kilda",
       "wins": 0,
-      "losses": 0,
+      "losses": 1,
       "draws": 0,
       "points": 0,
-      "percentage": null,
-      "strength_margin": -9.8,
-      "predicted_total_wins": 9.9,
-      "finals_probability": 0.1009,
-      "recent_form": [],
+      "percentage": 84.6,
+      "strength_margin": -12.0,
+      "predicted_total_wins": 9.5,
+      "finals_probability": 0.0464,
+      "recent_form": [
+        "L"
+      ],
       "ladder_position": 12
     },
     {
@@ -182,8 +186,8 @@
       "points": 0,
       "percentage": 52.3,
       "strength_margin": -63.0,
-      "predicted_total_wins": 9.3,
-      "finals_probability": 0.0438,
+      "predicted_total_wins": 9.0,
+      "finals_probability": 0.0245,
       "recent_form": [
         "L"
       ],
@@ -197,8 +201,8 @@
       "points": 0,
       "percentage": null,
       "strength_margin": -25.36,
-      "predicted_total_wins": 7.7,
-      "finals_probability": 0.0145,
+      "predicted_total_wins": 7.2,
+      "finals_probability": 0.0029,
       "recent_form": [],
       "ladder_position": 14
     },
@@ -210,8 +214,8 @@
       "points": 0,
       "percentage": null,
       "strength_margin": -25.0,
-      "predicted_total_wins": 7.6,
-      "finals_probability": 0.0144,
+      "predicted_total_wins": 7.0,
+      "finals_probability": 0.0028,
       "recent_form": [],
       "ladder_position": 15
     },
@@ -223,8 +227,8 @@
       "points": 0,
       "percentage": null,
       "strength_margin": -32.15,
-      "predicted_total_wins": 7.2,
-      "finals_probability": 0.0058,
+      "predicted_total_wins": 6.9,
+      "finals_probability": 0.0023,
       "recent_form": [],
       "ladder_position": 16
     },
@@ -236,8 +240,8 @@
       "points": 0,
       "percentage": null,
       "strength_margin": -31.0,
-      "predicted_total_wins": 6.2,
-      "finals_probability": 0.0022,
+      "predicted_total_wins": 6.6,
+      "finals_probability": 0.0024,
       "recent_form": [],
       "ladder_position": 17
     },
@@ -250,7 +254,7 @@
       "percentage": null,
       "strength_margin": -47.23,
       "predicted_total_wins": 6.0,
-      "finals_probability": 0.0009,
+      "finals_probability": 0.0003,
       "recent_form": [],
       "ladder_position": 18
     }
