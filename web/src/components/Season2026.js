@@ -68,10 +68,10 @@ function Season2026() {
   }
 
   const { season_summary: ss, rounds } = seasonData;
-  const totalRounds = 24; // full 2026 season
+  const totalRounds = 25; // full 2026 season (Opening Round + Rounds 1–24)
   const roundsReversed = [...rounds].reverse();
 
-  const hcMatches = rounds.flatMap(r => r.matches).filter(m => m.result !== null && m.prediction.confidence === 'high');
+  const hcMatches = rounds.flatMap(r => r.matches).filter(m => m.result !== null && m.prediction?.confidence === 'high');
   const hcCorrect = hcMatches.filter(m => m.result.correct).length;
 
   return (

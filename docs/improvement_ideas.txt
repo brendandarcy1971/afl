@@ -1,0 +1,1038 @@
+Typical AFL tipping models plateau around 65–70% accuracy when using simple predictors (Elo ratings, bookmaker odds, recent form, home advantage). Models reaching ~75% usually add richer structure or additional information. Key areas that often explain the gap: 
+
+ 
+
+ 
+ 
+
+ 
+
+1. Use bookmaker odds as the baseline 
+
+ 
+
+The betting market aggregates large amounts of information. 
+
+ 
+
+Convert odds to implied probabilities. 
+
+Use these as a prior and let your model learn deviations. 
+
+ 
+
+Example concept: 
+
+P(\text{team win}) = \sigma(\beta_0 + \beta_1 \cdot \text{market\_prob} + \beta_2 \cdot \text{model\_features}) 
+
+ 
+
+Many high-performing models are essentially “market + corrections.” 
+
+ 
+
+ 
+ 
+
+ 
+
+2. Player availability and lineup strength 
+
+ 
+
+Team ratings alone miss a lot. 
+
+ 
+
+Useful features: 
+
+ 
+
+Expected best-22 strength 
+
+Player WAR / AFL Player Ratings totals 
+
+Injury list impact 
+
+Late outs 
+
+ 
+
+A simple version: 
+
+team_strength = sum(player_rating for best22) 
+
+Difference in team strength becomes a predictor. 
+
+ 
+
+ 
+ 
+
+ 
+
+3. Travel and venue effects 
+
+ 
+
+Venue effects in AFL are large. 
+
+ 
+
+Important variables: 
+
+ 
+
+Interstate travel 
+
+Days rest 
+
+Ground-specific advantage (e.g., Kardinia Park, SCG) 
+
+Stadium familiarity 
+
+ 
+
+Model example: 
+
+win_prob ~ team_rating_diff 
+         + venue_specific_home_advantage 
+         + travel_distance 
+         + days_rest_diff 
+
+ 
+
+ 
+ 
+
+ 
+
+4. Team matchup styles 
+
+ 
+
+Some teams systematically beat others. 
+
+ 
+
+Useful stats: 
+
+ 
+
+Clearance differential 
+
+Inside-50 efficiency 
+
+Intercept marks 
+
+Pressure rating 
+
+Turnover scoring 
+
+ 
+
+Interaction example: 
+
+teamA_clearance_strength - teamB_clearance_defense 
+
+ 
+
+ 
+ 
+
+ 
+
+5. Score-margin modelling 
+
+ 
+
+Predict margin first, not just win/loss. 
+
+ 
+
+Common approach: 
+
+expected_margin = rating_diff 
+                + venue_effect 
+                + rest_effect 
+                + lineup_strength 
+
+Then convert margin to probability: 
+
+ 
+
+P(win) = \Phi\left(\frac{\text{expected margin}}{\sigma}\right) 
+
+ 
+
+Most serious AFL models do this. 
+
+ 
+
+ 
+ 
+
+ 
+
+6. Time-decay ratings 
+
+ 
+
+Recent form matters more. 
+
+ 
+
+Use exponential decay: 
+
+game_weight = exp(-days_since_game / tau) 
+
+Typical tau: 
+
+ 
+
+150–250 days 
+
+ 
+
+ 
+ 
+
+ 
+
+7. Ensemble models 
+
+ 
+
+Top models rarely rely on one method. 
+
+ 
+
+Typical ensemble: 
+
+ 
+
+Elo model 
+
+Player strength model 
+
+Market odds model 
+
+Statistical matchup model 
+
+ 
+
+Final probability: 
+
+p_final = 0.5 * market 
+        + 0.3 * elo 
+        + 0.2 * matchup_model 
+
+ 
+
+ 
+ 
+
+ 
+
+Reality check 
+
+ 
+
+Even excellent models struggle to exceed 74–76%. 
+
+ 
+
+Approximate ranges: 
+
+Model type 
+
+Accuracy 
+
+Simple Elo 
+
+63–66% 
+
+Good statistical model 
+
+66–70% 
+
+Market-informed model 
+
+70–73% 
+
+Top public models 
+
+73–76% 
+
+ 
+
+ 
+ 
+
+ 
+
+Common reasons models stall at ~67% 
+
+ 
+
+No bookmaker odds input 
+
+No player-level information 
+
+Treating home advantage as constant 
+
+Predicting win/loss instead of margin 
+
+No time decay in ratings 
+
+ 
+
+ 
+ 
+
+ 
+
+Question for diagnosing the gap 
+
+ 
+
+What features does your model currently use? 
+
+ 
+
+Specifically: 
+
+ 
+
+team ratings (Elo?) 
+
+bookmaker odds 
+
+player availability 
+
+venue adjustments 
+
+margin prediction 
+
+ 
+
+With that information the exact missing piece pushing you from 67% → ~73%+ can usually be identified. 
+
+ 
+
+ 
+
+ 
+
+Why bookmaker ? 
+
+ 
+
+Bookmaker odds are typically the single strongest predictor in AFL match outcomes. Most models that reach ~73–76% accuracy incorporate them directly or indirectly. 
+
+ 
+
+ 
+
+Why bookmaker odds matter 
+
+ 
+
+Betting markets aggregate information that is difficult for a model to capture fully: 
+
+ 
+
+Late injury news 
+
+Line-up changes 
+
+Weather expectations 
+
+Insider team information 
+
+Market sentiment and sharp bettors 
+
+Complex interactions between team styles 
+
+ 
+
+Empirically, the market probability alone often predicts ~70–73% of winners in AFL seasons. 
+
+ 
+
+ 
+
+Standard approach: market as a prior 
+
+ 
+
+Convert odds to implied probabilities and combine them with the model prediction. 
+
+ 
+
+If the bookmaker odds are: 
+
+ 
+
+Team A: 1.70 
+
+Team B: 2.20 
+
+ 
+
+Implied probability (before vig adjustment): 
+
+ 
+
+P_A = \frac{1}{1.70}, \quad P_B = \frac{1}{2.20} 
+
+ 
+
+Normalize to remove bookmaker margin. 
+
+ 
+
+Example workflow: 
+
+ 
+
+Compute model probability p_{model} 
+
+Compute market probability p_{market} 
+
+Blend them. 
+
+ 
+
+Simple blend: 
+
+ 
+
+p_{final} = w \cdot p_{market} + (1-w) \cdot p_{model} 
+
+ 
+
+Typical optimal weights in sports models are: 
+
+Source 
+
+Weight 
+
+Market 
+
+0.5–0.7 
+
+Model 
+
+0.3–0.5 
+
+ 
+
+Stronger method: residual modelling 
+
+ 
+
+Instead of blending directly, predict market error. 
+
+ 
+
+Steps: 
+
+ 
+
+Start with market probability. 
+
+Train the model to predict when the market is wrong. 
+
+ 
+
+p_{final} = p_{market} + f(features) 
+
+ 
+
+This prevents the model from fighting the market unnecessarily. 
+
+ 
+
+ 
+
+Margin models 
+
+ 
+
+If you already predict margin, bookmakers can be used as a constraint: 
+
+ 
+
+Compare predicted margin to betting line/spread. 
+
+Model the difference. 
+
+ 
+
+Example: 
+
+ 
+
+\text{edge} = predicted\_margin - market\_line 
+
+ 
+
+Then map edge to win probability. 
+
+ 
+
+ 
+
+Practical effect 
+
+ 
+
+If your model is: 
+
+ 
+
+67% accuracy without market 
+
+ 
+
+Adding market probabilities usually moves models into roughly: 
+
+ 
+
+71–74% 
+
+ 
+
+That alone could explain most of the gap to the top models. 
+
+ 
+
+ 
+
+One caution 
+
+ 
+
+If your goal is scientific prediction rather than betting, the market can hide model weaknesses because it already contains much of the information. 
+
+ 
+
+Many researchers therefore track: 
+
+ 
+
+model alone accuracy 
+
+model + market accuracy 
+
+ 
+
+ 
+
+One useful diagnostic 
+
+ 
+
+Check this on your dataset: 
+
+ 
+
+Compute accuracy of bookmaker favourite only. 
+
+Compare with your model. 
+
+ 
+
+In many AFL seasons the favourite wins ~69–72% of games. If that beats your model, the market is the missing signal. 
+
+ 
+
+If useful, provide: 
+
+ 
+
+whether your model predicts margin or probability 
+
+whether you use player-level ratings 
+
+ 
+
+Those two design choices heavily affect the ability to reach ~75%. 
+
+ 
+
+ 
+
+ 
+
+Explain logistic shortcomings  
+
+ 
+
+Using logistic regression with home-team win (0/1) as the target is common, but it usually caps performance slightly below the best AFL models. Many top systems model expected margin first, then convert to win probability. The reason is information loss. 
+
+ 
+
+ 
+
+Why margin models perform better 
+
+ 
+
+Binary outcomes discard signal. 
+
+ 
+
+Two games both coded as win = 1: 
+
+ 
+
+Team wins by 1 point 
+
+Team wins by 80 points 
+
+ 
+
+Logistic treats them identically, but the 80-point result contains far more information about relative team strength. 
+
+ 
+
+A margin model learns that strength difference much more precisely. 
+
+ 
+
+ 
+
+Typical framework used by top models 
+
+ 
+
+ 
+
+1. Predict expected margin 
+
+ 
+
+Regression: 
+
+ 
+
+\text{margin} = \beta_0 + \beta_1(\text{rating diff}) + \beta_2(\text{venue}) + \beta_3(\text{rest}) + \epsilon 
+
+ 
+
+Where margin = 
+
+(Home score − Away score) 
+
+ 
+
+ 
+
+2. Assume margin distribution 
+
+ 
+
+Usually normal: 
+
+ 
+
+M \sim N(\mu, \sigma) 
+
+ 
+
+where 
+
+\mu = predicted margin. 
+
+ 
+
+ 
+
+3. Convert to win probability 
+
+ 
+
+P(\text{home win}) = \Phi(\mu / \sigma) 
+
+ 
+
+where Φ is the normal CDF. 
+
+ 
+
+This uses all scoring information, not just the winner. 
+
+ 
+
+ 
+
+Why logistic models plateau around ~67–70% 
+
+ 
+
+Binary models struggle because: 
+
+ 
+
+AFL margins have large variance 
+
+Close games are almost coin flips 
+
+Margin data helps separate team strength 
+
+ 
+
+Most public tipping systems follow the margin approach. 
+
+ 
+
+ 
+
+If you want to keep logistic 
+
+ 
+
+You can still improve it by feeding it margin-based features: 
+
+ 
+
+Examples: 
+
+ 
+
+rolling average margin 
+
+expected margin from ratings 
+
+points for/against differential 
+
+inside 50 differential 
+
+ 
+
+But logistic will still be indirectly learning margin. 
+
+ 
+
+ 
+
+Practical upgrade path 
+
+ 
+
+You do not need to replace your whole model. 
+
+ 
+
+Add a simple margin layer: 
+
+ 
+
+Predict margin with linear regression or gradient boosting. 
+
+Convert margin → win probability. 
+
+Blend with your logistic probability. 
+
+ 
+
+Example: 
+
+ 
+
+p_{final} = 0.5\,p_{logistic} + 0.5\,\Phi(\mu/\sigma) 
+
+ 
+
+That alone often adds 2–4 percentage points. 
+
+ 
+
+ 
+
+Important diagnostic 
+
+ 
+
+Check this: 
+
+ 
+
+Accuracy of home favourite 
+
+Accuracy of your logistic model 
+
+Accuracy of simple margin regression 
+
+ 
+
+Often a crude margin regression already beats a binary logistic model. 
+
+ 
+
+ 
+
+One other factor 
+
+ 
+
+AFL models near 75% usually also incorporate: 
+
+ 
+
+bookmaker implied probability 
+
+player availability 
+
+team ratings updated weekly from margin 
+
+ 
+
+ 
+
+Useful question 
+
+ 
+
+Is your model using team ratings derived from margins (Elo-style), or is it using raw match statistics as predictors? 
+
+ 
+
+That design choice has a large effect on achievable accuracy. 
+
+ 
+
+ 
+
+How does margin work? 
+
+ 
+
+ 
+
+A margin model predicts the expected score difference: 
+
+ 
+
+\mu = E(\text{home score} - \text{away score}) 
+
+ 
+
+To convert this into a win probability, assume the actual margin is random around that expectation. 
+
+ 
+
+ 
+
+1. Assume a margin distribution 
+
+ 
+
+Most sports models assume margins follow a normal distribution: 
+
+ 
+
+M \sim N(\mu, \sigma) 
+
+ 
+
+Where: 
+
+ 
+
+\mu = predicted margin from your model 
+
+\sigma = standard deviation of margins in AFL 
+
+ 
+
+Empirically in AFL: 
+
+ 
+
+\sigma \approx 34\text{–}37 \text{ points} 
+
+ 
+
+ 
+
+2. Convert margin to probability 
+
+ 
+
+The home team wins if margin > 0. 
+
+ 
+
+So the probability of a home win is: 
+
+ 
+
+P(\text{home win}) = P(M > 0) 
+
+ 
+
+Using the normal distribution: 
+
+ 
+
+P(\text{home win}) = \Phi\left(\frac{\mu}{\sigma}\right) 
+
+ 
+
+Where Φ is the standard normal cumulative distribution function. 
+
+ 
+
+ 
+
+3. Example 
+
+ 
+
+Predicted margin: 
+
+ 
+
+Home team by 10 points 
+
+ 
+
+Assume: 
+
+ 
+
+\sigma = 36 
+
+ 
+
+Compute: 
+
+ 
+
+z = \frac{10}{36} = 0.278 
+
+ 
+
+P(\text{home win}) = \Phi(0.278) \approx 0.61 
+
+ 
+
+So: 
+
+ 
+
+Home win probability ≈ 61% 
+
+ 
+
+ 
+
+4. Larger margins 
+
+Predicted margin 
+
+Win probability 
+
+0 
+
+50% 
+
+5 
+
+55% 
+
+10 
+
+61% 
+
+20 
+
+71% 
+
+30 
+
+80% 
+
+40 
+
+87% 
+
+(assuming σ ≈ 36) 
+
+ 
+
+ 
+
+5. Estimating σ from your data 
+
+ 
+
+Compute the standard deviation of historical margins: 
+
+ 
+
+\sigma = sd(home\_score - away\_score) 
+
+ 
+
+Using all AFL games from your dataset. 
+
+ 
+
+ 
+
+6. Code example 
+
+ 
+
+Python style: 
+
+from scipy.stats import norm 
+ 
+
+prob = norm.cdf(predicted_margin / sigma) 
+
+R style: 
+
+prob <- pnorm(predicted_margin / sigma) 
+
+ 
+
+7. Why this works well 
+
+ 
+
+Margin models capture: 
+
+ 
+
+team strength 
+
+dominance 
+
+close-game noise 
+
+ 
+
+Converting through the distribution naturally handles uncertainty. 
+
+ 
+
+ 
+
+Important refinement used by top models 
+
+ 
+
+Some models make σ depend on expected margin, because big mismatches have slightly larger variance. 
+
+ 
+
+But a constant σ ≈ 35–36 already works very well. 
+
+ 
+
+If helpful, the next step that usually pushes AFL models from ~70% toward ~75% is building a dynamic team rating system derived from margins rather than raw regression. I can outline that structure if useful. 

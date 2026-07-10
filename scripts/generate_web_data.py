@@ -107,10 +107,11 @@ class WebDataGenerator:
         xdf = pd.read_parquet(xdf_path)
         print(f"✅ Loaded features with {xdf.shape[1]} columns for {len(xdf)} matches")
 
-        # Load cached predictions
-        prediction_cache = PredictionCache(self.settings)
-        all_predictions = prediction_cache.load_cached_predictions()
-        print(f"✅ Loaded cached predictions for {len(all_predictions)} matches")
+        # Load Phase NN predictions (v2 model)
+        from scripts.generate_phase_web_data import PhaseWebDataGenerator
+        phase_gen = PhaseWebDataGenerator()
+        all_predictions = phase_gen.generate_predictions_df()
+        print(f"✅ Generated Phase NN predictions for {len(all_predictions)} matches")
 
         # Load model and preprocessing artifacts for top_factors calculation
         model_path = self.settings.PROCESSED_VERSION_DIR / 'model.pkl'
@@ -334,7 +335,7 @@ class WebDataGenerator:
         # Group matches by round
         rounds_data = []
 
-        for rid in sorted(mdf['rid'].unique()):
+        for rid in sorted(mdf['rid'].dropna().unique()):
             round_matches = mdf[mdf['rid'] == rid].copy()
 
             # Get round info
@@ -598,6 +599,8 @@ class WebDataGenerator:
 
         by_year = []
         for year in sorted(test_only['year'].dropna().unique()):
+            if int(year) >= 2026:
+                continue
             year_data = test_only[test_only['year'] == year]
             total = len(year_data)
             correct = int((year_data['y_pred'] == year_data['y_true']).sum())
@@ -740,9 +743,9 @@ class WebDataGenerator:
             for i, match_fixture in enumerate(round_matches):
                 pred = predictions.iloc[i]
 
-                home_win_prob = pred['home_win_prob']
-                away_win_prob = pred['away_win_prob']
-                confidence = pred['confidence']
+                home_win_prob = float(pred['home_win_prob'])
+                away_win_prob = float(pred['away_win_prob'])
+                confidence = float(pred['confidence'])
                 predicted_winner = pred['predicted_winner']
 
                 if confidence >= 0.7:
@@ -873,8 +876,10 @@ class WebDataGenerator:
         }
         season['generated_at'] = datetime.now(timezone.utc).isoformat()
 
-        with open(season_path, 'w') as f:
+        tmp_path = season_path.with_suffix('.tmp')
+        with open(tmp_path, 'w') as f:
             json.dump(season, f, indent=2)
+        tmp_path.replace(season_path)
         print(f"✅ Appended {round_name} to season_2026.json ({len(season['rounds'])} rounds total)")
 
     def generate_web_data(self) -> Dict[str, Any]:
@@ -902,8 +907,17 @@ class WebDataGenerator:
         """Save web data to JSON file."""
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
+        class _NumpyEncoder(json.JSONEncoder):
+            def default(self, obj):
+                import numpy as np
+                if isinstance(obj, (np.floating, np.integer)):
+                    return obj.item()
+                if isinstance(obj, np.ndarray):
+                    return obj.tolist()
+                return super().default(obj)
+
         with open(output_path, 'w') as f:
-            json.dump(web_data, f, indent=2)
+            json.dump(web_data, f, indent=2, cls=_NumpyEncoder)
 
         print(f"\n✅ Web data saved to: {output_path}")
 
@@ -943,6 +957,15 @@ class WebDataGenerator:
                 next_round_data = self.generate_next_round_data(next_round_name)
                 if next_round_data:
                     next_round_path = Path(__file__).parent.parent / 'web' / 'public' / 'next_round.json'
+                    # Before overwriting, freeze any existing prediction for a different round
+                    if next_round_path.exists():
+                        try:
+                            with open(next_round_path) as _f:
+                                _existing = json.load(_f)
+                            if _existing.get('round_name') != next_round_name:
+                                self.append_to_season_file(_existing)
+                        except Exception:
+                            pass
                     self.save_web_data(next_round_data, next_round_path)
                     print(f"\n✅ Next round predictions saved to: {next_round_path.name}")
                     self.append_to_season_file(next_round_data)

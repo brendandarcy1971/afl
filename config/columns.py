@@ -77,7 +77,20 @@ FEATURE_CONTINUOUS = [
     'net_si6',
     'net_to6',
     'net_ed6',
+    'net_cp6',
+    'net_cl6',
+    'net_i50_6',
+    'net_r50_6',
 ]
+
+# Phase groupings for the Phase NN model
+PHASE_FEATURES = {
+    'accumulation': ['net_disposal6', 'net_ed6', 'net_to6', 'net_cp6', 'net_cl6'],
+    'territory':    ['net_mg6', 'net_i50_6', 'net_r50_6'],
+    'chance':       ['net_si6', 'net_team_more_shots'],
+    'conversion':   ['net_team_shot_margin', 'net_team_margin', 'net_fantasy6'],
+    'momentum':     ['net_team_won', 'net_inexperience', 'away_team_travel', 'net_advantage_count'],
+}
 
 # Z-score features (experimental)
 FEATURE_ZSCORE = [

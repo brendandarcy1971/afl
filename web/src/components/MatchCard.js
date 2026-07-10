@@ -39,14 +39,14 @@ function MatchCard({ match }) {
     <div className="match-card">
       {/* Teams Section */}
       <div className="match-teams-section">
-        <div className={`team-row ${prediction.predicted_winner === home_team ? 'predicted-winner' : ''}`}>
+        <div className={`team-row ${prediction?.predicted_winner === home_team ? 'predicted-winner' : ''}`}>
           <span className="team-color-indicator" style={{
             background: `linear-gradient(90deg, ${homeColors[0]} 50%, ${homeColors[1]} 50%)`
           }}></span>
           <span className="team-name">{home_team}</span>
         </div>
         <div className="vs-divider">vs</div>
-        <div className={`team-row ${prediction.predicted_winner === away_team ? 'predicted-winner' : ''}`}>
+        <div className={`team-row ${prediction?.predicted_winner === away_team ? 'predicted-winner' : ''}`}>
           <span className="team-color-indicator" style={{
             background: `linear-gradient(90deg, ${awayColors[0]} 50%, ${awayColors[1]} 50%)`
           }}></span>
@@ -61,22 +61,32 @@ function MatchCard({ match }) {
 
       {/* Prediction Section */}
       <div className="match-prediction-section">
-        <ConfidenceBadge confidence={prediction.confidence} />
-        <div className="prediction-info">
-          <div className="predicted-team">{prediction.predicted_winner}</div>
-          <div className="prediction-probs">
-            {(prediction.home_win_prob * 100).toFixed(0)}% / {(prediction.away_win_prob * 100).toFixed(0)}%
+        {prediction ? (
+          <>
+            <ConfidenceBadge confidence={prediction.confidence} />
+            <div className="prediction-info">
+              <div className="predicted-team">{prediction.predicted_winner}</div>
+              <div className="prediction-probs">
+                {(prediction.home_win_prob * 100).toFixed(0)}% / {(prediction.away_win_prob * 100).toFixed(0)}%
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className="prediction-info">
+            <div className="predicted-team">—</div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Result + Top Factors — share one grid cell */}
       <div className="match-info-section">
         {result && (
           <div className="match-result-section">
-            <span className={`result-indicator ${result.correct ? 'correct' : 'incorrect'}`}>
-              {result.correct ? '✓' : '✗'}
-            </span>
+            {result.correct != null && (
+              <span className={`result-indicator ${result.correct ? 'correct' : 'incorrect'}`}>
+                {result.correct ? '✓' : '✗'}
+              </span>
+            )}
             <div className="result-scores">
               <div className="result-score">
                 {result.home_score}

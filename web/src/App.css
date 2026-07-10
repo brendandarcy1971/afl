@@ -11,6 +11,8 @@
   --color-text-secondary: #6b7280;
   --color-border: #e5e7eb;
   --color-header: #1f2937;
+  --color-primary: #1f2937;
+  --color-text-primary: #111827;
 }
 
 * {
@@ -696,13 +698,13 @@ body {
 }
 
 .view-tabs .tab:hover {
-  color: var(--color-primary);
-  background: rgba(59, 130, 246, 0.05);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .view-tabs .tab.active {
-  color: var(--color-primary);
-  border-bottom-color: var(--color-primary);
+  color: #ffffff;
+  border-bottom-color: #ffffff;
 }
 
 .view-tabs .coffee-link {

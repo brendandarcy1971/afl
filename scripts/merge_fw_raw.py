@@ -95,7 +95,8 @@ def build_fw_mid_to_mid(meta: pd.DataFrame, mdf: pd.DataFrame) -> dict:
     mdf_lookup = {}
     for _, r in mdf.iterrows():
         key = (r["t1n"], r["t2n"], r["date_only"])
-        mdf_lookup[key] = int(r["mid"])
+        if pd.notna(r["mid"]):
+            mdf_lookup[key] = int(r["mid"])
 
     fw_to_mid = {}
     unmatched = 0
@@ -160,6 +161,8 @@ def main():
     # Build (rid, team_norm, opponent_norm) → mid
     rid_team_mid = {}
     for _, r in mdf_slim.iterrows():
+        if pd.isna(r["rid"]) or pd.isna(r["mid"]):
+            continue
         t1n = norm_team(r["team_1_team_name"])
         t2n = norm_team(r["team_2_team_name"])
         rid = int(r["rid"])

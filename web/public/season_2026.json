@@ -1,13 +1,13 @@
 {
   "season": 2026,
-  "generated_at": "2026-03-09T09:57:40.013278+00:00",
+  "generated_at": "2026-05-21T08:24:13.337177+00:00",
   "season_summary": {
-    "rounds_completed": 1,
-    "rounds_predicted": 2,
-    "total_matches_with_results": 5,
-    "correct_predictions": 3,
-    "accuracy": 60.0,
-    "high_confidence_accuracy": 100.0
+    "rounds_completed": 11,
+    "rounds_predicted": 12,
+    "total_matches_with_results": 90,
+    "correct_predictions": 65,
+    "accuracy": 72.2,
+    "high_confidence_accuracy": 83.3
   },
   "rounds": [
     {
@@ -219,7 +219,13 @@
               }
             ]
           },
-          "result": null
+          "result": {
+            "home_score": "10.15 (75)",
+            "away_score": "9.17 (71)",
+            "winning_team": "Carlton",
+            "margin": 4,
+            "correct": true
+          }
         },
         {
           "mid": 6043,
@@ -246,7 +252,13 @@
               }
             ]
           },
-          "result": null
+          "result": {
+            "home_score": "13.5 (83)",
+            "away_score": "21.19 (145)",
+            "winning_team": "Hawthorn",
+            "margin": 62,
+            "correct": true
+          }
         },
         {
           "mid": 6044,
@@ -273,7 +285,13 @@
               }
             ]
           },
-          "result": null
+          "result": {
+            "home_score": "21.8 (134)",
+            "away_score": "7.11 (53)",
+            "winning_team": "Western Bulldogs",
+            "margin": 81,
+            "correct": true
+          }
         },
         {
           "mid": 6045,
@@ -300,7 +318,13 @@
               }
             ]
           },
-          "result": null
+          "result": {
+            "home_score": "16.14 (110)",
+            "away_score": "14.16 (100)",
+            "winning_team": "Geelong",
+            "margin": 10,
+            "correct": true
+          }
         },
         {
           "mid": 6046,
@@ -327,7 +351,13 @@
               }
             ]
           },
-          "result": null
+          "result": {
+            "home_score": "15.14 (104)",
+            "away_score": "8.12 (60)",
+            "winning_team": "Sydney",
+            "margin": 44,
+            "correct": false
+          }
         },
         {
           "mid": 6047,
@@ -354,7 +384,13 @@
               }
             ]
           },
-          "result": null
+          "result": {
+            "home_score": "11.13 (79)",
+            "away_score": "13.15 (93)",
+            "winning_team": "Adelaide",
+            "margin": 14,
+            "correct": false
+          }
         },
         {
           "mid": 6048,
@@ -381,7 +417,13 @@
               }
             ]
           },
-          "result": null
+          "result": {
+            "home_score": "17.11 (113)",
+            "away_score": "9.13 (67)",
+            "winning_team": "North Melbourne",
+            "margin": 46,
+            "correct": true
+          }
         },
         {
           "mid": 6049,
@@ -408,7 +450,13 @@
               }
             ]
           },
-          "result": null
+          "result": {
+            "home_score": "18.12 (120)",
+            "away_score": "15.17 (107)",
+            "winning_team": "Melbourne",
+            "margin": 13,
+            "correct": true
+          }
         },
         {
           "mid": 6050,
@@ -435,12 +483,2899 @@
               }
             ]
           },
+          "result": {
+            "home_score": "20.11 (131)",
+            "away_score": "10.12 (72)",
+            "winning_team": "Gold Coast",
+            "margin": 59,
+            "correct": true
+          }
+        }
+      ],
+      "summary": {
+        "total_matches": 9,
+        "correct": 7,
+        "accuracy": 77.8
+      }
+    },
+    {
+      "rid": 3021,
+      "round_name": "Round 2",
+      "year": 2026,
+      "predicted_at": "2026-03-16T01:34:18.030078+00:00",
+      "matches": [
+        {
+          "mid": 6051,
+          "home_team": "Hawthorn",
+          "away_team": "Sydney",
+          "venue": "MCG",
+          "prediction": {
+            "home_win_prob": 0.5428571428571428,
+            "away_win_prob": 0.4571428571428572,
+            "predicted_winner": "Hawthorn",
+            "confidence": "low",
+            "top_factors": [
+              {
+                "name": "Sydney travel disadvantage",
+                "description": "Sydney travel disadvantage"
+              },
+              {
+                "name": "Sydney stronger metres gained",
+                "description": "Sydney stronger metres gained"
+              },
+              {
+                "name": "Sydney stronger scoring shots",
+                "description": "Sydney stronger scoring shots"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "14.15 (99)",
+            "away_score": "13.4 (82)",
+            "winning_team": "Hawthorn",
+            "margin": 17,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6052,
+          "home_team": "Adelaide",
+          "away_team": "Western Bulldogs",
+          "venue": "Adelaide Oval",
+          "prediction": {
+            "home_win_prob": 0.4,
+            "away_win_prob": 0.6,
+            "predicted_winner": "Western Bulldogs",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Adelaide stronger average margin",
+                "description": "Adelaide stronger average margin"
+              },
+              {
+                "name": "Adelaide stronger scoring shots",
+                "description": "Adelaide stronger scoring shots"
+              },
+              {
+                "name": "Western Bulldogs stronger shot margin",
+                "description": "Western Bulldogs stronger shot margin"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "13.10 (88)",
+            "away_score": "14.10 (94)",
+            "winning_team": "Western Bulldogs",
+            "margin": 6,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6053,
+          "home_team": "Richmond",
+          "away_team": "Gold Coast",
+          "venue": "MCG",
+          "prediction": {
+            "home_win_prob": 0.3669064748201439,
+            "away_win_prob": 0.6330935251798562,
+            "predicted_winner": "Gold Coast",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Gold Coast stronger scoring shots",
+                "description": "Gold Coast stronger scoring shots"
+              },
+              {
+                "name": "Gold Coast stronger shot margin",
+                "description": "Gold Coast stronger shot margin"
+              },
+              {
+                "name": "Gold Coast stronger average margin",
+                "description": "Gold Coast stronger average margin"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "9.6 (60)",
+            "away_score": "19.14 (128)",
+            "winning_team": "Gold Coast",
+            "margin": 68,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6054,
+          "home_team": "Greater Western Sydney",
+          "away_team": "St Kilda",
+          "venue": "ENGIE Stadium",
+          "prediction": {
+            "home_win_prob": 0.8846153846153846,
+            "away_win_prob": 0.11538461538461542,
+            "predicted_winner": "Greater Western Sydney",
+            "confidence": "high",
+            "top_factors": [
+              {
+                "name": "St Kilda stronger average margin",
+                "description": "St Kilda stronger average margin"
+              },
+              {
+                "name": "Greater Western Sydney stronger scoring shots",
+                "description": "Greater Western Sydney stronger scoring shots"
+              },
+              {
+                "name": "Greater Western Sydney stronger metres gained",
+                "description": "Greater Western Sydney stronger metres gained"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "10.14 (74)",
+            "away_score": "11.12 (78)",
+            "winning_team": "St Kilda",
+            "margin": 4,
+            "correct": false
+          }
+        },
+        {
+          "mid": 6055,
+          "home_team": "Fremantle",
+          "away_team": "Melbourne",
+          "venue": "Optus Stadium",
+          "prediction": {
+            "home_win_prob": 0.5866666666666667,
+            "away_win_prob": 0.41333333333333333,
+            "predicted_winner": "Fremantle",
+            "confidence": "low",
+            "top_factors": [
+              {
+                "name": "Melbourne travel disadvantage",
+                "description": "Melbourne travel disadvantage"
+              },
+              {
+                "name": "Fremantle stronger disposal efficiency",
+                "description": "Fremantle stronger disposal efficiency"
+              },
+              {
+                "name": "Fremantle stronger average margin",
+                "description": "Fremantle stronger average margin"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "17.16 (118)",
+            "away_score": "10.10 (70)",
+            "winning_team": "Fremantle",
+            "margin": 48,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6056,
+          "home_team": "Port Adelaide",
+          "away_team": "Essendon",
+          "venue": "Adelaide Oval",
+          "prediction": {
+            "home_win_prob": 0.6626984126984127,
+            "away_win_prob": 0.3373015873015873,
+            "predicted_winner": "Port Adelaide",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Essendon stronger average margin",
+                "description": "Essendon stronger average margin"
+              },
+              {
+                "name": "Essendon stronger scoring shots",
+                "description": "Essendon stronger scoring shots"
+              },
+              {
+                "name": "Essendon travel disadvantage",
+                "description": "Essendon travel disadvantage"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "20.13 (133)",
+            "away_score": "10.10 (70)",
+            "winning_team": "Port Adelaide",
+            "margin": 63,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6057,
+          "home_team": "West Coast",
+          "away_team": "North Melbourne",
+          "venue": "Optus Stadium",
+          "prediction": {
+            "home_win_prob": 0.5866666666666667,
+            "away_win_prob": 0.41333333333333333,
+            "predicted_winner": "West Coast",
+            "confidence": "low",
+            "top_factors": [
+              {
+                "name": "North Melbourne stronger average margin",
+                "description": "North Melbourne stronger average margin"
+              },
+              {
+                "name": "North Melbourne stronger scoring shots",
+                "description": "North Melbourne stronger scoring shots"
+              },
+              {
+                "name": "West Coast stronger metres gained",
+                "description": "West Coast stronger metres gained"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "17.9 (111)",
+            "away_score": "15.4 (94)",
+            "winning_team": "West Coast",
+            "margin": 17,
+            "correct": true
+          }
+        }
+      ],
+      "summary": {
+        "total_matches": 7,
+        "correct": 6,
+        "accuracy": 85.7
+      }
+    },
+    {
+      "rid": 3022,
+      "round_name": "Round 3",
+      "year": 2026,
+      "predicted_at": "2026-03-22T20:18:14.803693+00:00",
+      "matches": [
+        {
+          "mid": 6058,
+          "home_team": "Geelong",
+          "away_team": "Adelaide",
+          "venue": "GMHBA Stadium",
+          "prediction": {
+            "home_win_prob": 0.6224489795918368,
+            "away_win_prob": 0.37755102040816324,
+            "predicted_winner": "Geelong",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Geelong stronger average margin",
+                "description": "Geelong stronger average margin"
+              },
+              {
+                "name": "Geelong stronger metres gained",
+                "description": "Geelong stronger metres gained"
+              },
+              {
+                "name": "Geelong stronger scoring shots",
+                "description": "Geelong stronger scoring shots"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "9.14 (68)",
+            "away_score": "9.6 (60)",
+            "winning_team": "Geelong",
+            "margin": 8,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6059,
+          "home_team": "Collingwood",
+          "away_team": "Greater Western Sydney",
+          "venue": "Marvel Stadium",
+          "prediction": {
+            "home_win_prob": 0.6224489795918368,
+            "away_win_prob": 0.37755102040816324,
+            "predicted_winner": "Collingwood",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Collingwood stronger scoring shots",
+                "description": "Collingwood stronger scoring shots"
+              },
+              {
+                "name": "Collingwood stronger metres gained",
+                "description": "Collingwood stronger metres gained"
+              },
+              {
+                "name": "Collingwood stronger disposal efficiency",
+                "description": "Collingwood stronger disposal efficiency"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "13.9 (87)",
+            "away_score": "7.12 (54)",
+            "winning_team": "Collingwood",
+            "margin": 33,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6060,
+          "home_team": "St Kilda",
+          "away_team": "Brisbane Lions",
+          "venue": "Marvel Stadium",
+          "prediction": {
+            "home_win_prob": 0.4927007299270073,
+            "away_win_prob": 0.5072992700729927,
+            "predicted_winner": "Brisbane Lions",
+            "confidence": "low",
+            "top_factors": [
+              {
+                "name": "Brisbane Lions stronger scoring shots",
+                "description": "Brisbane Lions stronger scoring shots"
+              },
+              {
+                "name": "Brisbane Lions stronger metres gained",
+                "description": "Brisbane Lions stronger metres gained"
+              },
+              {
+                "name": "Brisbane Lions travel disadvantage",
+                "description": "Brisbane Lions travel disadvantage"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "11.14 (80)",
+            "away_score": "17.11 (113)",
+            "winning_team": "Brisbane Lions",
+            "margin": 33,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6061,
+          "home_team": "Fremantle",
+          "away_team": "Richmond",
+          "venue": "Optus Stadium",
+          "prediction": {
+            "home_win_prob": 0.9051094890510949,
+            "away_win_prob": 0.0948905109489051,
+            "predicted_winner": "Fremantle",
+            "confidence": "high",
+            "top_factors": [
+              {
+                "name": "Richmond stronger average margin",
+                "description": "Richmond stronger average margin"
+              },
+              {
+                "name": "Fremantle stronger score involvements",
+                "description": "Fremantle stronger score involvements"
+              },
+              {
+                "name": "Fremantle stronger metres gained",
+                "description": "Fremantle stronger metres gained"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "13.25 (103)",
+            "away_score": "6.7 (43)",
+            "winning_team": "Fremantle",
+            "margin": 60,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6062,
+          "home_team": "Essendon",
+          "away_team": "North Melbourne",
+          "venue": "Marvel Stadium",
+          "prediction": {
+            "home_win_prob": 0.583732057416268,
+            "away_win_prob": 0.416267942583732,
+            "predicted_winner": "Essendon",
+            "confidence": "low",
+            "top_factors": [
+              {
+                "name": "North Melbourne stronger scoring shots",
+                "description": "North Melbourne stronger scoring shots"
+              },
+              {
+                "name": "North Melbourne stronger average margin",
+                "description": "North Melbourne stronger average margin"
+              },
+              {
+                "name": "Essendon stronger metres gained",
+                "description": "Essendon stronger metres gained"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "9.15 (69)",
+            "away_score": "12.9 (81)",
+            "winning_team": "North Melbourne",
+            "margin": 12,
+            "correct": false
+          }
+        },
+        {
+          "mid": 6063,
+          "home_team": "Port Adelaide",
+          "away_team": "West Coast",
+          "venue": "Adelaide Oval",
+          "prediction": {
+            "home_win_prob": 0.6590909090909091,
+            "away_win_prob": 0.34090909090909094,
+            "predicted_winner": "Port Adelaide",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "West Coast stronger average margin",
+                "description": "West Coast stronger average margin"
+              },
+              {
+                "name": "West Coast stronger scoring shots",
+                "description": "West Coast stronger scoring shots"
+              },
+              {
+                "name": "Port Adelaide stronger metres gained",
+                "description": "Port Adelaide stronger metres gained"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "13.12 (90)",
+            "away_score": "13.14 (92)",
+            "winning_team": "West Coast",
+            "margin": 2,
+            "correct": false
+          }
+        },
+        {
+          "mid": 6064,
+          "home_team": "Carlton",
+          "away_team": "Melbourne",
+          "venue": "MCG",
+          "prediction": {
+            "home_win_prob": 0.6224489795918368,
+            "away_win_prob": 0.37755102040816324,
+            "predicted_winner": "Carlton",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Melbourne stronger average margin",
+                "description": "Melbourne stronger average margin"
+              },
+              {
+                "name": "Melbourne stronger scoring shots",
+                "description": "Melbourne stronger scoring shots"
+              },
+              {
+                "name": "Melbourne stronger disposal efficiency",
+                "description": "Melbourne stronger disposal efficiency"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "11.11 (77)",
+            "away_score": "15.10 (100)",
+            "winning_team": "Melbourne",
+            "margin": 23,
+            "correct": false
+          }
+        }
+      ],
+      "summary": {
+        "total_matches": 7,
+        "correct": 4,
+        "accuracy": 57.1
+      }
+    },
+    {
+      "rid": 3023,
+      "round_name": "Round 4",
+      "year": 2026,
+      "predicted_at": "2026-03-29T08:31:13.563470+00:00",
+      "matches": [
+        {
+          "mid": 6065,
+          "home_team": "Brisbane Lions",
+          "away_team": "Collingwood",
+          "venue": "Gabba",
+          "prediction": {
+            "home_win_prob": 0.583732057416268,
+            "away_win_prob": 0.416267942583732,
+            "predicted_winner": "Brisbane Lions",
+            "confidence": "low",
+            "top_factors": [
+              {
+                "name": "Brisbane Lions stronger scoring shots",
+                "description": "Brisbane Lions stronger scoring shots"
+              },
+              {
+                "name": "Collingwood stronger metres gained",
+                "description": "Collingwood stronger metres gained"
+              },
+              {
+                "name": "Brisbane Lions stronger disposal efficiency",
+                "description": "Brisbane Lions stronger disposal efficiency"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "17.17 (119)",
+            "away_score": "10.5 (65)",
+            "winning_team": "Brisbane Lions",
+            "margin": 54,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6066,
+          "home_team": "North Melbourne",
+          "away_team": "Carlton",
+          "venue": "Marvel Stadium",
+          "prediction": {
+            "home_win_prob": 0.6055045871559633,
+            "away_win_prob": 0.39449541284403666,
+            "predicted_winner": "North Melbourne",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Carlton stronger scoring shots",
+                "description": "Carlton stronger scoring shots"
+              },
+              {
+                "name": "Carlton stronger average margin",
+                "description": "Carlton stronger average margin"
+              },
+              {
+                "name": "North Melbourne stronger metres gained",
+                "description": "North Melbourne stronger metres gained"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "14.12 (96)",
+            "away_score": "13.8 (86)",
+            "winning_team": "North Melbourne",
+            "margin": 10,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6067,
+          "home_team": "Adelaide",
+          "away_team": "Fremantle",
+          "venue": "Adelaide Oval",
+          "prediction": {
+            "home_win_prob": 0.46491228070175433,
+            "away_win_prob": 0.5350877192982457,
+            "predicted_winner": "Fremantle",
+            "confidence": "low",
+            "top_factors": [
+              {
+                "name": "Adelaide stronger average margin",
+                "description": "Adelaide stronger average margin"
+              },
+              {
+                "name": "Fremantle stronger metres gained",
+                "description": "Fremantle stronger metres gained"
+              },
+              {
+                "name": "Fremantle travel disadvantage",
+                "description": "Fremantle travel disadvantage"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "11.10 (76)",
+            "away_score": "11.12 (78)",
+            "winning_team": "Fremantle",
+            "margin": 2,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6068,
+          "home_team": "Richmond",
+          "away_team": "Port Adelaide",
+          "venue": "MCG",
+          "prediction": {
+            "home_win_prob": 0.6055045871559633,
+            "away_win_prob": 0.39449541284403666,
+            "predicted_winner": "Richmond",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Port Adelaide stronger average margin",
+                "description": "Port Adelaide stronger average margin"
+              },
+              {
+                "name": "Port Adelaide stronger scoring shots",
+                "description": "Port Adelaide stronger scoring shots"
+              },
+              {
+                "name": "Port Adelaide stronger disposal efficiency",
+                "description": "Port Adelaide stronger disposal efficiency"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "6.12 (48)",
+            "away_score": "13.12 (90)",
+            "winning_team": "Port Adelaide",
+            "margin": 42,
+            "correct": false
+          }
+        },
+        {
+          "mid": 6069,
+          "home_team": "West Coast",
+          "away_team": "Sydney",
+          "venue": "Optus Stadium",
+          "prediction": {
+            "home_win_prob": 0.3722627737226278,
+            "away_win_prob": 0.6277372262773722,
+            "predicted_winner": "Sydney",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Sydney stronger scoring shots",
+                "description": "Sydney stronger scoring shots"
+              },
+              {
+                "name": "West Coast stronger average margin",
+                "description": "West Coast stronger average margin"
+              },
+              {
+                "name": "Sydney stronger metres gained",
+                "description": "Sydney stronger metres gained"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "4.11 (35)",
+            "away_score": "24.19 (163)",
+            "winning_team": "Sydney",
+            "margin": 128,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6070,
+          "home_team": "Melbourne",
+          "away_team": "Gold Coast",
+          "venue": "MCG",
+          "prediction": {
+            "home_win_prob": 0.2375,
+            "away_win_prob": 0.7625,
+            "predicted_winner": "Gold Coast",
+            "confidence": "high",
+            "top_factors": [
+              {
+                "name": "Melbourne stronger average margin",
+                "description": "Melbourne stronger average margin"
+              },
+              {
+                "name": "Gold Coast stronger metres gained",
+                "description": "Gold Coast stronger metres gained"
+              },
+              {
+                "name": "Gold Coast stronger scoring shots",
+                "description": "Gold Coast stronger scoring shots"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "16.13 (109)",
+            "away_score": "14.5 (89)",
+            "winning_team": "Melbourne",
+            "margin": 20,
+            "correct": false
+          }
+        },
+        {
+          "mid": 6071,
+          "home_team": "Western Bulldogs",
+          "away_team": "Essendon",
+          "venue": "Marvel Stadium",
+          "prediction": {
+            "home_win_prob": 0.9051094890510949,
+            "away_win_prob": 0.0948905109489051,
+            "predicted_winner": "Western Bulldogs",
+            "confidence": "high",
+            "top_factors": [
+              {
+                "name": "Essendon stronger average margin",
+                "description": "Essendon stronger average margin"
+              },
+              {
+                "name": "Western Bulldogs stronger metres gained",
+                "description": "Western Bulldogs stronger metres gained"
+              },
+              {
+                "name": "Western Bulldogs stronger scoring shots",
+                "description": "Western Bulldogs stronger scoring shots"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "14.15 (99)",
+            "away_score": "9.11 (65)",
+            "winning_team": "Western Bulldogs",
+            "margin": 34,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6072,
+          "home_team": "Hawthorn",
+          "away_team": "Geelong",
+          "venue": "MCG",
+          "prediction": {
+            "home_win_prob": 0.4927007299270073,
+            "away_win_prob": 0.5072992700729927,
+            "predicted_winner": "Geelong",
+            "confidence": "low",
+            "top_factors": [
+              {
+                "name": "Hawthorn stronger average margin",
+                "description": "Hawthorn stronger average margin"
+              },
+              {
+                "name": "Geelong stronger metres gained",
+                "description": "Geelong stronger metres gained"
+              },
+              {
+                "name": "Hawthorn stronger scoring shots",
+                "description": "Hawthorn stronger scoring shots"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "13.14 (92)",
+            "away_score": "14.7 (91)",
+            "winning_team": "Hawthorn",
+            "margin": 1,
+            "correct": false
+          }
+        }
+      ],
+      "summary": {
+        "total_matches": 8,
+        "correct": 5,
+        "accuracy": 62.5
+      }
+    },
+    {
+      "rid": 3024,
+      "round_name": "Round 5",
+      "year": 2026,
+      "predicted_at": "2026-04-07T21:44:32.877362+00:00",
+      "matches": [
+        {
+          "mid": 6073,
+          "home_team": "Adelaide",
+          "away_team": "Carlton",
+          "venue": "Adelaide Oval",
+          "prediction": {
+            "home_win_prob": 0.6055045871559633,
+            "away_win_prob": 0.39449541284403666,
+            "predicted_winner": "Adelaide",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Carlton stronger average margin",
+                "description": "Carlton stronger average margin"
+              },
+              {
+                "name": "Adelaide stronger disposal efficiency",
+                "description": "Adelaide stronger disposal efficiency"
+              },
+              {
+                "name": "Carlton stronger metres gained",
+                "description": "Carlton stronger metres gained"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "17.12 (114)",
+            "away_score": "12.14 (86)",
+            "winning_team": "Adelaide",
+            "margin": 28,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6074,
+          "home_team": "Collingwood",
+          "away_team": "Fremantle",
+          "venue": "Adelaide Oval",
+          "prediction": {
+            "home_win_prob": 0.4927007299270073,
+            "away_win_prob": 0.5072992700729927,
+            "predicted_winner": "Fremantle",
+            "confidence": "low",
+            "top_factors": [
+              {
+                "name": "Collingwood stronger average margin",
+                "description": "Collingwood stronger average margin"
+              },
+              {
+                "name": "Collingwood stronger scoring shots",
+                "description": "Collingwood stronger scoring shots"
+              },
+              {
+                "name": "Collingwood stronger metres gained",
+                "description": "Collingwood stronger metres gained"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "5.9 (39)",
+            "away_score": "7.3 (45)",
+            "winning_team": "Fremantle",
+            "margin": 6,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6075,
+          "home_team": "North Melbourne",
+          "away_team": "Brisbane Lions",
+          "venue": "Barossa Park",
+          "prediction": {
+            "home_win_prob": 0.2375,
+            "away_win_prob": 0.7625,
+            "predicted_winner": "Brisbane Lions",
+            "confidence": "high",
+            "top_factors": [
+              {
+                "name": "Brisbane Lions stronger scoring shots",
+                "description": "Brisbane Lions stronger scoring shots"
+              },
+              {
+                "name": "North Melbourne stronger average margin",
+                "description": "North Melbourne stronger average margin"
+              },
+              {
+                "name": "Brisbane Lions stronger metres gained",
+                "description": "Brisbane Lions stronger metres gained"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "9.12 (66)",
+            "away_score": "13.14 (92)",
+            "winning_team": "Brisbane Lions",
+            "margin": 26,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6076,
+          "home_team": "Essendon",
+          "away_team": "Melbourne",
+          "venue": "Adelaide Oval",
+          "prediction": {
+            "home_win_prob": 0.4927007299270073,
+            "away_win_prob": 0.5072992700729927,
+            "predicted_winner": "Melbourne",
+            "confidence": "low",
+            "top_factors": [
+              {
+                "name": "Melbourne stronger scoring shots",
+                "description": "Melbourne stronger scoring shots"
+              },
+              {
+                "name": "Melbourne stronger disposal efficiency",
+                "description": "Melbourne stronger disposal efficiency"
+              },
+              {
+                "name": "Essendon stronger metres gained",
+                "description": "Essendon stronger metres gained"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "17.11 (113)",
+            "away_score": "10.8 (68)",
+            "winning_team": "Essendon",
+            "margin": 45,
+            "correct": false
+          }
+        },
+        {
+          "mid": 6077,
+          "home_team": "Sydney",
+          "away_team": "Gold Coast",
+          "venue": "Norwood Oval",
+          "prediction": {
+            "home_win_prob": 0.583732057416268,
+            "away_win_prob": 0.416267942583732,
+            "predicted_winner": "Sydney",
+            "confidence": "low",
+            "top_factors": [
+              {
+                "name": "Sydney stronger scoring shots",
+                "description": "Sydney stronger scoring shots"
+              },
+              {
+                "name": "Sydney stronger average margin",
+                "description": "Sydney stronger average margin"
+              },
+              {
+                "name": "Gold Coast stronger metres gained",
+                "description": "Gold Coast stronger metres gained"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "14.16 (100)",
+            "away_score": "9.14 (68)",
+            "winning_team": "Sydney",
+            "margin": 32,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6078,
+          "home_team": "Hawthorn",
+          "away_team": "Western Bulldogs",
+          "venue": "Adelaide Oval",
+          "prediction": {
+            "home_win_prob": 0.4927007299270073,
+            "away_win_prob": 0.5072992700729927,
+            "predicted_winner": "Western Bulldogs",
+            "confidence": "low",
+            "top_factors": [
+              {
+                "name": "Hawthorn stronger average margin",
+                "description": "Hawthorn stronger average margin"
+              },
+              {
+                "name": "Hawthorn stronger scoring shots",
+                "description": "Hawthorn stronger scoring shots"
+              },
+              {
+                "name": "Hawthorn stronger metres gained",
+                "description": "Hawthorn stronger metres gained"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "15.14 (104)",
+            "away_score": "8.16 (64)",
+            "winning_team": "Hawthorn",
+            "margin": 40,
+            "correct": false
+          }
+        },
+        {
+          "mid": 6079,
+          "home_team": "Geelong",
+          "away_team": "West Coast",
+          "venue": "Norwood Oval",
+          "prediction": {
+            "home_win_prob": 0.9634146341463414,
+            "away_win_prob": 0.03658536585365857,
+            "predicted_winner": "Geelong",
+            "confidence": "high",
+            "top_factors": [
+              {
+                "name": "West Coast stronger average margin",
+                "description": "West Coast stronger average margin"
+              },
+              {
+                "name": "Geelong stronger metres gained",
+                "description": "Geelong stronger metres gained"
+              },
+              {
+                "name": "Geelong stronger scoring shots",
+                "description": "Geelong stronger scoring shots"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "17.20 (122)",
+            "away_score": "11.10 (76)",
+            "winning_team": "Geelong",
+            "margin": 46,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6080,
+          "home_team": "Greater Western Sydney",
+          "away_team": "Richmond",
+          "venue": "Barossa Park",
+          "prediction": {
+            "home_win_prob": 0.9634146341463414,
+            "away_win_prob": 0.03658536585365857,
+            "predicted_winner": "Greater Western Sydney",
+            "confidence": "high",
+            "top_factors": [
+              {
+                "name": "Richmond stronger average margin",
+                "description": "Richmond stronger average margin"
+              },
+              {
+                "name": "Greater Western Sydney stronger metres gained",
+                "description": "Greater Western Sydney stronger metres gained"
+              },
+              {
+                "name": "Richmond stronger disposal efficiency",
+                "description": "Richmond stronger disposal efficiency"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "20.11 (131)",
+            "away_score": "11.9 (75)",
+            "winning_team": "Greater Western Sydney",
+            "margin": 56,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6081,
+          "home_team": "Port Adelaide",
+          "away_team": "St Kilda",
+          "venue": "Adelaide Oval",
+          "prediction": {
+            "home_win_prob": 0.583732057416268,
+            "away_win_prob": 0.416267942583732,
+            "predicted_winner": "Port Adelaide",
+            "confidence": "low",
+            "top_factors": [
+              {
+                "name": "St Kilda stronger average margin",
+                "description": "St Kilda stronger average margin"
+              },
+              {
+                "name": "St Kilda stronger scoring shots",
+                "description": "St Kilda stronger scoring shots"
+              },
+              {
+                "name": "St Kilda stronger score involvements",
+                "description": "St Kilda stronger score involvements"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "9.13 (67)",
+            "away_score": "12.9 (81)",
+            "winning_team": "St Kilda",
+            "margin": 14,
+            "correct": false
+          }
+        }
+      ],
+      "summary": {
+        "total_matches": 9,
+        "correct": 6,
+        "accuracy": 66.7
+      }
+    },
+    {
+      "rid": 3025,
+      "round_name": "Round 6",
+      "year": 2026,
+      "predicted_at": "2026-04-16T04:21:33.450726+00:00",
+      "matches": [
+        {
+          "mid": 6082,
+          "home_team": "Carlton",
+          "away_team": "Collingwood",
+          "venue": "MCG",
+          "prediction": {
+            "home_win_prob": 0.46491228070175433,
+            "away_win_prob": 0.5350877192982457,
+            "predicted_winner": "Collingwood",
+            "confidence": "low",
+            "top_factors": [
+              {
+                "name": "Collingwood stronger scoring shots",
+                "description": "Collingwood stronger scoring shots"
+              },
+              {
+                "name": "Collingwood stronger average margin",
+                "description": "Collingwood stronger average margin"
+              },
+              {
+                "name": "Collingwood stronger metres gained",
+                "description": "Collingwood stronger metres gained"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "12.11 (83)",
+            "away_score": "13.10 (88)",
+            "winning_team": "Collingwood",
+            "margin": 5,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6083,
+          "home_team": "Geelong",
+          "away_team": "Western Bulldogs",
+          "venue": "GMHBA Stadium",
+          "prediction": {
+            "home_win_prob": 0.4927007299270073,
+            "away_win_prob": 0.5072992700729927,
+            "predicted_winner": "Western Bulldogs",
+            "confidence": "low",
+            "top_factors": [
+              {
+                "name": "Geelong stronger average margin",
+                "description": "Geelong stronger average margin"
+              },
+              {
+                "name": "Geelong stronger metres gained",
+                "description": "Geelong stronger metres gained"
+              },
+              {
+                "name": "Geelong stronger scoring shots",
+                "description": "Geelong stronger scoring shots"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "19.17 (131)",
+            "away_score": "8.8 (56)",
+            "winning_team": "Geelong",
+            "margin": 75,
+            "correct": false
+          }
+        },
+        {
+          "mid": 6084,
+          "home_team": "Sydney",
+          "away_team": "Greater Western Sydney",
+          "venue": "SCG",
+          "prediction": {
+            "home_win_prob": 0.6055045871559633,
+            "away_win_prob": 0.39449541284403666,
+            "predicted_winner": "Sydney",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Sydney stronger scoring shots",
+                "description": "Sydney stronger scoring shots"
+              },
+              {
+                "name": "Sydney stronger disposal efficiency",
+                "description": "Sydney stronger disposal efficiency"
+              },
+              {
+                "name": "Greater Western Sydney stronger metres gained",
+                "description": "Greater Western Sydney stronger metres gained"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "17.5 (107)",
+            "away_score": "8.18 (66)",
+            "winning_team": "Sydney",
+            "margin": 41,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6085,
+          "home_team": "Gold Coast",
+          "away_team": "Essendon",
+          "venue": "People First Stadium",
+          "prediction": {
+            "home_win_prob": 0.6590909090909091,
+            "away_win_prob": 0.34090909090909094,
+            "predicted_winner": "Gold Coast",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Essendon stronger average margin",
+                "description": "Essendon stronger average margin"
+              },
+              {
+                "name": "Gold Coast stronger metres gained",
+                "description": "Gold Coast stronger metres gained"
+              },
+              {
+                "name": "Gold Coast stronger disposal efficiency",
+                "description": "Gold Coast stronger disposal efficiency"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "17.17 (119)",
+            "away_score": "17.8 (110)",
+            "winning_team": "Gold Coast",
+            "margin": 9,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6086,
+          "home_team": "Hawthorn",
+          "away_team": "Port Adelaide",
+          "venue": "Marvel Stadium",
+          "prediction": {
+            "home_win_prob": 0.9634146341463414,
+            "away_win_prob": 0.03658536585365857,
+            "predicted_winner": "Hawthorn",
+            "confidence": "high",
+            "top_factors": [
+              {
+                "name": "Hawthorn stronger scoring shots",
+                "description": "Hawthorn stronger scoring shots"
+              },
+              {
+                "name": "Port Adelaide stronger average margin",
+                "description": "Port Adelaide stronger average margin"
+              },
+              {
+                "name": "Port Adelaide stronger disposal efficiency",
+                "description": "Port Adelaide stronger disposal efficiency"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "13.11 (89)",
+            "away_score": "13.8 (86)",
+            "winning_team": "Hawthorn",
+            "margin": 3,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6087,
+          "home_team": "Adelaide",
+          "away_team": "St Kilda",
+          "venue": "Adelaide Oval",
+          "prediction": {
+            "home_win_prob": 0.6271186440677966,
+            "away_win_prob": 0.3728813559322034,
+            "predicted_winner": "Adelaide",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "St Kilda stronger average margin",
+                "description": "St Kilda stronger average margin"
+              },
+              {
+                "name": "St Kilda stronger score involvements",
+                "description": "St Kilda stronger score involvements"
+              },
+              {
+                "name": "Adelaide stronger metres gained",
+                "description": "Adelaide stronger metres gained"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "15.13 (103)",
+            "away_score": "15.12 (102)",
+            "winning_team": "Adelaide",
+            "margin": 1,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6088,
+          "home_team": "North Melbourne",
+          "away_team": "Richmond",
+          "venue": "Marvel Stadium",
+          "prediction": {
+            "home_win_prob": 0.6455696202531646,
+            "away_win_prob": 0.35443037974683544,
+            "predicted_winner": "North Melbourne",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Richmond stronger average margin",
+                "description": "Richmond stronger average margin"
+              },
+              {
+                "name": "Richmond stronger scoring shots",
+                "description": "Richmond stronger scoring shots"
+              },
+              {
+                "name": "Richmond stronger disposal efficiency",
+                "description": "Richmond stronger disposal efficiency"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "20.10 (130)",
+            "away_score": "7.13 (55)",
+            "winning_team": "North Melbourne",
+            "margin": 75,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6089,
+          "home_team": "Melbourne",
+          "away_team": "Brisbane Lions",
+          "venue": "MCG",
+          "prediction": {
+            "home_win_prob": 0.3722627737226278,
+            "away_win_prob": 0.6277372262773722,
+            "predicted_winner": "Brisbane Lions",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Melbourne stronger average margin",
+                "description": "Melbourne stronger average margin"
+              },
+              {
+                "name": "Brisbane Lions stronger metres gained",
+                "description": "Brisbane Lions stronger metres gained"
+              },
+              {
+                "name": "Melbourne stronger disposal efficiency",
+                "description": "Melbourne stronger disposal efficiency"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "16.8 (104)",
+            "away_score": "15.12 (102)",
+            "winning_team": "Melbourne",
+            "margin": 2,
+            "correct": false
+          }
+        },
+        {
+          "mid": 6090,
+          "home_team": "West Coast",
+          "away_team": "Fremantle",
+          "venue": "Optus Stadium",
+          "prediction": {
+            "home_win_prob": 0.2375,
+            "away_win_prob": 0.7625,
+            "predicted_winner": "Fremantle",
+            "confidence": "high",
+            "top_factors": [
+              {
+                "name": "Fremantle stronger scoring shots",
+                "description": "Fremantle stronger scoring shots"
+              },
+              {
+                "name": "West Coast stronger average margin",
+                "description": "West Coast stronger average margin"
+              },
+              {
+                "name": "West Coast stronger metres gained",
+                "description": "West Coast stronger metres gained"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "5.11 (41)",
+            "away_score": "14.13 (97)",
+            "winning_team": "Fremantle",
+            "margin": 56,
+            "correct": true
+          }
+        }
+      ],
+      "summary": {
+        "total_matches": 9,
+        "correct": 7,
+        "accuracy": 77.8
+      }
+    },
+    {
+      "rid": 3026,
+      "round_name": "Round 7",
+      "year": 2026,
+      "predicted_at": "2026-04-30T09:33:59.114859+00:00",
+      "matches": [
+        {
+          "mid": 6091,
+          "home_team": "Western Bulldogs",
+          "away_team": "Sydney",
+          "venue": "Marvel Stadium",
+          "prediction": {
+            "home_win_prob": 0.3199999928474426,
+            "away_win_prob": 0.6800000071525574,
+            "predicted_winner": "Sydney",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Western Bulldogs stronger average margin",
+                "description": "Western Bulldogs stronger average margin"
+              },
+              {
+                "name": "Sydney stronger metres gained",
+                "description": "Sydney stronger metres gained"
+              },
+              {
+                "name": "Western Bulldogs stronger disposal efficiency",
+                "description": "Western Bulldogs stronger disposal efficiency"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "9.6 (60)",
+            "away_score": "18.18 (126)",
+            "winning_team": "Sydney",
+            "margin": 66,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6092,
+          "home_team": "Richmond",
+          "away_team": "Melbourne",
+          "venue": "MCG",
+          "prediction": {
+            "home_win_prob": 0.7884615659713745,
+            "away_win_prob": 0.2115384340286255,
+            "predicted_winner": "Richmond",
+            "confidence": "high",
+            "top_factors": [
+              {
+                "name": "Melbourne stronger scoring shots",
+                "description": "Melbourne stronger scoring shots"
+              },
+              {
+                "name": "Melbourne stronger average margin",
+                "description": "Melbourne stronger average margin"
+              },
+              {
+                "name": "Melbourne stronger disposal efficiency",
+                "description": "Melbourne stronger disposal efficiency"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "11.6 (72)",
+            "away_score": "19.12 (126)",
+            "winning_team": "Melbourne",
+            "margin": 54,
+            "correct": false
+          }
+        },
+        {
+          "mid": 6093,
+          "home_team": "Hawthorn",
+          "away_team": "Gold Coast",
+          "venue": "UTAS Stadium",
+          "prediction": {
+            "home_win_prob": 0.800000011920929,
+            "away_win_prob": 0.19999998807907104,
+            "predicted_winner": "Hawthorn",
+            "confidence": "high",
+            "top_factors": [
+              {
+                "name": "Hawthorn stronger scoring shots",
+                "description": "Hawthorn stronger scoring shots"
+              },
+              {
+                "name": "Hawthorn stronger average margin",
+                "description": "Hawthorn stronger average margin"
+              },
+              {
+                "name": "Gold Coast stronger metres gained",
+                "description": "Gold Coast stronger metres gained"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "16.16 (112)",
+            "away_score": "9.9 (63)",
+            "winning_team": "Hawthorn",
+            "margin": 49,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6094,
+          "home_team": "Essendon",
+          "away_team": "Collingwood",
+          "venue": "MCG",
+          "prediction": {
+            "home_win_prob": 0.44134077429771423,
+            "away_win_prob": 0.5586591958999634,
+            "predicted_winner": "Collingwood",
+            "confidence": "low",
+            "top_factors": [
+              {
+                "name": "Collingwood stronger scoring shots",
+                "description": "Collingwood stronger scoring shots"
+              },
+              {
+                "name": "Collingwood stronger average margin",
+                "description": "Collingwood stronger average margin"
+              },
+              {
+                "name": "Collingwood stronger metres gained",
+                "description": "Collingwood stronger metres gained"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "9.6 (60)",
+            "away_score": "20.17 (137)",
+            "winning_team": "Collingwood",
+            "margin": 77,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6095,
+          "home_team": "Port Adelaide",
+          "away_team": "Geelong",
+          "venue": "Adelaide Oval",
+          "prediction": {
+            "home_win_prob": 0.2133333384990692,
+            "away_win_prob": 0.7866666316986084,
+            "predicted_winner": "Geelong",
+            "confidence": "high",
+            "top_factors": [
+              {
+                "name": "Port Adelaide stronger average margin",
+                "description": "Port Adelaide stronger average margin"
+              },
+              {
+                "name": "Geelong stronger metres gained",
+                "description": "Geelong stronger metres gained"
+              },
+              {
+                "name": "Geelong stronger scoring shots",
+                "description": "Geelong stronger scoring shots"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "13.17 (95)",
+            "away_score": "10.5 (65)",
+            "winning_team": "Port Adelaide",
+            "margin": 30,
+            "correct": false
+          }
+        },
+        {
+          "mid": 6096,
+          "home_team": "Fremantle",
+          "away_team": "Carlton",
+          "venue": "Optus Stadium",
+          "prediction": {
+            "home_win_prob": 0.9642857313156128,
+            "away_win_prob": 0.03571426868438721,
+            "predicted_winner": "Fremantle",
+            "confidence": "high",
+            "top_factors": [
+              {
+                "name": "Carlton stronger average margin",
+                "description": "Carlton stronger average margin"
+              },
+              {
+                "name": "Fremantle stronger scoring shots",
+                "description": "Fremantle stronger scoring shots"
+              },
+              {
+                "name": "Fremantle stronger score involvements",
+                "description": "Fremantle stronger score involvements"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "16.7 (103)",
+            "away_score": "13.11 (89)",
+            "winning_team": "Fremantle",
+            "margin": 14,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6097,
+          "home_team": "St Kilda",
+          "away_team": "West Coast",
+          "venue": "Marvel Stadium",
+          "prediction": {
+            "home_win_prob": 0.8695651888847351,
+            "away_win_prob": 0.1304348111152649,
+            "predicted_winner": "St Kilda",
+            "confidence": "high",
+            "top_factors": [
+              {
+                "name": "West Coast stronger average margin",
+                "description": "West Coast stronger average margin"
+              },
+              {
+                "name": "West Coast stronger scoring shots",
+                "description": "West Coast stronger scoring shots"
+              },
+              {
+                "name": "West Coast stronger disposal efficiency",
+                "description": "West Coast stronger disposal efficiency"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "22.11 (143)",
+            "away_score": "5.12 (42)",
+            "winning_team": "St Kilda",
+            "margin": 101,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6098,
+          "home_team": "Brisbane Lions",
+          "away_team": "Adelaide",
+          "venue": "Gabba",
+          "prediction": {
+            "home_win_prob": 0.8695651888847351,
+            "away_win_prob": 0.1304348111152649,
+            "predicted_winner": "Brisbane Lions",
+            "confidence": "high",
+            "top_factors": [
+              {
+                "name": "Brisbane Lions stronger scoring shots",
+                "description": "Brisbane Lions stronger scoring shots"
+              },
+              {
+                "name": "Brisbane Lions stronger average margin",
+                "description": "Brisbane Lions stronger average margin"
+              },
+              {
+                "name": "Adelaide stronger disposal efficiency",
+                "description": "Adelaide stronger disposal efficiency"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "19.13 (127)",
+            "away_score": "11.9 (75)",
+            "winning_team": "Brisbane Lions",
+            "margin": 52,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6099,
+          "home_team": "Greater Western Sydney",
+          "away_team": "North Melbourne",
+          "venue": "Corroboree Group Oval Manuka",
+          "prediction": {
+            "home_win_prob": 0.8999999761581421,
+            "away_win_prob": 0.10000002384185791,
+            "predicted_winner": "Greater Western Sydney",
+            "confidence": "high",
+            "top_factors": [
+              {
+                "name": "North Melbourne stronger average margin",
+                "description": "North Melbourne stronger average margin"
+              },
+              {
+                "name": "Greater Western Sydney stronger metres gained",
+                "description": "Greater Western Sydney stronger metres gained"
+              },
+              {
+                "name": "Greater Western Sydney stronger scoring shots",
+                "description": "Greater Western Sydney stronger scoring shots"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "15.15 (105)",
+            "away_score": "14.14 (98)",
+            "winning_team": "Greater Western Sydney",
+            "margin": 7,
+            "correct": true
+          }
+        }
+      ],
+      "summary": {
+        "total_matches": 9,
+        "correct": 7,
+        "accuracy": 77.8
+      }
+    },
+    {
+      "rid": 3028,
+      "round_name": "Round 9",
+      "year": 2026,
+      "predicted_at": "2026-05-05T07:53:16.184711+00:00",
+      "matches": [
+        {
+          "mid": 6109,
+          "home_team": "Fremantle",
+          "away_team": "Hawthorn",
+          "venue": "Optus Stadium",
+          "prediction": {
+            "home_win_prob": 0.4390243887901306,
+            "away_win_prob": 0.5609756112098694,
+            "predicted_winner": "Hawthorn",
+            "confidence": "low",
+            "top_factors": [
+              {
+                "name": "Fremantle stronger average margin",
+                "description": "Fremantle stronger average margin"
+              },
+              {
+                "name": "Fremantle stronger disposal efficiency",
+                "description": "Fremantle stronger disposal efficiency"
+              },
+              {
+                "name": "Hawthorn stronger metres gained",
+                "description": "Hawthorn stronger metres gained"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "12.16 (88)",
+            "away_score": "11.7 (73)",
+            "winning_team": "Fremantle",
+            "margin": 15,
+            "correct": false
+          }
+        },
+        {
+          "mid": 6110,
+          "home_team": "Brisbane Lions",
+          "away_team": "Carlton",
+          "venue": "Gabba",
+          "prediction": {
+            "home_win_prob": 0.9642857313156128,
+            "away_win_prob": 0.03571426868438721,
+            "predicted_winner": "Brisbane Lions",
+            "confidence": "high",
+            "top_factors": [
+              {
+                "name": "Brisbane Lions stronger scoring shots",
+                "description": "Brisbane Lions stronger scoring shots"
+              },
+              {
+                "name": "Carlton stronger average margin",
+                "description": "Carlton stronger average margin"
+              },
+              {
+                "name": "Brisbane Lions stronger metres gained",
+                "description": "Brisbane Lions stronger metres gained"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "14.16 (100)",
+            "away_score": "13.11 (89)",
+            "winning_team": "Brisbane Lions",
+            "margin": 11,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6111,
+          "home_team": "Port Adelaide",
+          "away_team": "Western Bulldogs",
+          "venue": "Adelaide Oval",
+          "prediction": {
+            "home_win_prob": 0.7777777910232544,
+            "away_win_prob": 0.2222222089767456,
+            "predicted_winner": "Port Adelaide",
+            "confidence": "high",
+            "top_factors": [
+              {
+                "name": "Western Bulldogs stronger scoring shots",
+                "description": "Western Bulldogs stronger scoring shots"
+              },
+              {
+                "name": "Port Adelaide stronger metres gained",
+                "description": "Port Adelaide stronger metres gained"
+              },
+              {
+                "name": "Western Bulldogs stronger score involvements",
+                "description": "Western Bulldogs stronger score involvements"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "10.12 (72)",
+            "away_score": "10.14 (74)",
+            "winning_team": "Western Bulldogs",
+            "margin": 2,
+            "correct": false
+          }
+        },
+        {
+          "mid": 6112,
+          "home_team": "North Melbourne",
+          "away_team": "Sydney",
+          "venue": "Marvel Stadium",
+          "prediction": {
+            "home_win_prob": 0.1428571492433548,
+            "away_win_prob": 0.8571428656578064,
+            "predicted_winner": "Sydney",
+            "confidence": "high",
+            "top_factors": [
+              {
+                "name": "North Melbourne stronger average margin",
+                "description": "North Melbourne stronger average margin"
+              },
+              {
+                "name": "Sydney stronger scoring shots",
+                "description": "Sydney stronger scoring shots"
+              },
+              {
+                "name": "Sydney stronger metres gained",
+                "description": "Sydney stronger metres gained"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "14.13 (97)",
+            "away_score": "16.9 (105)",
+            "winning_team": "Sydney",
+            "margin": 8,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6113,
+          "home_team": "Greater Western Sydney",
+          "away_team": "Essendon",
+          "venue": "ENGIE Stadium",
+          "prediction": {
+            "home_win_prob": 0.9642857313156128,
+            "away_win_prob": 0.03571426868438721,
+            "predicted_winner": "Greater Western Sydney",
+            "confidence": "high",
+            "top_factors": [
+              {
+                "name": "Essendon stronger average margin",
+                "description": "Essendon stronger average margin"
+              },
+              {
+                "name": "Greater Western Sydney stronger metres gained",
+                "description": "Greater Western Sydney stronger metres gained"
+              },
+              {
+                "name": "Greater Western Sydney stronger scoring shots",
+                "description": "Greater Western Sydney stronger scoring shots"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "16.7 (103)",
+            "away_score": "13.11 (89)",
+            "winning_team": "Greater Western Sydney",
+            "margin": 14,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6114,
+          "home_team": "Gold Coast",
+          "away_team": "St Kilda",
+          "venue": "TIO Stadium",
+          "prediction": {
+            "home_win_prob": 0.6370106935501099,
+            "away_win_prob": 0.36298930644989014,
+            "predicted_winner": "Gold Coast",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Gold Coast stronger average margin",
+                "description": "Gold Coast stronger average margin"
+              },
+              {
+                "name": "Gold Coast stronger metres gained",
+                "description": "Gold Coast stronger metres gained"
+              },
+              {
+                "name": "Gold Coast stronger scoring shots",
+                "description": "Gold Coast stronger scoring shots"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "13.11 (89)",
+            "away_score": "8.12 (60)",
+            "winning_team": "Gold Coast",
+            "margin": 29,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6115,
+          "home_team": "Geelong",
+          "away_team": "Collingwood",
+          "venue": "MCG",
+          "prediction": {
+            "home_win_prob": 0.8342957496643066,
+            "away_win_prob": 0.16570425033569336,
+            "predicted_winner": "Geelong",
+            "confidence": "high",
+            "top_factors": [
+              {
+                "name": "Geelong stronger metres gained",
+                "description": "Geelong stronger metres gained"
+              },
+              {
+                "name": "Geelong stronger scoring shots",
+                "description": "Geelong stronger scoring shots"
+              },
+              {
+                "name": "Geelong stronger score involvements",
+                "description": "Geelong stronger score involvements"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "18.14 (122)",
+            "away_score": "9.14 (68)",
+            "winning_team": "Geelong",
+            "margin": 54,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6116,
+          "home_team": "Melbourne",
+          "away_team": "West Coast",
+          "venue": "Marvel Stadium",
+          "prediction": {
+            "home_win_prob": 0.8999999761581421,
+            "away_win_prob": 0.10000002384185791,
+            "predicted_winner": "Melbourne",
+            "confidence": "high",
+            "top_factors": [
+              {
+                "name": "West Coast stronger average margin",
+                "description": "West Coast stronger average margin"
+              },
+              {
+                "name": "West Coast stronger metres gained",
+                "description": "West Coast stronger metres gained"
+              },
+              {
+                "name": "West Coast stronger scoring shots",
+                "description": "West Coast stronger scoring shots"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "15.9 (99)",
+            "away_score": "9.13 (67)",
+            "winning_team": "Melbourne",
+            "margin": 32,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6117,
+          "home_team": "Richmond",
+          "away_team": "Adelaide",
+          "venue": "MCG",
+          "prediction": {
+            "home_win_prob": 0.44134077429771423,
+            "away_win_prob": 0.5586591958999634,
+            "predicted_winner": "Adelaide",
+            "confidence": "low",
+            "top_factors": [
+              {
+                "name": "Adelaide stronger scoring shots",
+                "description": "Adelaide stronger scoring shots"
+              },
+              {
+                "name": "Adelaide stronger disposal efficiency",
+                "description": "Adelaide stronger disposal efficiency"
+              },
+              {
+                "name": "Richmond stronger metres gained",
+                "description": "Richmond stronger metres gained"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "9.7 (61)",
+            "away_score": "14.14 (98)",
+            "winning_team": "Adelaide",
+            "margin": 37,
+            "correct": true
+          }
+        }
+      ],
+      "summary": {
+        "total_matches": 9,
+        "correct": 7,
+        "accuracy": 77.8
+      }
+    },
+    {
+      "rid": 3027,
+      "round_name": "Round 8",
+      "year": 2026,
+      "predicted_at": "2026-05-05T08:08:53.692506+00:00",
+      "matches": [
+        {
+          "mid": 6100,
+          "home_team": "Collingwood",
+          "away_team": "Hawthorn",
+          "venue": "MCG",
+          "prediction": {
+            "home_win_prob": 0.3916083916083916,
+            "away_win_prob": 0.6083916083916083,
+            "predicted_winner": "Hawthorn",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Collingwood stronger average margin",
+                "description": "Collingwood stronger average margin"
+              },
+              {
+                "name": "Hawthorn stronger metres gained",
+                "description": "Hawthorn stronger metres gained"
+              },
+              {
+                "name": "Collingwood stronger shot margin",
+                "description": "Collingwood stronger shot margin"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "15.3 (93)",
+            "away_score": "13.15 (93)",
+            "winning_team": "Draw",
+            "margin": 0,
+            "correct": false
+          }
+        },
+        {
+          "mid": 6101,
+          "home_team": "Western Bulldogs",
+          "away_team": "Fremantle",
+          "venue": "Marvel Stadium",
+          "prediction": {
+            "home_win_prob": 0.3916083916083916,
+            "away_win_prob": 0.6083916083916083,
+            "predicted_winner": "Fremantle",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Fremantle stronger metres gained",
+                "description": "Fremantle stronger metres gained"
+              },
+              {
+                "name": "Western Bulldogs stronger average margin",
+                "description": "Western Bulldogs stronger average margin"
+              },
+              {
+                "name": "Fremantle travel disadvantage",
+                "description": "Fremantle travel disadvantage"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "15.12 (102)",
+            "away_score": "17.12 (114)",
+            "winning_team": "Fremantle",
+            "margin": 12,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6102,
+          "home_team": "Adelaide",
+          "away_team": "Port Adelaide",
+          "venue": "Adelaide Oval",
+          "prediction": {
+            "home_win_prob": 0.6103286384976526,
+            "away_win_prob": 0.3896713615023474,
+            "predicted_winner": "Adelaide",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Port Adelaide stronger average margin",
+                "description": "Port Adelaide stronger average margin"
+              },
+              {
+                "name": "Port Adelaide stronger shot margin",
+                "description": "Port Adelaide stronger shot margin"
+              },
+              {
+                "name": "Port Adelaide stronger ball use",
+                "description": "Port Adelaide stronger ball use"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "11.10 (76)",
+            "away_score": "11.9 (75)",
+            "winning_team": "Adelaide",
+            "margin": 1,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6103,
+          "home_team": "Essendon",
+          "away_team": "Brisbane Lions",
+          "venue": "Marvel Stadium",
+          "prediction": {
+            "home_win_prob": 0.0975609756097561,
+            "away_win_prob": 0.9024390243902439,
+            "predicted_winner": "Brisbane Lions",
+            "confidence": "high",
+            "top_factors": [
+              {
+                "name": "Brisbane Lions stronger metres gained",
+                "description": "Brisbane Lions stronger metres gained"
+              },
+              {
+                "name": "Essendon stronger average margin",
+                "description": "Essendon stronger average margin"
+              },
+              {
+                "name": "Brisbane Lions stronger shot margin",
+                "description": "Brisbane Lions stronger shot margin"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "11.13 (79)",
+            "away_score": "22.11 (143)",
+            "winning_team": "Brisbane Lions",
+            "margin": 64,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6104,
+          "home_team": "West Coast",
+          "away_team": "Richmond",
+          "venue": "Optus Stadium",
+          "prediction": {
+            "home_win_prob": 0.6544943820224718,
+            "away_win_prob": 0.3455056179775282,
+            "predicted_winner": "West Coast",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "West Coast stronger metres gained",
+                "description": "West Coast stronger metres gained"
+              },
+              {
+                "name": "Richmond stronger average margin",
+                "description": "Richmond stronger average margin"
+              },
+              {
+                "name": "Richmond stronger shot margin",
+                "description": "Richmond stronger shot margin"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "13.10 (88)",
+            "away_score": "15.9 (99)",
+            "winning_team": "Richmond",
+            "margin": 11,
+            "correct": false
+          }
+        },
+        {
+          "mid": 6105,
+          "home_team": "Geelong",
+          "away_team": "North Melbourne",
+          "venue": "GMHBA Stadium",
+          "prediction": {
+            "home_win_prob": 0.875,
+            "away_win_prob": 0.125,
+            "predicted_winner": "Geelong",
+            "confidence": "high",
+            "top_factors": [
+              {
+                "name": "Geelong stronger metres gained",
+                "description": "Geelong stronger metres gained"
+              },
+              {
+                "name": "Geelong stronger shot margin",
+                "description": "Geelong stronger shot margin"
+              },
+              {
+                "name": "North Melbourne stronger ball use",
+                "description": "North Melbourne stronger ball use"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "21.9 (135)",
+            "away_score": "13.8 (86)",
+            "winning_team": "Geelong",
+            "margin": 49,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6106,
+          "home_team": "Carlton",
+          "away_team": "St Kilda",
+          "venue": "Marvel Stadium",
+          "prediction": {
+            "home_win_prob": 0.52,
+            "away_win_prob": 0.48,
+            "predicted_winner": "Carlton",
+            "confidence": "low",
+            "top_factors": [
+              {
+                "name": "Carlton stronger metres gained",
+                "description": "Carlton stronger metres gained"
+              },
+              {
+                "name": "St Kilda stronger shot margin",
+                "description": "St Kilda stronger shot margin"
+              },
+              {
+                "name": "St Kilda stronger net_i50_6",
+                "description": "St Kilda stronger net_i50_6"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "9.15 (69)",
+            "away_score": "16.12 (108)",
+            "winning_team": "St Kilda",
+            "margin": 39,
+            "correct": false
+          }
+        },
+        {
+          "mid": 6107,
+          "home_team": "Sydney",
+          "away_team": "Melbourne",
+          "venue": "SCG",
+          "prediction": {
+            "home_win_prob": 0.9090909090909091,
+            "away_win_prob": 0.09090909090909094,
+            "predicted_winner": "Sydney",
+            "confidence": "high",
+            "top_factors": [
+              {
+                "name": "Sydney stronger metres gained",
+                "description": "Sydney stronger metres gained"
+              },
+              {
+                "name": "Sydney stronger shot margin",
+                "description": "Sydney stronger shot margin"
+              },
+              {
+                "name": "Melbourne stronger ball use",
+                "description": "Melbourne stronger ball use"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "19.17 (131)",
+            "away_score": "17.12 (114)",
+            "winning_team": "Sydney",
+            "margin": 17,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6108,
+          "home_team": "Gold Coast",
+          "away_team": "Greater Western Sydney",
+          "venue": "People First Stadium",
+          "prediction": {
+            "home_win_prob": 0.5789473684210527,
+            "away_win_prob": 0.42105263157894735,
+            "predicted_winner": "Gold Coast",
+            "confidence": "low",
+            "top_factors": [
+              {
+                "name": "Greater Western Sydney travel disadvantage",
+                "description": "Greater Western Sydney travel disadvantage"
+              },
+              {
+                "name": "Greater Western Sydney stronger ball use",
+                "description": "Greater Western Sydney stronger ball use"
+              },
+              {
+                "name": "Gold Coast stronger net_i50_6",
+                "description": "Gold Coast stronger net_i50_6"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "11.17 (83)",
+            "away_score": "8.15 (63)",
+            "winning_team": "Gold Coast",
+            "margin": 20,
+            "correct": true
+          }
+        }
+      ],
+      "summary": {
+        "total_matches": 9,
+        "correct": 6,
+        "accuracy": 66.7
+      }
+    },
+    {
+      "rid": 3029,
+      "round_name": "Round 10",
+      "year": 2026,
+      "predicted_at": "2026-05-13T21:18:50.682110+00:00",
+      "matches": [
+        {
+          "mid": 6118,
+          "home_team": "Brisbane Lions",
+          "away_team": "Geelong",
+          "venue": "Gabba",
+          "prediction": {
+            "home_win_prob": 0.4117647058823529,
+            "away_win_prob": 0.5882352941176471,
+            "predicted_winner": "Geelong",
+            "confidence": "low",
+            "top_factors": [
+              {
+                "name": "Brisbane Lions stronger average margin",
+                "description": "Brisbane Lions stronger average margin"
+              },
+              {
+                "name": "Brisbane Lions stronger shot margin",
+                "description": "Brisbane Lions stronger shot margin"
+              },
+              {
+                "name": "Geelong stronger metres gained",
+                "description": "Geelong stronger metres gained"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "11.10 (76)",
+            "away_score": "17.15 (117)",
+            "winning_team": "Geelong",
+            "margin": 41,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6119,
+          "home_team": "Sydney",
+          "away_team": "Collingwood",
+          "venue": "SCG",
+          "prediction": {
+            "home_win_prob": 0.6544943820224718,
+            "away_win_prob": 0.3455056179775282,
+            "predicted_winner": "Sydney",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Sydney stronger shot margin",
+                "description": "Sydney stronger shot margin"
+              },
+              {
+                "name": "Sydney stronger net_cl6",
+                "description": "Sydney stronger net_cl6"
+              },
+              {
+                "name": "Collingwood travel disadvantage",
+                "description": "Collingwood travel disadvantage"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "11.15 (81)",
+            "away_score": "10.15 (75)",
+            "winning_team": "Sydney",
+            "margin": 6,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6120,
+          "home_team": "Gold Coast",
+          "away_team": "Port Adelaide",
+          "venue": "TIO Stadium",
+          "prediction": {
+            "home_win_prob": 0.6544943820224718,
+            "away_win_prob": 0.3455056179775282,
+            "predicted_winner": "Gold Coast",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Gold Coast stronger metres gained",
+                "description": "Gold Coast stronger metres gained"
+              },
+              {
+                "name": "Port Adelaide stronger average margin",
+                "description": "Port Adelaide stronger average margin"
+              },
+              {
+                "name": "Port Adelaide travel disadvantage",
+                "description": "Port Adelaide travel disadvantage"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "15.8 (98)",
+            "away_score": "10.13 (73)",
+            "winning_team": "Gold Coast",
+            "margin": 25,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6121,
+          "home_team": "Adelaide",
+          "away_team": "North Melbourne",
+          "venue": "Adelaide Oval",
+          "prediction": {
+            "home_win_prob": 0.6544943820224718,
+            "away_win_prob": 0.3455056179775282,
+            "predicted_winner": "Adelaide",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "North Melbourne stronger ball use",
+                "description": "North Melbourne stronger ball use"
+              },
+              {
+                "name": "Adelaide stronger metres gained",
+                "description": "Adelaide stronger metres gained"
+              },
+              {
+                "name": "North Melbourne stronger average margin",
+                "description": "North Melbourne stronger average margin"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "20.13 (133)",
+            "away_score": "9.11 (65)",
+            "winning_team": "Adelaide",
+            "margin": 68,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6122,
+          "home_team": "Melbourne",
+          "away_team": "Hawthorn",
+          "venue": "MCG",
+          "prediction": {
+            "home_win_prob": 0.3916083916083916,
+            "away_win_prob": 0.6083916083916083,
+            "predicted_winner": "Hawthorn",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Hawthorn stronger metres gained",
+                "description": "Hawthorn stronger metres gained"
+              },
+              {
+                "name": "Hawthorn stronger ball use",
+                "description": "Hawthorn stronger ball use"
+              },
+              {
+                "name": "Melbourne stronger average margin",
+                "description": "Melbourne stronger average margin"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "18.12 (120)",
+            "away_score": "12.9 (81)",
+            "winning_team": "Melbourne",
+            "margin": 39,
+            "correct": false
+          }
+        },
+        {
+          "mid": 6123,
+          "home_team": "Carlton",
+          "away_team": "Western Bulldogs",
+          "venue": "Marvel Stadium",
+          "prediction": {
+            "home_win_prob": 0.6544943820224718,
+            "away_win_prob": 0.3455056179775282,
+            "predicted_winner": "Carlton",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Carlton stronger metres gained",
+                "description": "Carlton stronger metres gained"
+              },
+              {
+                "name": "Western Bulldogs stronger ball use",
+                "description": "Western Bulldogs stronger ball use"
+              },
+              {
+                "name": "Western Bulldogs stronger shot margin",
+                "description": "Western Bulldogs stronger shot margin"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "10.14 (74)",
+            "away_score": "9.8 (62)",
+            "winning_team": "Carlton",
+            "margin": 12,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6124,
+          "home_team": "Essendon",
+          "away_team": "Fremantle",
+          "venue": "MCG",
+          "prediction": {
+            "home_win_prob": 0.2807017543859649,
+            "away_win_prob": 0.7192982456140351,
+            "predicted_winner": "Fremantle",
+            "confidence": "high",
+            "top_factors": [
+              {
+                "name": "Fremantle stronger shot margin",
+                "description": "Fremantle stronger shot margin"
+              },
+              {
+                "name": "Fremantle stronger metres gained",
+                "description": "Fremantle stronger metres gained"
+              },
+              {
+                "name": "Essendon stronger average margin",
+                "description": "Essendon stronger average margin"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "8.13 (61)",
+            "away_score": "16.8 (104)",
+            "winning_team": "Fremantle",
+            "margin": 43,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6125,
+          "home_team": "St Kilda",
+          "away_team": "Richmond",
+          "venue": "Marvel Stadium",
+          "prediction": {
+            "home_win_prob": 0.6544943820224718,
+            "away_win_prob": 0.3455056179775282,
+            "predicted_winner": "St Kilda",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Richmond stronger average margin",
+                "description": "Richmond stronger average margin"
+              },
+              {
+                "name": "St Kilda stronger ball use",
+                "description": "St Kilda stronger ball use"
+              },
+              {
+                "name": "Richmond stronger recent wins",
+                "description": "Richmond stronger recent wins"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "16.13 (109)",
+            "away_score": "11.7 (73)",
+            "winning_team": "St Kilda",
+            "margin": 36,
+            "correct": true
+          }
+        },
+        {
+          "mid": 6126,
+          "home_team": "West Coast",
+          "away_team": "Greater Western Sydney",
+          "venue": "Optus Stadium",
+          "prediction": {
+            "home_win_prob": 0.38461538461538464,
+            "away_win_prob": 0.6153846153846154,
+            "predicted_winner": "Greater Western Sydney",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Greater Western Sydney stronger shot margin",
+                "description": "Greater Western Sydney stronger shot margin"
+              },
+              {
+                "name": "West Coast stronger ball use",
+                "description": "West Coast stronger ball use"
+              },
+              {
+                "name": "Greater Western Sydney stronger metres gained",
+                "description": "Greater Western Sydney stronger metres gained"
+              }
+            ]
+          },
+          "result": {
+            "home_score": "13.10 (88)",
+            "away_score": "10.11 (71)",
+            "winning_team": "West Coast",
+            "margin": 17,
+            "correct": false
+          }
+        }
+      ],
+      "summary": {
+        "total_matches": 9,
+        "correct": 7,
+        "accuracy": 77.8
+      }
+    },
+    {
+      "rid": 3030,
+      "round_name": "Round 11",
+      "year": 2026,
+      "predicted_at": "2026-05-21T08:23:31.258330+00:00",
+      "matches": [
+        {
+          "mid": 6127,
+          "home_team": "Hawthorn",
+          "away_team": "Adelaide",
+          "venue": "UTAS Stadium",
+          "prediction": {
+            "home_win_prob": 0.5714285714285713,
+            "away_win_prob": 0.4285714285714287,
+            "predicted_winner": "Hawthorn",
+            "confidence": "low",
+            "top_factors": [
+              {
+                "name": "Hawthorn stronger ball use",
+                "description": "Hawthorn stronger ball use"
+              },
+              {
+                "name": "Hawthorn stronger average margin",
+                "description": "Hawthorn stronger average margin"
+              },
+              {
+                "name": "Hawthorn stronger shot margin",
+                "description": "Hawthorn stronger shot margin"
+              }
+            ]
+          },
+          "result": null
+        },
+        {
+          "mid": 6128,
+          "home_team": "Richmond",
+          "away_team": "Essendon",
+          "venue": "MCG",
+          "prediction": {
+            "home_win_prob": 0.3916083916083916,
+            "away_win_prob": 0.6083916083916083,
+            "predicted_winner": "Essendon",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Essendon stronger metres gained",
+                "description": "Essendon stronger metres gained"
+              },
+              {
+                "name": "Essendon stronger average margin",
+                "description": "Essendon stronger average margin"
+              },
+              {
+                "name": "Essendon stronger shot margin",
+                "description": "Essendon stronger shot margin"
+              }
+            ]
+          },
+          "result": null
+        },
+        {
+          "mid": 6129,
+          "home_team": "Fremantle",
+          "away_team": "St Kilda",
+          "venue": "Optus Stadium",
+          "prediction": {
+            "home_win_prob": 0.6544943820224718,
+            "away_win_prob": 0.3455056179775282,
+            "predicted_winner": "Fremantle",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "St Kilda stronger ball use",
+                "description": "St Kilda stronger ball use"
+              },
+              {
+                "name": "Fremantle stronger average margin",
+                "description": "Fremantle stronger average margin"
+              },
+              {
+                "name": "Fremantle stronger shot margin",
+                "description": "Fremantle stronger shot margin"
+              }
+            ]
+          },
+          "result": null
+        },
+        {
+          "mid": 6130,
+          "home_team": "North Melbourne",
+          "away_team": "Gold Coast",
+          "venue": "Marvel Stadium",
+          "prediction": {
+            "home_win_prob": 0.34285714285714286,
+            "away_win_prob": 0.6571428571428571,
+            "predicted_winner": "Gold Coast",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Gold Coast stronger metres gained",
+                "description": "Gold Coast stronger metres gained"
+              },
+              {
+                "name": "North Melbourne stronger ball use",
+                "description": "North Melbourne stronger ball use"
+              },
+              {
+                "name": "North Melbourne stronger average margin",
+                "description": "North Melbourne stronger average margin"
+              }
+            ]
+          },
+          "result": null
+        },
+        {
+          "mid": 6131,
+          "home_team": "Geelong",
+          "away_team": "Sydney",
+          "venue": "GMHBA Stadium",
+          "prediction": {
+            "home_win_prob": 0.6103286384976526,
+            "away_win_prob": 0.3896713615023474,
+            "predicted_winner": "Geelong",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Geelong stronger average margin",
+                "description": "Geelong stronger average margin"
+              },
+              {
+                "name": "Geelong stronger shot margin",
+                "description": "Geelong stronger shot margin"
+              },
+              {
+                "name": "Geelong stronger metres gained",
+                "description": "Geelong stronger metres gained"
+              }
+            ]
+          },
+          "result": null
+        },
+        {
+          "mid": 6132,
+          "home_team": "Collingwood",
+          "away_team": "West Coast",
+          "venue": "MCG",
+          "prediction": {
+            "home_win_prob": 0.6544943820224718,
+            "away_win_prob": 0.3455056179775282,
+            "predicted_winner": "Collingwood",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "West Coast stronger average margin",
+                "description": "West Coast stronger average margin"
+              },
+              {
+                "name": "Collingwood stronger metres gained",
+                "description": "Collingwood stronger metres gained"
+              },
+              {
+                "name": "West Coast stronger net_cl6",
+                "description": "West Coast stronger net_cl6"
+              }
+            ]
+          },
+          "result": null
+        },
+        {
+          "mid": 6133,
+          "home_team": "Port Adelaide",
+          "away_team": "Carlton",
+          "venue": "Adelaide Oval",
+          "prediction": {
+            "home_win_prob": 0.5714285714285713,
+            "away_win_prob": 0.4285714285714287,
+            "predicted_winner": "Port Adelaide",
+            "confidence": "low",
+            "top_factors": [
+              {
+                "name": "Carlton stronger metres gained",
+                "description": "Carlton stronger metres gained"
+              },
+              {
+                "name": "Carlton stronger average margin",
+                "description": "Carlton stronger average margin"
+              },
+              {
+                "name": "Carlton travel disadvantage",
+                "description": "Carlton travel disadvantage"
+              }
+            ]
+          },
+          "result": null
+        },
+        {
+          "mid": 6134,
+          "home_team": "Greater Western Sydney",
+          "away_team": "Brisbane Lions",
+          "venue": "ENGIE Stadium",
+          "prediction": {
+            "home_win_prob": 0.6103286384976526,
+            "away_win_prob": 0.3896713615023474,
+            "predicted_winner": "Greater Western Sydney",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Greater Western Sydney stronger metres gained",
+                "description": "Greater Western Sydney stronger metres gained"
+              },
+              {
+                "name": "Brisbane Lions stronger ball use",
+                "description": "Brisbane Lions stronger ball use"
+              },
+              {
+                "name": "Greater Western Sydney stronger average margin",
+                "description": "Greater Western Sydney stronger average margin"
+              }
+            ]
+          },
+          "result": null
+        },
+        {
+          "mid": 6135,
+          "home_team": "Western Bulldogs",
+          "away_team": "Melbourne",
+          "venue": "Marvel Stadium",
+          "prediction": {
+            "home_win_prob": 0.6103286384976526,
+            "away_win_prob": 0.3896713615023474,
+            "predicted_winner": "Western Bulldogs",
+            "confidence": "medium",
+            "top_factors": [
+              {
+                "name": "Melbourne stronger shot margin",
+                "description": "Melbourne stronger shot margin"
+              },
+              {
+                "name": "Melbourne stronger ball use",
+                "description": "Melbourne stronger ball use"
+              },
+              {
+                "name": "Western Bulldogs stronger net_cl6",
+                "description": "Western Bulldogs stronger net_cl6"
+              }
+            ]
+          },
           "result": null
         }
       ],
       "summary": {
         "total_matches": 9,
-        "correct": null,
+        "correct": 0,
         "accuracy": null
       }
     }

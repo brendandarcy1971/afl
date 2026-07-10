@@ -40,7 +40,7 @@ class FeaturePreparator:
         self.feature_bins = feature_bins if feature_bins is not None else {}
         self.imputer = imputer
 
-    def prepare_features(self, x: pd.DataFrame, fit: bool = False) -> pd.DataFrame:
+    def prepare_features(self, x: pd.DataFrame, fit: bool = False, nn_mode: bool = False) -> pd.DataFrame:
         """
         Prepare features with flexible continuous/binned configuration.
 
@@ -48,14 +48,21 @@ class FeaturePreparator:
             x: Input DataFrame with raw features
             fit: If True, fit transformers (training mode).
                  If False, use pre-fitted transformers (prediction mode).
+            nn_mode: If True, skip quantile binning and apply StandardScaler to all
+                     continuous features. Used for neural network pipelines that need
+                     real-valued inputs, not ordinal-encoded integers.
 
         Returns:
             Preprocessed feature matrix ready for model input.
 
         Example:
-            # Training
+            # Training (logistic)
             preparator = FeaturePreparator()
             X_train = preparator.prepare_features(x_train, fit=True)
+
+            # Training (NN)
+            preparator = FeaturePreparator()
+            X_train = preparator.prepare_features(x_train, fit=True, nn_mode=True)
 
             # Prediction
             preparator = FeaturePreparator(scaler=saved_scaler, feature_bins=saved_bins)
@@ -66,17 +73,22 @@ class FeaturePreparator:
         if self.settings.USE_ZSCORE_FEATURES:
             continuous_cols += FEATURE_ZSCORE
 
-        x_cont = x[continuous_cols]
-        x_bin = x[FEATURE_BINARY].fillna(0).astype(int)
-
         # Apply mean imputation to continuous features
         if fit:
+            x_cont = x[continuous_cols]
+            x_bin = x[FEATURE_BINARY].fillna(0).astype(int)
             from sklearn.impute import SimpleImputer
             self.imputer = SimpleImputer(strategy='mean')
             x_cont_values = self.imputer.fit_transform(x_cont)
         else:
             if self.imputer is None:
                 raise ValueError("Imputer must be provided when fit=False")
+            # Use the imputer's own feature list — decouples prediction from the global
+            # FEATURE_CONTINUOUS config so adding new features doesn't break saved imputers.
+            if hasattr(self.imputer, 'feature_names_in_'):
+                continuous_cols = list(self.imputer.feature_names_in_)
+            x_cont = x.reindex(columns=continuous_cols, fill_value=0.0)
+            x_bin = x[FEATURE_BINARY].fillna(0).astype(int)
             x_cont_values = self.imputer.transform(x_cont)
 
         x_cont_imputed = pd.DataFrame(
@@ -85,51 +97,74 @@ class FeaturePreparator:
             index=x_cont.index
         )
 
-        # Split continuous features based on configuration
-        continuous_features = self.settings.CONTINUOUS_FEATURES
-        binned_features = self.settings.get_binned_features()
-
         feature_components = []
 
-        # Process continuous features (keep as-is, optionally scale)
-        if continuous_features:
-            x_continuous = x_cont_imputed[continuous_features]
+        if nn_mode:
+            # NN path: impute + StandardScaler on all continuous features, add binary as-is
+            if fit:
+                self.scaler = StandardScaler()
+                x_scaled = pd.DataFrame(
+                    self.scaler.fit_transform(x_cont_imputed),
+                    columns=continuous_cols,
+                    index=x_cont_imputed.index
+                )
+            else:
+                if self.scaler is None:
+                    raise ValueError("Scaler must be provided when fit=False in nn_mode")
+                x_scaled = pd.DataFrame(
+                    self.scaler.transform(x_cont_imputed),
+                    columns=continuous_cols,
+                    index=x_cont_imputed.index
+                )
+            feature_components.append(x_scaled)
+            feature_components.append(x_bin.astype(float))
+        else:
+            # Logistic path: split into continuous (scaled) + binned (ordinal) + binary
+            continuous_features = self.settings.CONTINUOUS_FEATURES
+            binned_features = self.settings.get_binned_features()
 
-            if self.settings.SCALE_CONTINUOUS:
-                if fit:
-                    self.scaler = StandardScaler()
-                    x_continuous_scaled = pd.DataFrame(
-                        self.scaler.fit_transform(x_continuous),
-                        columns=continuous_features,
-                        index=x_continuous.index
-                    )
-                    feature_components.append(x_continuous_scaled)
+            # Process continuous features (keep as-is, optionally scale)
+            if continuous_features:
+                x_continuous = x_cont_imputed[continuous_features]
+
+                if self.settings.SCALE_CONTINUOUS:
+                    if fit:
+                        self.scaler = StandardScaler()
+                        x_continuous_scaled = pd.DataFrame(
+                            self.scaler.fit_transform(x_continuous),
+                            columns=continuous_features,
+                            index=x_continuous.index
+                        )
+                        feature_components.append(x_continuous_scaled)
+                    else:
+                        if self.scaler is None:
+                            raise ValueError("Scaler must be provided when fit=False and SCALE_CONTINUOUS=True")
+                        x_continuous_scaled = pd.DataFrame(
+                            self.scaler.transform(x_continuous),
+                            columns=continuous_features,
+                            index=x_continuous.index
+                        )
+                        feature_components.append(x_continuous_scaled)
                 else:
-                    if self.scaler is None:
-                        raise ValueError("Scaler must be provided when fit=False and SCALE_CONTINUOUS=True")
-                    x_continuous_scaled = pd.DataFrame(
-                        self.scaler.transform(x_continuous),
-                        columns=continuous_features,
-                        index=x_continuous.index
-                    )
-                    feature_components.append(x_continuous_scaled)
-            else:
-                feature_components.append(x_continuous)
+                    feature_components.append(x_continuous)
 
-        # Process binned features with ordinal encoding
-        if binned_features:
-            x_to_bin = x_cont_imputed[binned_features]
+            # Process binned features with ordinal encoding
+            # Filter to cols available after imputation (imputer may not include all BINNED_FEATURES
+            # if new features were added after the last training run).
+            binned_features = [f for f in binned_features if f in x_cont_imputed.columns]
+            if binned_features:
+                x_to_bin = x_cont_imputed[binned_features]
 
-            if self.settings.BINNING_METHOD == 'quantile':
-                X_binned_df = self._apply_quantile_binning(x_to_bin, fit=fit)
-                feature_components.append(X_binned_df)
-            else:
-                # Use fixed bins (legacy)
-                X_binned_df = self._apply_fixed_binning(x_to_bin)
-                feature_components.append(X_binned_df)
+                if self.settings.BINNING_METHOD == 'quantile':
+                    X_binned_df = self._apply_quantile_binning(x_to_bin, fit=fit)
+                    feature_components.append(X_binned_df)
+                else:
+                    # Use fixed bins (legacy)
+                    X_binned_df = self._apply_fixed_binning(x_to_bin)
+                    feature_components.append(X_binned_df)
 
-        # Add binary features
-        feature_components.append(x_bin)
+            # Add binary features
+            feature_components.append(x_bin)
 
         # Combine all feature types in the same order as training
         X = pd.concat(feature_components, axis=1)

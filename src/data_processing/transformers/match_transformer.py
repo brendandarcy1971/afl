@@ -28,7 +28,14 @@ class MatchTransformer:
             return int(r)
         except ValueError:
             mapped = non_numeric_map.get(r, None)
-            return int(mapped) if mapped is not None else None
+            if mapped is not None:
+                return int(mapped)
+            # Handle "Round N" format
+            import re
+            m = re.match(r'^Round\s+(\d+)$', str(r).strip(), re.IGNORECASE)
+            if m:
+                return int(m.group(1))
+            return None
     
     def load_rid_map(self) -> Dict[int, int]:
         """Load round ID mapping from file."""
@@ -53,27 +60,47 @@ class MatchTransformer:
         
         return mdf
     
+    def load_fixture_mid_lookup(self) -> dict:
+        """Load fixture MID lookup keyed by (rid, home_team, away_team)."""
+        fixture_path = self.settings.DATA_DIR / "raw" / "2026_fixture_adjusted.json"
+        if not fixture_path.exists():
+            return {}
+        with open(fixture_path) as f:
+            fixture = json.load(f)
+        return {
+            (entry['rid'], entry['HomeTeam'], entry['AwayTeam']): entry['mid']
+            for entry in fixture
+        }
+
     def create_mid_mapping(self, df: pd.DataFrame) -> pd.DataFrame:
         """Create match ID mapping."""
         # Sort by date to assign game numbers
         df['date'] = pd.to_datetime(df['date'])
         df = df.sort_values('date')
-        
+
         # Create game number within each round
         df['game_num'] = df.groupby('rid')['date'].rank(method='first')
         df['game_num'] = df['game_num'].fillna(1).astype(int)
         df['mid_c'] = df['rid_c'] * 100 + df['game_num']
-        
-        # Create mapping
+
+        # Create mapping: sequential for historical, fixture-defined for 2026+
+        fixture_lookup = self.load_fixture_mid_lookup()
         unique_mids = df['mid_c'].dropna().unique()
         sorted_mids = sorted(unique_mids)
         midc_to_mid = {int(mid): i + 1 for i, mid in enumerate(sorted_mids)}
-        
+
+        # Override with fixture MIDs for 2026 rows
+        if fixture_lookup:
+            for _, row in df[df['year'] == 2026].iterrows():
+                key = (int(row['rid']), row['team_1_team_name'], row['team_2_team_name'])
+                if key in fixture_lookup and not pd.isna(row['mid_c']):
+                    midc_to_mid[int(row['mid_c'])] = fixture_lookup[key]
+
         # Save mapping
         mid_map_path = self.settings.PROCESSED_VERSION_DIR / "mid_map.json"
         with open(mid_map_path, "w") as f:
             json.dump(midc_to_mid, f)
-        
+
         self.mid_map = midc_to_mid
         return df
     

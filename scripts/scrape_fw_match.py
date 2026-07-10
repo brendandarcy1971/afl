@@ -25,7 +25,10 @@ FootyWire MID formula for 2026+: fw_mid = our_mid + 5368
 """
 
 import sys
+import warnings
 import argparse
+
+warnings.filterwarnings("ignore", category=FutureWarning, message=".*concatenation with empty or all-NA.*")
 import json
 import re
 import time
@@ -334,6 +337,12 @@ def merge_player_rows(basic_rows: list[dict], adv_rows: list[dict]) -> list[dict
     return merged
 
 
+def _normalise_round_num(round_num: str) -> str:
+    """Convert 'Round N' → 'N' to match historical CSV schema. Leaves 'Opening Round', finals etc. unchanged."""
+    m = re.match(r'^Round\s+(\d+)$', str(round_num).strip(), re.IGNORECASE)
+    return m.group(1) if m else round_num
+
+
 def build_perf_row(player_name: str, brow: dict, arow: dict,
                    team: str, opponent: str, year: int, round_name: str,
                    result: str, games_played: int) -> dict:
@@ -343,7 +352,7 @@ def build_perf_row(player_name: str, brow: dict, arow: dict,
     row["year"] = year
     row["games_played"] = games_played
     row["opponent"] = opponent
-    row["round"] = round_name
+    row["round"] = _normalise_round_num(round_name)
     row["result"] = result
     row["jersey_num"] = None
     row["brownlow_votes"] = 0
@@ -409,12 +418,13 @@ def scrape_match(our_mid: int, fixture_game: dict, players_dir: Path,
 
     if skip_existing and match_csv.exists():
         mdf = pd.read_csv(match_csv)
-        if ((mdf["round_num"].astype(str) == round_name) &
+        normalised_round = _normalise_round_num(round_name)
+        if ((mdf["round_num"].astype(str) == normalised_round) &
                 (mdf["team_1_team_name"] == home_team)).any():
-            print(f"  ⏭  {round_name} {home_team} vs {away_team} — already scraped")
+            pass  # already scraped — suppressed
             return False
 
-    print(f"  🌐 mid={our_mid} fw_mid={fw_mid}: {round_name} {home_team} vs {away_team}")
+    # per-game fetch — suppressed for cleaner output
 
     try:
         basic_soup = get_soup(f"{FW_BASE}?mid={fw_mid}")
@@ -554,13 +564,15 @@ def _append_player_row(player_name: str, perf_row: dict, year: int,
         for col in FW_EXTRA_COLS:
             if col not in existing.columns:
                 existing[col] = None
+        normalised_round = _normalise_round_num(round_name)
         already = ((existing["year"].astype(str) == str(year)) &
-                   (existing["round"].astype(str) == str(round_name)))
+                   (existing["round"].astype(str) == normalised_round))
         if already.any():
             if not overwrite:
                 return
             # Remove the old row and replace
             existing = existing[~already]
+        existing = existing.loc[:, existing.notna().any()]
         combined = pd.concat([existing, new_df], ignore_index=True)
         # Ensure column order matches extended schema
         combined = combined.reindex(columns=PERF_SCHEMA_EXTENDED)
@@ -604,6 +616,7 @@ def _append_lineup_row(team: str, year: int, date: str, round_name: str,
 def _append_match_row(round_num: str, venue: str, date: str, year: int,
                       team1: str, team2: str, scores: dict,
                       match_csv: Path, overwrite: bool = False) -> None:
+    round_num = _normalise_round_num(round_num)
     row = {
         "round_num": round_num,
         "venue": venue,
@@ -645,7 +658,6 @@ def _append_match_row(round_num: str, venue: str, date: str, year: int,
         combined = new_df
 
     combined.to_csv(match_csv, index=False)
-    print(f"  📝 Match row written to {match_csv.name}")
 
 
 # ── backfill ──────────────────────────────────────────────────────────────────

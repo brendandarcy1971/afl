@@ -1,23 +1,19 @@
 import React, { useState, useEffect } from 'react';
+import { Routes, Route, NavLink, useNavigate, Navigate } from 'react-router-dom';
 import './App.css';
-import RoundSelector from './components/RoundSelector';
-import MatchCard from './components/MatchCard';
-import RoundSummary from './components/RoundSummary';
 import Statistics from './components/Statistics';
 import AccuracyTrends from './components/AccuracyTrends';
 import About from './components/About';
 import NextRound from './components/NextRound';
 import Blog from './components/Blog';
-import Season2026 from './components/Season2026';
 import Rankings2026 from './components/Rankings2026';
+import PhaseSeason2026 from './components/PhaseSeason2026';
 
 function App() {
-  const [rounds, setRounds] = useState([]);
   const [stats, setStats] = useState(null);
-  const [selectedRoundIndex, setSelectedRoundIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [currentView, setCurrentView] = useState('nextround');
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetch('/predictions_data.json')
@@ -26,9 +22,7 @@ function App() {
         return response.json();
       })
       .then(data => {
-        setRounds(data.rounds);
         setStats(data.stats);
-        setSelectedRoundIndex(data.rounds.length - 1);
         setLoading(false);
       })
       .catch(err => {
@@ -53,8 +47,6 @@ function App() {
     );
   }
 
-  const selectedRoundData = rounds[selectedRoundIndex] || null;
-
   return (
     <div className="App">
       <header className="App-header">
@@ -65,54 +57,27 @@ function App() {
         </p>
 
         <nav className="view-tabs">
-          <button
-            className={`tab ${currentView === 'nextround' ? 'active' : ''}`}
-            onClick={() => setCurrentView('nextround')}
-          >
+          <NavLink className={({ isActive }) => `tab${isActive ? ' active' : ''}`} to="/" end>
             Next Round
-          </button>
-          <button
-            className={`tab ${currentView === 'season2026' ? 'active' : ''}`}
-            onClick={() => setCurrentView('season2026')}
-          >
+          </NavLink>
+          <NavLink className={({ isActive }) => `tab${isActive ? ' active' : ''}`} to="/season2026">
             Season 2026
-          </button>
-          <button
-            className={`tab ${currentView === 'rankings' ? 'active' : ''}`}
-            onClick={() => setCurrentView('rankings')}
-          >
-            Rankings
-          </button>
-          <button
-            className={`tab ${currentView === 'historical' ? 'active' : ''}`}
-            onClick={() => setCurrentView('historical')}
-          >
-            Historical
-          </button>
-          <button
-            className={`tab ${currentView === 'statistics' ? 'active' : ''}`}
-            onClick={() => setCurrentView('statistics')}
-          >
+          </NavLink>
+          <NavLink className={({ isActive }) => `tab${isActive ? ' active' : ''}`} to="/rankings">
+            Ladder
+          </NavLink>
+          <NavLink className={({ isActive }) => `tab${isActive ? ' active' : ''}`} to="/statistics">
             Statistics
-          </button>
-          <button
-            className={`tab ${currentView === 'trends' ? 'active' : ''}`}
-            onClick={() => setCurrentView('trends')}
-          >
+          </NavLink>
+          <NavLink className={({ isActive }) => `tab${isActive ? ' active' : ''}`} to="/trends">
             Trends
-          </button>
-          <button
-            className={`tab ${currentView === 'about' ? 'active' : ''}`}
-            onClick={() => setCurrentView('about')}
-          >
+          </NavLink>
+          <NavLink className={({ isActive }) => `tab${isActive ? ' active' : ''}`} to="/about">
             About
-          </button>
-          <button
-            className={`tab ${currentView === 'blog' ? 'active' : ''}`}
-            onClick={() => setCurrentView('blog')}
-          >
+          </NavLink>
+          <NavLink className={({ isActive }) => `tab${isActive ? ' active' : ''}`} to="/blog">
             Blog
-          </button>
+          </NavLink>
           <a
             className="tab coffee-link"
             href="https://buymeacoffee.com/footy_science"
@@ -125,57 +90,21 @@ function App() {
       </header>
 
       <main className="App-main">
-        {currentView === 'nextround' ? (
-          <NextRound />
-        ) : currentView === 'season2026' ? (
-          <Season2026 />
-        ) : currentView === 'rankings' ? (
-          <Rankings2026 />
-        ) : currentView === 'historical' ? (
-          <>
-            <RoundSelector
-              rounds={rounds}
-              selectedIndex={selectedRoundIndex}
-              onSelectRound={setSelectedRoundIndex}
-            />
-            {selectedRoundData ? (
-              <div className="round-content">
-                <div className="round-header">
-                  <h2>
-                    Round {selectedRoundData.round_num} - {selectedRoundData.year}
-                  </h2>
-                  <RoundSummary summary={selectedRoundData.summary} />
-                </div>
-                <div className="matches-grid">
-                  {selectedRoundData.matches.map(match => (
-                    <MatchCard key={match.mid} match={match} />
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <div className="round-content">
-                <div className="loading" style={{ minHeight: '400px' }}>
-                  Select a round to view predictions
-                </div>
-              </div>
-            )}
-          </>
-        ) : currentView === 'statistics' ? (
-          <Statistics stats={stats} />
-        ) : currentView === 'trends' ? (
-          <AccuracyTrends trends={stats?.accuracy_trends} />
-        ) : currentView === 'blog' ? (
-          <Blog />
-        ) : (
-          <About />
-        )}
+        <Routes>
+          <Route path="/" element={<NextRound />} />
+          <Route path="/season2026" element={<PhaseSeason2026 />} />
+          <Route path="/rankings" element={<Rankings2026 />} />
+          <Route path="/statistics" element={<Statistics stats={stats} />} />
+          <Route path="/trends" element={<AccuracyTrends trends={stats?.accuracy_trends} />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/blog/:slug" element={<Blog />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
       </main>
 
       <footer className="App-footer">
-        <p>
-          AFL Predictions Analysis Platform | (c) Footy Science |{' '}
-          {rounds.length} rounds available
-        </p>
+        <p>AFL Predictions Analysis Platform | (c) Footy Science</p>
       </footer>
     </div>
   );

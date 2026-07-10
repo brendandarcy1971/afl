@@ -40,6 +40,20 @@ class Settings:
     MAX_ITERATIONS = 5000  # tau_max: maximum training iterations
     CONFIDENCE_PERCENTILE = 0.2  # percentage of most confident predictions to use for gradient
 
+    # Phase NN model paths (separate from logistic model v1 artifacts)
+    PHASE_MODEL_DIR = PROCESSED_DATA_DIR / "v2"
+
+    # Phase NN hyperparameters
+    PHASE_NN_HIDDEN_DIM = 32
+    PHASE_NN_N_LAYERS = 3
+    PHASE_NN_FUSION_DIM = 16
+    PHASE_NN_DROPOUT = 0.211
+    PHASE_NN_LR = 6.57e-4
+    PHASE_NN_WEIGHT_DECAY = 5.8e-5
+    PHASE_NN_MAX_EPOCHS = 500
+    PHASE_NN_BCE_LAMBDA = 0.303
+    PHASE_NN_EARLY_STOPPING_PATIENCE = 20
+
     # Calibration settings
     ENABLE_CALIBRATION = True  # Master switch for probability calibration
     CALIBRATION_METHOD = 'isotonic'  # Options: 'platt', 'isotonic', 'both'
@@ -53,7 +67,7 @@ class Settings:
     CV_CONFIDENCE_LEVEL = 0.95
     
     # Processing settings
-    MIN_YEAR_FILTER = 2012
+    MIN_YEAR_FILTER = 2016
     MAX_GAMES_INEXPERIENCE = 50
     ROLLING_WINDOW = 20
     
@@ -76,18 +90,22 @@ class Settings:
     ]
 
     BINNED_FEATURES = [
-        'net_fantasy6',      # Performance metrics work better as continuous
-        'net_disposal6',     # Smooth linear relationships expected
-        'net_inexperience',     # Threshold effects (rookies vs veterans)
-        'net_team_won',         # Natural breakpoints (0,1,2,3+ wins)
-        'net_team_margin',      # Good/bad form thresholds
-        'net_team_more_shots',  # Count-based with clear levels
+        'net_fantasy6',          # Performance metrics work better as continuous
+        'net_disposal6',         # Smooth linear relationships expected
+        'net_inexperience',      # Threshold effects (rookies vs veterans)
+        'net_team_won',          # Natural breakpoints (0,1,2,3+ wins)
+        'net_team_margin',       # Good/bad form thresholds
+        'net_team_more_shots',   # Count-based with clear levels
         'net_team_shot_margin',  # Performance tier effects
-        'net_advantage_count',  # Count of metrics favoring home team
-        'net_mg6',              # Ball movement differential
-        'net_si6',              # Score involvement differential
-        'net_to6',              # Turnover differential (inverted signal)
-        'net_ed6',              # Effective disposal differential
+        'net_advantage_count',   # Count of metrics favoring home team
+        'net_mg6',               # Ball movement differential
+        'net_si6',               # Score involvement differential
+        'net_to6',               # Turnover differential (inverted signal)
+        'net_ed6',               # Effective disposal differential
+        'net_cp6',               # Contested possession differential
+        'net_cl6',               # Clearance differential
+        'net_i50_6',             # Inside 50 entry differential
+        'net_r50_6',             # Rebound 50 differential
     ]
 
     # Add z-score features to binning if enabled

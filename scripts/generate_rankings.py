@@ -22,7 +22,6 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).parent.parent))
 
 from config import Settings
-from scripts.utils.simple_prediction_pipeline import SimplePredictionPipeline
 
 PROJECT_ROOT = Path(__file__).parent.parent
 FIXTURE_PATH = PROJECT_ROOT / "data" / "raw" / "2026_fixture_adjusted.json"
@@ -160,16 +159,28 @@ def get_remaining_fixture(fixture: list[dict], mdf: pd.DataFrame, year: int = 20
     return remaining
 
 
-def predict_remaining_games(remaining: list[dict], pipeline: SimplePredictionPipeline, settings: Settings) -> list[dict]:
+def predict_remaining_games(remaining: list[dict]) -> list[dict]:
     """
-    Run model predictions for all remaining fixture games.
+    Run Phase NN predictions for all remaining fixture games.
     Returns list of dicts with home_team, away_team, home_win_prob.
     """
     if not remaining:
         return []
 
-    # Group by rid so we call pipeline.predict_matches per round
     from collections import defaultdict
+    from scripts.generate_phase_web_data import PhaseWebDataGenerator
+    from src.data_processing.feature_engineering.team_features import TeamFeatureEngineer
+
+    try:
+        generator = PhaseWebDataGenerator()
+    except Exception as e:
+        print(f"  Warning: could not load Phase NN — falling back to 0.5: {e}")
+        return [
+            {"mid": g["mid"], "rid": g["rid"], "round_name": g["RoundName"],
+             "home_team": g["HomeTeam"], "away_team": g["AwayTeam"], "home_win_prob": 0.5}
+            for g in remaining
+        ]
+
     by_rid = defaultdict(list)
     rid_to_name = {}
     for g in remaining:
@@ -182,30 +193,29 @@ def predict_remaining_games(remaining: list[dict], pipeline: SimplePredictionPip
         games = by_rid[rid]
         round_name = rid_to_name[rid]
         matches = [(g["HomeTeam"], g["AwayTeam"], g["Location"]) for g in games]
-        mid_map = {(g["HomeTeam"], g["AwayTeam"]): g["mid"] for g in games}
 
         try:
-            pipeline.feature_engineer._prediction_round_name = round_name
-            result = pipeline.predict_matches(
-                matches=matches,
+            feature_engineer = TeamFeatureEngineer()
+            feature_engineer._prediction_round_name = round_name
+            features_df = feature_engineer.engineer_prediction_features(
                 target_round=rid,
-                save_report=False,
-                round_name=round_name,
+                suggested_matches=matches,
+                save=False,
             )
-            preds = result["predictions"]
-            for _, row in preds.iterrows():
-                mid = mid_map.get((row["home_team"], row["away_team"]))
+            X = generator._prepare_X(features_df)
+
+            for i, g in enumerate(games):
+                win_prob, _, _, _ = generator._predict_match(X[i])
                 results.append({
-                    "mid": mid,
+                    "mid": g["mid"],
                     "rid": rid,
                     "round_name": round_name,
-                    "home_team": row["home_team"],
-                    "away_team": row["away_team"],
-                    "home_win_prob": float(row["home_win_prob"]),
+                    "home_team": g["HomeTeam"],
+                    "away_team": g["AwayTeam"],
+                    "home_win_prob": float(win_prob),
                 })
         except Exception as e:
             print(f"  Warning: could not predict {round_name} (rid={rid}): {e}")
-            # Fall back to 0.5 for all games in this round
             for g in games:
                 results.append({
                     "mid": g["mid"],
@@ -332,9 +342,8 @@ def main():
     remaining = get_remaining_fixture(fixture, mdf)
     print(f"  {len(remaining)} games remaining")
 
-    print("Predicting remaining games...")
-    pipeline = SimplePredictionPipeline()
-    predicted_games = predict_remaining_games(remaining, pipeline, settings)
+    print("Predicting remaining games with Phase NN...")
+    predicted_games = predict_remaining_games(remaining)
 
     # Expected additional wins per team
     expected_extra_wins = {t: 0.0 for t in ALL_TEAMS}
@@ -377,10 +386,15 @@ def main():
             "recent_form": form[team],
         })
 
-    # Sort by predicted_total_wins desc (model ranking), then actual points, then percentage
-    teams_out.sort(key=lambda x: (x["predicted_total_wins"], x["points"], x["percentage"] or 0), reverse=True)
+    # Assign actual ladder position by real points then percentage
+    teams_out.sort(key=lambda x: (x["points"], x["percentage"] or 0), reverse=True)
     for i, t in enumerate(teams_out):
         t["ladder_position"] = i + 1
+
+    # Assign predicted ladder position by predicted_total_wins then actual points then percentage
+    pred_sorted = sorted(teams_out, key=lambda x: (x["predicted_total_wins"], x["points"], x["percentage"] or 0), reverse=True)
+    for i, t in enumerate(pred_sorted):
+        t["predicted_ladder_position"] = i + 1
 
     output = {
         "season": 2026,

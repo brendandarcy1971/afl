@@ -92,7 +92,8 @@ class TeamFeatureEngineer:
     def aggregate_lineup_features(self, ldf: pd.DataFrame, pldf: pd.DataFrame) -> pd.DataFrame:
         """Aggregate player features to team level."""
         # Merge lineup with player features
-        agg_cols = ['fantasy6', 'disposal6', 'inexperience', 'mg6', 'si6', 'to6', 'ed6']
+        agg_cols = ['fantasy6', 'disposal6', 'inexperience', 'mg6', 'si6', 'to6', 'ed6',
+                    'cp6', 'cl6', 'i50_6', 'r50_6']
         agg_cols = [c for c in agg_cols if c in pldf.columns]
         agg_stats = (
             pldf.groupby(['team', 'rid'])[agg_cols]
@@ -160,7 +161,8 @@ class TeamFeatureEngineer:
         # Calculate differentials
         diff_columns = ['fantasy6', 'disposal6', 'inexperience', 'team_won',
                        'team_margin', 'team_more_shots', 'team_shot_margin',
-                       'mg6', 'si6', 'to6', 'ed6']
+                       'mg6', 'si6', 'to6', 'ed6',
+                       'cp6', 'cl6', 'i50_6', 'r50_6']
         # Only diff columns that exist (new FW cols may be absent in very old data)
         diff_columns = [c for c in diff_columns if f'{c}_home' in xdf.columns]
 
@@ -172,7 +174,8 @@ class TeamFeatureEngineer:
 
         # Metrics to count (exclude inexperience as it's inverse; to6 is also inverted)
         count_metrics = ['fantasy6', 'disposal6', 'team_won', 'team_margin',
-                         'team_more_shots', 'team_shot_margin', 'mg6', 'si6', 'ed6']
+                         'team_more_shots', 'team_shot_margin', 'mg6', 'si6', 'ed6',
+                         'cp6', 'cl6', 'i50_6', 'r50_6']
         count_metrics = [m for m in count_metrics if f'net_{m}' in xdf.columns]
 
         advantage_counts = []
@@ -232,7 +235,8 @@ class TeamFeatureEngineer:
         base_metrics = [
             'fantasy6', 'disposal6', 'inexperience',
             'team_won', 'team_margin', 'team_more_shots', 'team_shot_margin',
-            'mg6', 'si6', 'to6', 'ed6'
+            'mg6', 'si6', 'to6', 'ed6',
+            'cp6', 'cl6', 'i50_6', 'r50_6'
         ]
         base_metrics = [m for m in base_metrics if f'{m}_home' in xdf.columns]
 
@@ -306,7 +310,8 @@ class TeamFeatureEngineer:
         base_metrics = [
             'fantasy6', 'disposal6', 'inexperience',
             'team_won', 'team_margin', 'team_more_shots', 'team_shot_margin',
-            'mg6', 'si6', 'to6', 'ed6'
+            'mg6', 'si6', 'to6', 'ed6',
+            'cp6', 'cl6', 'i50_6', 'r50_6'
         ]
 
         # Get latest round from historical data
@@ -482,12 +487,13 @@ class TeamFeatureEngineer:
             fallback_stats_list = []
             for team in teams_in_matches:
                 team_rounds = pldf_lagged[pldf_lagged['team'] == team]['rid'].unique()
-                team_rounds = sorted([r for r in team_rounds if r <= data_round], reverse=True)
+                team_rounds = sorted([r for r in team_rounds if pd.notna(r) and r <= data_round], reverse=True)
 
                 if team_rounds:
                     most_recent_round = team_rounds[0]
                     _stat_cols = [c for c in ['fantasy6', 'disposal6', 'inexperience',
-                                              'mg6', 'si6', 'to6', 'ed6']
+                                              'mg6', 'si6', 'to6', 'ed6',
+                                              'cp6', 'cl6', 'i50_6', 'r50_6']
                                   if c in pldf_lagged.columns]
                     team_stats = (
                         pldf_lagged[
@@ -542,7 +548,8 @@ class TeamFeatureEngineer:
                 # Aggregate stats for selected players only (per-player average)
                 n = len(selected_pldf)
                 _stat_cols = [c for c in ['fantasy6', 'disposal6', 'inexperience',
-                                          'mg6', 'si6', 'to6', 'ed6']
+                                          'mg6', 'si6', 'to6', 'ed6',
+                                          'cp6', 'cl6', 'i50_6', 'r50_6']
                               if c in selected_pldf.columns]
                 team_stats = {'team': team}
                 for c in _stat_cols:
@@ -575,7 +582,7 @@ class TeamFeatureEngineer:
                 for team in teams_without_lineups:
                     # Get all rounds for this team up to data_round, sorted descending
                     team_rounds = pldf_lagged[pldf_lagged['team'] == team]['rid'].unique()
-                    team_rounds = sorted([r for r in team_rounds if r <= data_round], reverse=True)
+                    team_rounds = sorted([r for r in team_rounds if pd.notna(r) and r <= data_round], reverse=True)
 
                     if team_rounds:
                         most_recent_round = team_rounds[0]
@@ -656,7 +663,7 @@ class TeamFeatureEngineer:
                         'inexperience': team_row['inexperience'],
                     }
                     # Carry forward new FW stats unchanged (no adjustment needed)
-                    for c in ['mg6', 'si6', 'to6', 'ed6']:
+                    for c in ['mg6', 'si6', 'to6', 'ed6', 'cp6', 'cl6', 'i50_6', 'r50_6']:
                         if c in team_row.index:
                             adj[c] = team_row[c]
                     adjusted_teams.append(adj)
@@ -711,10 +718,14 @@ class TeamFeatureEngineer:
             def _stat(s, key):
                 return s[key] if key in s.index else 0.0
 
-            net_mg6 = _stat(home_stats, 'mg6') - _stat(away_stats, 'mg6')
-            net_si6 = _stat(home_stats, 'si6') - _stat(away_stats, 'si6')
-            net_to6 = _stat(home_stats, 'to6') - _stat(away_stats, 'to6')
-            net_ed6 = _stat(home_stats, 'ed6') - _stat(away_stats, 'ed6')
+            net_mg6  = _stat(home_stats, 'mg6')   - _stat(away_stats, 'mg6')
+            net_si6  = _stat(home_stats, 'si6')   - _stat(away_stats, 'si6')
+            net_to6  = _stat(home_stats, 'to6')   - _stat(away_stats, 'to6')
+            net_ed6  = _stat(home_stats, 'ed6')   - _stat(away_stats, 'ed6')
+            net_cp6  = _stat(home_stats, 'cp6')   - _stat(away_stats, 'cp6')
+            net_cl6  = _stat(home_stats, 'cl6')   - _stat(away_stats, 'cl6')
+            net_i50_6 = _stat(home_stats, 'i50_6') - _stat(away_stats, 'i50_6')
+            net_r50_6 = _stat(home_stats, 'r50_6') - _stat(away_stats, 'r50_6')
 
             # Calculate advantage count: how many metrics favor home team
             # Exclude net_inexperience (lower is better); to6 is also inverted
@@ -750,6 +761,18 @@ class TeamFeatureEngineer:
             if net_to6 > 0: advantage_count -= 1
             elif net_to6 < 0: advantage_count += 1
 
+            if net_cp6 > 0: advantage_count += 1
+            elif net_cp6 < 0: advantage_count -= 1
+
+            if net_cl6 > 0: advantage_count += 1
+            elif net_cl6 < 0: advantage_count -= 1
+
+            if net_i50_6 > 0: advantage_count += 1
+            elif net_i50_6 < 0: advantage_count -= 1
+
+            if net_r50_6 > 0: advantage_count += 1
+            elif net_r50_6 < 0: advantage_count -= 1
+
             # Create synthetic match ID for this prediction
             synthetic_mid = target_round * 1000 + match_id
 
@@ -771,6 +794,10 @@ class TeamFeatureEngineer:
                 'net_si6': net_si6,
                 'net_to6': net_to6,
                 'net_ed6': net_ed6,
+                'net_cp6': net_cp6,
+                'net_cl6': net_cl6,
+                'net_i50_6': net_i50_6,
+                'net_r50_6': net_r50_6,
                 'away_team_travel': away_team_travel,
                 'net_advantage_count': advantage_count,
                 # Raw home/away values for z-score calculation
@@ -796,6 +823,14 @@ class TeamFeatureEngineer:
                 'to6_away': _stat(away_stats, 'to6'),
                 'ed6_home': _stat(home_stats, 'ed6'),
                 'ed6_away': _stat(away_stats, 'ed6'),
+                'cp6_home': _stat(home_stats, 'cp6'),
+                'cp6_away': _stat(away_stats, 'cp6'),
+                'cl6_home': _stat(home_stats, 'cl6'),
+                'cl6_away': _stat(away_stats, 'cl6'),
+                'i50_6_home': _stat(home_stats, 'i50_6'),
+                'i50_6_away': _stat(away_stats, 'i50_6'),
+                'r50_6_home': _stat(home_stats, 'r50_6'),
+                'r50_6_away': _stat(away_stats, 'r50_6'),
             }
             prediction_rows.append(row)
         

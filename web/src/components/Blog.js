@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import './Blog.css';
 
 const WP_API = 'https://cms.footyscience.com/wp-json/wp/v2';
@@ -117,10 +118,11 @@ function CommentSection({ postId }) {
 }
 
 function Blog() {
+  const { slug } = useParams();
+  const navigate = useNavigate();
   const [posts, setPosts] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [expandedSlug, setExpandedSlug] = useState(null);
   const [activeTag, setActiveTag] = useState('All');
 
   useEffect(() => {
@@ -163,8 +165,12 @@ function Blog() {
   const allTags = ['All', ...Array.from(new Set(posts.flatMap(p => p.tags)))];
   const filtered = activeTag === 'All' ? posts : posts.filter(p => p.tags.includes(activeTag));
 
-  const togglePost = (slug) => {
-    setExpandedSlug(prev => prev === slug ? null : slug);
+  const togglePost = (postSlug) => {
+    if (slug === postSlug) {
+      navigate('/blog');
+    } else {
+      navigate(`/blog/${postSlug}`);
+    }
   };
 
   const formatDate = (dateStr) => {
@@ -205,7 +211,7 @@ function Blog() {
                 <div className="blog-post-title-row">
                   <h2 className="blog-post-title">{post.title}</h2>
                   <span className="blog-expand-icon">
-                    {expandedSlug === post.slug ? '▲' : '▼'}
+                    {slug === post.slug ? '▲' : '▼'}
                   </span>
                 </div>
                 <div className="blog-post-meta">
@@ -216,12 +222,12 @@ function Blog() {
                     ))}
                   </div>
                 </div>
-                {expandedSlug !== post.slug && (
+                {slug !== post.slug && (
                   <p className="blog-post-excerpt">{post.excerpt}</p>
                 )}
               </div>
 
-              {expandedSlug === post.slug && (
+              {slug === post.slug && (
                 <>
                   <div
                     className="blog-post-body"

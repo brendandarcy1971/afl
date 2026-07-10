@@ -157,7 +157,9 @@ class PlayerTransformer:
                 .transform(lambda s: s.shift(1).rolling(window, min_periods=1).sum())
             )
             for col, out in [('metres_gained', 'mg6'), ('score_involvements', 'si6'),
-                             ('turnovers', 'to6'), ('effective_disposals', 'ed6')]:
+                             ('turnovers', 'to6'), ('effective_disposals', 'ed6'),
+                             ('contested_possessions', 'cp6'), ('clearances', 'cl6'),
+                             ('inside_50s', 'i50_6'), ('rebound_50s', 'r50_6')]:
                 if col in df.columns:
                     df[out] = (
                         df.groupby('player_name')[col]
@@ -176,7 +178,9 @@ class PlayerTransformer:
                 .transform(lambda s: s.rolling(window, min_periods=1).sum())
             )
             for col, out in [('metres_gained', 'mg6'), ('score_involvements', 'si6'),
-                             ('turnovers', 'to6'), ('effective_disposals', 'ed6')]:
+                             ('turnovers', 'to6'), ('effective_disposals', 'ed6'),
+                             ('contested_possessions', 'cp6'), ('clearances', 'cl6'),
+                             ('inside_50s', 'i50_6'), ('rebound_50s', 'r50_6')]:
                 if col in df.columns:
                     df[out] = (
                         df.groupby('player_name')[col]
@@ -258,7 +262,9 @@ class PlayerTransformer:
             .transform(lambda s: s.rolling(window, min_periods=1).sum())
         )
         for col, out in [('metres_gained', 'mg6'), ('score_involvements', 'si6'),
-                         ('turnovers', 'to6'), ('effective_disposals', 'ed6')]:
+                         ('turnovers', 'to6'), ('effective_disposals', 'ed6'),
+                         ('contested_possessions', 'cp6'), ('clearances', 'cl6'),
+                         ('inside_50s', 'i50_6'), ('rebound_50s', 'r50_6')]:
             if col in df.columns:
                 df[out] = (
                     df.groupby('player_name')[col]

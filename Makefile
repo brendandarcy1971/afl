@@ -1,4 +1,4 @@
-.PHONY: help setup scrape scrape-fw update process merge-fw train train-fast clean test all report site predict blog lineups breakdown predict-round predict-deep predict-compare deploy push results rankings
+.PHONY: help setup scrape scrape-fw update process merge-fw train train-fast train-phase train-phase-fast predict-phase predict-phase-season clean test all report report-phase retrain-phase tune-phase site predict blog lineups breakdown predict-round predict-deep predict-compare deploy push results rankings
 
 ROUND ?= $(shell python3 scripts/next_round_name.py)
 
@@ -22,7 +22,9 @@ help:
 	@echo "  make validate       - Validate data processing only"
 	@echo "  make clean          - Clean processed data"
 	@echo "  make all            - Run complete pipeline"
-	@echo "  make report         - Generate detailed model report"
+	@echo "  make report         - Generate detailed model report (logistic)"
+	@echo "  make report-phase   - Generate Phase NN model report"
+	@echo "  make retrain-phase  - Retrain Phase NN (no CV) + generate report"
 	@echo "  make breakdown ROUND='Opening Round' MATCH='Sydney vs Carlton' - Detailed match breakdown"
 	@echo "  make results                 - Update all season results → deploy"
 	@echo "  make results RESULTS_ROUND='Opening Round' - Update one round → deploy"
@@ -47,6 +49,20 @@ train:
 train-fast:
 	python3 scripts/utils/training_pipeline.py --no-grid-search --no-cv
 
+train-phase:
+	python3 pipelines/train_phase_nn.py
+
+train-phase-fast:
+	python3 pipelines/train_phase_nn.py --no-cv
+
+predict-phase:
+	@echo "Generating Phase NN predictions for: $(ROUND)"
+	python3 scripts/generate_phase_web_data.py --round "$(ROUND)"
+
+predict-phase-season:
+	@echo "Generating Phase NN predictions for full 2026 season..."
+	python3 scripts/generate_phase_web_data.py --season 2026
+
 test:
 	python -m pytest tests/
 
@@ -58,7 +74,7 @@ all: setup process train
 	@echo "Complete pipeline finished!"
 
 scrape-fw:
-ifdef ROUND
+ifeq ($(origin ROUND),command line)
 	@echo "Scraping FootyWire results for: $(ROUND)"
 	python3 scripts/scrape_fw_match.py --round "$(ROUND)"
 else
@@ -84,6 +100,10 @@ blog:
 predict:
 	@echo "Predicting next round: $(ROUND)"
 	python3 scripts/generate_web_data.py --round "$(ROUND)"
+	@echo "Generating Phase NN predictions for: $(ROUND)"
+	python3 scripts/generate_phase_web_data.py --round "$(ROUND)"
+	@echo "Generating Phase NN season predictions..."
+	python3 scripts/generate_phase_web_data.py --season 2026
 
 results:
 ifdef RESULTS_ROUND
@@ -115,6 +135,19 @@ report:
 	@echo "Generating detailed model report..."
 	python3 scripts/report.py --reports-only
 
+report-phase:
+	@echo "Generating Phase NN model report..."
+	python3 scripts/phase_model_report.py --save
+
+retrain-phase:
+	@echo "Retraining Phase NN (no CV) and generating report..."
+	python3 pipelines/train_phase_nn.py --no-cv
+	python3 scripts/phase_model_report.py --save
+
+tune-phase:
+	@echo "Hyperparameter search for Phase NN (Optuna, 50 trials)..."
+	python3 pipelines/tune_phase_optuna.py --trials 50
+
 # Prediction pipelines
 predict-round:
 	@echo "🏈 Generating Round 20 prediction summary..."
@@ -139,7 +172,7 @@ deploy: predict
 	rsync -avz --delete -e "ssh -i $(LIGHTSAIL_KEY)" web/build/ $(LIGHTSAIL_HOST):$(REMOTE_DIR)/
 	@echo "Deploy complete. https://www.footyscience.com"
 
-push:
+push: rankings
 	@echo "Pushing existing build to footyscience.com..."
 	rsync -avz --delete -e "ssh -i $(LIGHTSAIL_KEY)" web/build/ $(LIGHTSAIL_HOST):$(REMOTE_DIR)/
 	@echo "Push complete. https://www.footyscience.com"

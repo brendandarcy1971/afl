@@ -33,7 +33,7 @@ function Rankings2026() {
     return (
       <div className="rankings-container">
         <div className="season-empty">
-          <h2>Rankings 2026</h2>
+          <h2>Current &amp; Predicted Ladder 2026</h2>
           <p>No rankings data yet. Run <code>make rankings</code> to generate.</p>
         </div>
       </div>
@@ -43,14 +43,13 @@ function Rankings2026() {
   const sorted = [...data.teams].sort((a, b) => {
     if (sortBy === 'predicted_total_wins') return b.predicted_total_wins - a.predicted_total_wins;
     if (sortBy === 'finals_probability') return (b.finals_probability ?? 0) - (a.finals_probability ?? 0);
-    if (sortBy === 'strength_margin') return b.strength_margin - a.strength_margin;
     return a.ladder_position - b.ladder_position;
   });
 
   return (
     <div className="rankings-container">
       <div className="season-header">
-        <h2>Rankings 2026</h2>
+        <h2>Current &amp; Predicted Ladder 2026</h2>
         <p className="season-subtitle">
           After {data.current_round} · Model predictions for remaining {data.teams[0]?.predicted_total_wins != null ? 'season' : ''}
           {data.simulations > 0 ? ` · Finals % from ${data.simulations.toLocaleString()} simulations` : ''}
@@ -60,10 +59,9 @@ function Rankings2026() {
       <div className="rankings-sort-bar">
         <span className="rankings-sort-label">Sort by:</span>
         {[
-          { key: 'ladder_position', label: 'Ladder' },
+          { key: 'ladder_position', label: 'Current ladder' },
           { key: 'predicted_total_wins', label: 'Predicted wins' },
           { key: 'finals_probability', label: 'Finals %' },
-          { key: 'strength_margin', label: 'Avg margin' },
         ].map(opt => (
           <button
             key={opt.key}
@@ -86,8 +84,8 @@ function Rankings2026() {
               <th className="col-num">Pts</th>
               <th className="col-num">Pct</th>
               <th className="col-num col-highlight">Pred W</th>
+              <th className="col-num col-highlight">Pred #</th>
               <th className="col-num col-highlight">Finals %</th>
-              <th className="col-num">Avg margin</th>
               <th className="col-form">Form</th>
             </tr>
           </thead>
@@ -117,16 +115,16 @@ function Rankings2026() {
                       <strong>{team.predicted_total_wins}</strong>
                     </td>
                     <td className="col-num col-highlight">
+                      <span className={`pos-num ${team.predicted_ladder_position <= 8 ? 'pos-finals' : ''}`}>
+                        {team.predicted_ladder_position}
+                      </span>
+                    </td>
+                    <td className="col-num col-highlight">
                       {team.finals_probability != null
                         ? <span className={`finals-prob ${team.finals_probability >= 0.5 ? 'prob-high' : team.finals_probability >= 0.2 ? 'prob-mid' : 'prob-low'}`}>
                             {(team.finals_probability * 100).toFixed(0)}%
                           </span>
                         : '—'}
-                    </td>
-                    <td className="col-num">
-                      <span className={`strength ${team.strength_margin > 0 ? 'strength-pos' : team.strength_margin < 0 ? 'strength-neg' : ''}`}>
-                        {team.strength_margin > 0 ? '+' : ''}{team.strength_margin}
-                      </span>
                     </td>
                     <td className="col-form">
                       <div className="form-badges">
@@ -149,9 +147,8 @@ function Rankings2026() {
       </div>
 
       <p className="rankings-footer">
-        Avg margin = weighted rolling average winning margin (last 20 games, recent games weighted higher) ·
-        Pred W = actual wins + expected wins from remaining fixture ·
-        Finals % = top-8 finish probability from Monte Carlo simulation
+        Pred W = actual wins + Phase Model expected wins from remaining fixture ·
+        Pred # = predicted ladder position · Finals % = top-8 finish probability from Monte Carlo simulation
       </p>
     </div>
   );
