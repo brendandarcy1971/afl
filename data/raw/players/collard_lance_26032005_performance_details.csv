@@ -1,0 +1,16 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played
+St Kilda,2024,1↑,Geelong,2,L,4,,,,,,,,,,,,,1,,,1,,,,,,,31
+St Kilda,2024,2,Fremantle,11,L,4,3,1,1,4,,,,1,,,,3,,1,,2,2,,,,,,41
+St Kilda,2024,3↓,Melbourne,12,L,4,2,1,1,3,,,,,,,,2,,1,,2,1,,,,,,38
+St Kilda,2025,4,Geelong,3,W,4,3,,3,6,2,,,3,,3,,3,,2,,3,3,,,1,,,67
+St Kilda,2025,5,Richmond,4,W,4,7,3,5,12,2,2,,2,1,1,1,2,1,,,3,9,,2,1,1,2,63
+St Kilda,2025,6,Port Adelaide,5,W,4,8,1,1,9,1,2,,5,,4,,2,1,1,,6,3,1,1,,,2,66
+St Kilda,2025,7↓,Greater Western Sydney,6,L,4,1,1,2,3,,,,,,,,1,,,,2,2,,1,1,,,36
+St Kilda,2025,8,Western Bulldogs,7,L,4,3,,5,8,,,,,,1,,1,,,,3,6,,,,1,,74
+St Kilda,2025,9,Brisbane Lions,8,L,4,5,1,1,6,,,,2,,2,,1,,,,4,2,,,,,1,74
+St Kilda,2025,10,Fremantle,9,W,4,4,1,2,6,1,1,,3,,2,1,4,,2,,4,3,,,1,,,60
+St Kilda,2025,11↑,Carlton,10,L,4,,,,,,,,,,,,,,,,,,,,,,,13
+St Kilda,2025,12,West Coast,11,L,4,3,4,3,6,,,,,,1,,1,,,,1,5,,1,,,,54
+St Kilda,2025,13↓,Melbourne,21,W,4,,,1,1,,,,,,1,,,,,,1,,,,1,,,19
+St Kilda,2025,14↑,Essendon,24,W,4,3,,1,4,,1,,3,1,,,1,,1,,1,3,,,,,,29
+St Kilda,2025,15,Greater Western Sydney,25,L,4,2,2,2,4,2,,,2,,,,,1,,,1,2,,1,,,,61

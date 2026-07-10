@@ -1,0 +1,5 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
+Richmond,2026,1,Melbourne,7,L,,7,3,6,13,1,1,0,3,0,5,5,2,0,1,0,8,5,1,2,0,0,1,72.0,11,84.6,5,274,2,0,1,80
+Richmond,2026,3,West Coast,8,W,,11,1,12,23,0,0,0,6,1,6,2,5,2,0,0,7,17,0,0,1,0,1,75.0,15,65.2,4,304,9,3,0,80
+Richmond,2026,3,Adelaide,9,L,,4,1,4,8,1,0,0,0,1,0,0,1,0,0,0,2,5,0,0,0,0,0,73.0,7,87.5,2,74,1,1,0,32
+Richmond,2026,4,St Kilda,10,L,,5,2,8,13,0,0,0,1,0,3,2,3,0,2,0,2,12,0,0,2,0,1,69.0,11,84.6,4,104,2,0,0,40

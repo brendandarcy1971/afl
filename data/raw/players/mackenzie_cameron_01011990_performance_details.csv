@@ -1,0 +1,9 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
+Hawthorn,2026,5,Essendon,1,W,,13,6,8,21,0,1,0,5,1,1,5,1,1,0,0,6,15,0,0,1,0,0,74.0,15,71.4,8,132,2,0,1,85
+Hawthorn,2026,6,Sydney,2,W,,8,1,9,17,1,0,0,6,1,4,5,1,1,1,0,8,9,0,0,1,0,1,64.0,12,70.6,5,255,1,0,1,82
+Hawthorn,2026,3,Western Bulldogs,5,W,,9,3,8,17,0,1,0,4,0,1,3,2,2,1,0,6,12,0,0,0,0,1,71.0,7,41.2,3,152,2,1,2,58
+Hawthorn,2026,4,Port Adelaide,6,W,,5,3,9,14,0,0,0,3,1,3,2,0,0,0,0,6,9,0,0,1,0,1,57.0,12,85.7,5,181,0,1,0,62
+Hawthorn,2026,5,Gold Coast,7,W,,11,1,11,22,0,0,0,4,0,2,3,6,2,3,0,9,14,0,0,0,0,0,72.0,14,63.6,7,155,5,2,0,61
+Hawthorn,2026,7,Collingwood,8,D,,12,6,12,24,0,0,0,3,0,5,3,3,0,0,0,6,18,0,0,0,0,0,75.0,21,87.5,6,356,1,1,2,80
+Hawthorn,2026,7,Fremantle,9,L,,10,2,10,20,0,0,0,2,0,2,2,2,1,1,0,6,15,0,0,2,0,1,72.0,17,85.0,4,339,3,0,0,74
+Hawthorn,2026,8,Melbourne,10,L,,14,4,9,23,0,0,0,3,1,4,4,3,1,2,0,7,15,0,0,0,1,0,79.0,16,69.6,4,371,5,2,0,69

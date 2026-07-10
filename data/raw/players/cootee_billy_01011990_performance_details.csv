@@ -1,0 +1,5 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
+Sydney,2026,1,Western Bulldogs,7,W,,4,3,4,8,1,1,0,2,0,1,1,4,0,2,0,3,6,0,1,1,0,0,65.0,6,75.0,3,122,3,0,1,23
+Sydney,2026,3,Melbourne,8,W,,5,1,6,11,0,0,0,2,0,4,4,1,1,0,0,4,6,0,0,0,1,0,56.0,7,63.6,4,123,1,1,0,36
+Sydney,2026,3,North Melbourne,9,W,,5,2,5,10,1,0,0,4,0,3,0,3,0,1,0,1,10,0,1,2,1,1,77.0,7,70.0,4,209,3,0,3,53
+Sydney,2026,4,Collingwood,10,W,,2,2,2,4,0,1,0,7,0,0,0,1,1,1,0,2,2,0,1,0,0,0,58.0,2,50.0,2,-1,1,2,4,32

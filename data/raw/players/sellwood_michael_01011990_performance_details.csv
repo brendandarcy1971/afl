@@ -1,0 +1,11 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
+Western Bulldogs,2026,1,Brisbane Lions,Opening Round,W,,5,2,5,10,0,0,0,7,3,0,0,0,2,0,0,4,7,0,0,4,0,0,83.0,,,,,,,,
+Western Bulldogs,2026,6,Greater Western Sydney,1,W,,6,7,3,9,0,0,0,0,2,0,0,3,0,2,0,3,6,1,0,2,0,0,79.0,8.0,88.9,1.0,71.0,0.0,4.0,0.0,38.0
+Western Bulldogs,2026,7,Adelaide,2,W,,12,6,4,16,0,0,0,0,5,1,0,3,2,0,0,6,9,0,0,2,0,0,76.0,11.0,68.8,1.0,283.0,6.0,8.0,0.0,61.0
+Western Bulldogs,2026,4,Essendon,4,W,,2,4,5,7,0,0,0,1,0,0,0,4,0,2,0,3,4,1,0,3,0,0,71.0,5.0,71.4,2.0,1.0,2.0,3.0,0.0,28.0
+Western Bulldogs,2026,5,Hawthorn,5,L,,10,5,7,17,0,0,0,2,4,4,0,3,0,0,0,9,7,1,0,1,0,0,75.0,12.0,70.6,3.0,388.0,5.0,9.0,0.0,74.0
+Western Bulldogs,2026,6,Geelong,6,L,,10,2,1,11,0,0,0,6,6,0,2,2,3,1,0,5,4,0,0,3,0,0,84.0,8.0,72.7,1.0,300.0,3.0,7.0,0.0,69.0
+Western Bulldogs,2026,7,Sydney,7,L,,11,5,6,17,0,0,0,3,6,2,0,5,0,3,0,6,13,0,0,1,0,0,77.0,15.0,88.2,0.0,326.0,3.0,9.0,0.0,72.0
+Western Bulldogs,2026,9,Fremantle,8,L,,5,0,8,13,0,0,0,3,4,1,0,2,2,0,0,11,2,0,0,0,0,0,82.0,10.0,76.9,1.0,74.0,1.0,10.0,0.0,59.0
+Western Bulldogs,2026,9,Port Adelaide,9,W,,13,10,4,17,0,0,0,0,3,1,0,3,0,1,0,2,16,0,0,6,3,0,92.0,13.0,76.5,3.0,370.0,3.0,8.0,0.0,69.0
+Western Bulldogs,2026,10,Carlton,10,L,,7,3,6,13,0,0,0,3,2,2,1,5,2,1,0,6,7,1,0,1,0,0,90.0,9.0,69.2,1.0,201.0,3.0,4.0,0.0,50.0

@@ -1,0 +1,18 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
+Greater Western Sydney,2024,1,Sydney,16,L,35.0,4.0,1.0,,4.0,2.0,,,,,,,3.0,1.0,1.0,,2.0,2.0,,1.0,2.0,,,56.0,,,,,,,,
+Greater Western Sydney,2024,2↓,Adelaide,17,L,35.0,2.0,2.0,,2.0,,,,1.0,,,,1.0,,1.0,,1.0,1.0,1.0,1.0,1.0,,1.0,37.0,,,,,,,,
+Greater Western Sydney,2024,3↓,Hawthorn,22,W,35.0,1.0,1.0,2.0,3.0,,,,,,,,,,,,1.0,2.0,,,,,,47.0,,,,,,,,
+Greater Western Sydney,2024,4,Brisbane Lions,23,W,35.0,2.0,2.0,1.0,3.0,1.0,,,,,,,,,,,2.0,1.0,1.0,1.0,,,,54.0,,,,,,,,
+Greater Western Sydney,2025,5,Collingwood,1,W,35.0,4.0,3.0,5.0,9.0,2.0,,6.0,2.0,,1.0,,1.0,,,,4.0,5.0,1.0,2.0,1.0,,1.0,68.0,,,,,,,,
+Greater Western Sydney,2025,6↑,Melbourne,2,W,35.0,,,,,,,,1.0,,,,1.0,,1.0,,,,,,,,,27.0,,,,,,,,
+Greater Western Sydney,2025,7,West Coast,18,W,35.0,,,2.0,2.0,,,,,,1.0,,2.0,,1.0,,3.0,,,,2.0,,1.0,65.0,,,,,,,,
+Greater Western Sydney,2025,8,Essendon,20,W,35.0,3.0,1.0,4.0,7.0,2.0,,,,,,,1.0,,,,3.0,4.0,1.0,,1.0,,,73.0,,,,,,,,
+Greater Western Sydney,2025,9,North Melbourne,23,W,35.0,6.0,5.0,2.0,8.0,,3.0,,1.0,,1.0,,1.0,,,,2.0,5.0,1.0,3.0,1.0,,,64.0,,,,,,,,
+Greater Western Sydney,2025,10,Gold Coast,24,W,35.0,6.0,4.0,3.0,9.0,3.0,,,2.0,,1.0,,,,,,4.0,5.0,1.0,2.0,1.0,,1.0,66.0,,,,,,,,
+Greater Western Sydney,2025,11,St Kilda,25,W,35.0,8.0,6.0,1.0,9.0,3.0,2.0,,1.0,,,,,,,,2.0,7.0,1.0,5.0,1.0,,,65.0,,,,,,,,
+Greater Western Sydney,2026,1,Hawthorn,Opening Round,W,,3.0,3.0,3.0,6.0,2.0,0.0,0.0,0.0,0.0,1.0,0.0,2.0,0.0,1.0,0.0,3.0,3.0,1.0,2.0,2.0,0.0,0.0,69.0,,,,,,,,
+Greater Western Sydney,2026,6,Western Bulldogs,1,L,,3.0,4.0,4.0,7.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,4.0,3.0,2.0,1.0,0.0,0.0,0.0,66.0,4.0,57.1,1.0,72.0,0.0,0.0,0.0,35.0
+Greater Western Sydney,2026,7,St Kilda,2,L,,6.0,4.0,4.0,10.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.0,7.0,1.0,2.0,1.0,0.0,0.0,71.0,7.0,70.0,4.0,144.0,0.0,0.0,0.0,44.0
+Greater Western Sydney,2026,8,Collingwood,3,L,,5.0,2.0,0.0,5.0,1.0,0.0,0.0,2.0,0.0,3.0,0.0,1.0,0.0,0.0,0.0,0.0,4.0,0.0,0.0,3.0,0.0,0.0,67.0,3.0,60.0,2.0,180.0,0.0,0.0,2.0,35.0
+Greater Western Sydney,2026,5,Essendon,9,W,,3.0,0.0,1.0,4.0,2.0,0.0,0.0,1.0,1.0,1.0,0.0,0.0,1.0,0.0,0.0,4.0,1.0,0.0,0.0,1.0,0.0,0.0,68.0,2.0,50.0,4.0,104.0,0.0,3.0,1.0,42.0
+Greater Western Sydney,2026,6,West Coast,10,L,,5.0,4.0,0.0,5.0,2.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,5.0,0.0,4.0,0.0,0.0,0.0,74.0,3.0,60.0,3.0,154.0,0.0,0.0,0.0,36.0

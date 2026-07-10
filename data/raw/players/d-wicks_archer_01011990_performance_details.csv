@@ -1,0 +1,9 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
+Essendon,2026,1,North Melbourne,3,L,,9,2,6,15,0,0,0,3,1,5,1,6,1,2,0,3,12,0,0,2,0,0,79.0,8,53.3,4,385,7,2,0,40
+Essendon,2026,2,Western Bulldogs,4,L,,6,3,4,10,0,1,0,6,0,3,1,6,1,1,0,3,7,0,1,1,0,0,85.0,5,50.0,3,191,2,1,0,38
+Essendon,2026,3,Melbourne,5,W,,7,3,8,15,1,0,0,3,1,2,0,5,1,1,0,5,10,0,0,1,0,0,82.0,12,80.0,5,284,3,3,0,59
+Essendon,2026,4,Gold Coast,6,L,,6,4,4,10,0,0,0,5,3,2,1,2,1,1,0,4,9,0,0,4,1,1,75.0,7,70.0,5,268,4,1,0,64
+Essendon,2026,5,Collingwood,7,L,,5,3,4,9,2,0,0,6,2,1,0,0,1,0,0,3,7,1,2,1,0,0,82.0,6,66.7,3,235,2,1,1,78
+Essendon,2026,7,Brisbane Lions,8,L,,7,1,7,14,0,0,0,1,0,5,1,1,0,1,0,3,9,0,0,0,0,1,76.0,10,71.4,5,238,5,3,1,33
+Essendon,2026,7,Greater Western Sydney,9,L,,3,1,6,9,0,0,0,4,0,0,1,2,2,0,0,6,4,0,0,0,0,0,77.0,7,77.8,2,40,2,2,0,39
+Essendon,2026,8,Fremantle,10,L,,4,2,9,13,0,1,0,5,0,2,2,2,1,2,0,6,8,0,0,1,0,0,82.0,9,69.2,3,103,3,2,3,65

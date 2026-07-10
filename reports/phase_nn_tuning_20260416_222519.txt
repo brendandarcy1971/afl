@@ -1,0 +1,41 @@
+PHASE NN HYPERPARAMETER SEARCH RESULTS
+======================================================================
+Date:          2026-04-16 22:25:19
+Matches:       1797
+Features:      39
+CV folds:      3
+Max epochs:    50
+Configs tried: 3
+
+TOP 20 CONFIGS (ranked by mean val log loss)
+----------------------------------------------------------------------
+Rank    LogLoss       ±     Acc  hidden  layers  fusion   drop       lr       wd    bce   params
+----------------------------------------------------------------------
+1        0.6059  0.0168   64.7%      64       2      32    0.3    1e-03    1e-03    0.3   24,263
+2        0.6139  0.0218   66.8%      64       2       8    0.1    3e-04    1e-03    0.7   23,927
+3        0.6181  0.0076   65.3%      16       1      16    0.3    3e-04    1e-03    0.5      823
+
+BEST CONFIG
+----------------------------------------------------------------------
+  hidden_dim: 64
+  n_layers: 2
+  fusion_dim: 32
+  dropout: 0.3
+  lr: 0.001
+  weight_decay: 0.001
+  bce_lambda: 0.3
+  mean_log_loss: 0.6059000539341004
+  std_log_loss: 0.016788683677562817
+  mean_accuracy: 0.6466332776850306
+  std_accuracy: 0.026372833858815326
+  n_params: 24263
+
+SETTINGS.PY SNIPPET FOR BEST CONFIG
+----------------------------------------------------------------------
+  PHASE_NN_HIDDEN_DIM = 64
+  PHASE_NN_N_LAYERS   = 2
+  PHASE_NN_FUSION_DIM = 32
+  PHASE_NN_DROPOUT    = 0.3
+  PHASE_NN_LR         = 0.001
+  PHASE_NN_WEIGHT_DECAY = 0.001
+  PHASE_NN_BCE_LAMBDA = 0.3

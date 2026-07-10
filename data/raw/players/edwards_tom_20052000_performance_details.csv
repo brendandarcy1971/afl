@@ -1,0 +1,8 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
+Essendon,2025,1,Adelaide,3,L,45.0,6,2,2,8,3.0,1,,3,,1.0,,4,2,1,,3,5,,1,1.0,,1.0,80.0,,,,,,,,
+Essendon,2025,2↓,Port Adelaide,4,W,45.0,4,2,2,6,,1,,1,,,,4,1,2,,2,2,,1,,,,48.0,,,,,,,,
+Essendon,2026,1,Western Bulldogs,4,L,,8,3,2,10,2.0,2,0.0,0,0.0,1.0,0.0,3,1,0,0.0,7,3,0.0,2,3.0,0.0,1.0,81.0,4.0,40.0,7.0,196.0,2.0,1.0,0.0,58.0
+Essendon,2026,2,Melbourne,5,W,,7,3,1,8,2.0,1,0.0,6,0.0,4.0,0.0,4,1,3,0.0,1,7,0.0,1,1.0,0.0,0.0,71.0,5.0,62.5,4.0,157.0,3.0,1.0,2.0,52.0
+Essendon,2026,3,Gold Coast,6,L,,6,2,2,8,2.0,0,0.0,1,0.0,2.0,0.0,1,1,0,0.0,3,4,2.0,0,1.0,0.0,1.0,64.0,8.0,100.0,3.0,199.0,3.0,2.0,0.0,52.0
+Essendon,2026,4,Collingwood,7,L,,6,3,4,10,0.0,0,0.0,1,0.0,1.0,1.0,0,1,0,0.0,4,6,1.0,0,0.0,0.0,1.0,77.0,7.0,70.0,4.0,147.0,2.0,2.0,0.0,41.0
+Essendon,2026,6,Brisbane Lions,8,L,,5,3,4,9,1.0,0,0.0,1,1.0,3.0,0.0,1,0,0,0.0,2,7,0.0,1,1.0,0.0,1.0,75.0,7.0,77.8,5.0,197.0,1.0,1.0,0.0,37.0

@@ -1,0 +1,7 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
+Gold Coast,2025,1,Port Adelaide,25,L,39.0,6,4,3,9,,,,5,,3,,3,,2,,3,6,,,,,,71.0,,,,,,,,
+Gold Coast,2026,1,Melbourne,4,L,,11,8,11,22,1.0,0.0,0.0,0,0.0,5,0.0,3,0.0,0,0.0,7,16,0.0,1.0,1.0,0.0,2.0,69.0,16.0,72.7,8.0,304.0,6.0,2.0,0.0,82.0
+Gold Coast,2026,2,Sydney,5,L,,3,0,3,6,0.0,0.0,0.0,4,0.0,1,0.0,3,1.0,0,0.0,7,1,0.0,0.0,2.0,0.0,1.0,74.0,2.0,33.3,1.0,109.0,4.0,3.0,1.0,39.0
+Gold Coast,2026,4,Greater Western Sydney,8,W,,4,4,8,12,0.0,0.0,0.0,2,3.0,2,0.0,2,0.0,0,0.0,3,8,0.0,0.0,1.0,1.0,0.0,73.0,9.0,75.0,4.0,162.0,2.0,2.0,1.0,45.0
+Gold Coast,2026,4,St Kilda,9,W,,3,1,5,8,0.0,0.0,0.0,3,0.0,3,0.0,3,1.0,1,0.0,3,6,0.0,0.0,0.0,0.0,0.0,73.0,4.0,50.0,5.0,158.0,4.0,0.0,2.0,27.0
+Gold Coast,2026,5,Port Adelaide,10,W,,3,1,1,4,1.0,1.0,0.0,5,1.0,0,0.0,1,0.0,0,0.0,0,4,0.0,1.0,1.0,0.0,0.0,84.0,2.0,50.0,2.0,80.0,1.0,0.0,2.0,39.0

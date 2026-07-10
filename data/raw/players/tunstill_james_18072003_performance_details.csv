@@ -1,0 +1,17 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
+Brisbane Lions,2022,1,Melbourne,15,L,29.0,6.0,2.0,3.0,9.0,,,,1.0,,1.0,1.0,1.0,,1.0,,2.0,9.0,,,1.0,,,58.0,,,,,,,,
+Brisbane Lions,2022,2,Western Bulldogs,16,W,29.0,10.0,5.0,1.0,11.0,1.0,,,2.0,1.0,2.0,,1.0,,,,3.0,8.0,1.0,1.0,1.0,,,76.0,,,,,,,,
+Brisbane Lions,2022,3,Essendon,17,L,29.0,8.0,1.0,3.0,11.0,,,,,2.0,2.0,2.0,3.0,,,,2.0,9.0,,,,,,76.0,,,,,,,,
+Brisbane Lions,2023,4↓,Port Adelaide,1,L,29.0,2.0,1.0,5.0,7.0,,,,,,2.0,1.0,,,,,5.0,2.0,,,,,,52.0,,,,,,,,
+Brisbane Lions,2023,5↑,Gold Coast,20,L,29.0,3.0,1.0,2.0,5.0,,,,,,1.0,,1.0,,1.0,,1.0,4.0,,,,,,20.0,,,,,,,,
+Brisbane Lions,2024,6↑,North Melbourne,5,W,29.0,,,5.0,5.0,,,,2.0,,,1.0,,,,,2.0,3.0,,,,,,16.0,,,,,,,,
+Brisbane Lions,2024,7,Melbourne,6,W,29.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+Brisbane Lions,2024,8,Geelong,7,L,29.0,3.0,,8.0,11.0,,,,3.0,,1.0,2.0,,,,,7.0,6.0,,,1.0,,,65.0,,,,,,,,
+Brisbane Lions,2024,9↑,Greater Western Sydney,8,L,29.0,2.0,2.0,2.0,4.0,,,,,1.0,1.0,1.0,,,,,2.0,2.0,,,,,,33.0,,,,,,,,
+Brisbane Lions,2025,10,Collingwood,7,L,29.0,9.0,3.0,6.0,15.0,,,,3.0,2.0,1.0,1.0,2.0,2.0,1.0,,3.0,13.0,,,1.0,,,58.0,,,,,,,,
+Brisbane Lions,2025,11↑,St Kilda,8,W,29.0,5.0,,,5.0,,,,,1.0,1.0,,,,,,2.0,3.0,,,,,,28.0,,,,,,,,
+Brisbane Lions,2025,12↑,Hawthorn,25,W,29.0,3.0,3.0,,3.0,,,,,1.0,1.0,,,,,,,3.0,,,,,,12.0,,,,,,,,
+Brisbane Lions,2026,2,Sydney,1,L,,7.0,7.0,9.0,16.0,1.0,0.0,0.0,0.0,2.0,0.0,0.0,2.0,0.0,0.0,0.0,4.0,12.0,0.0,1.0,0.0,0.0,0.0,76.0,11.0,68.8,2.0,86.0,2.0,2.0,0.0,53.0
+Brisbane Lions,2026,2,Collingwood,4,W,,4.0,4.0,1.0,5.0,0.0,2.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,4.0,1.0,2.0,0.0,0.0,0.0,66.0,2.0,40.0,2.0,90.0,0.0,0.0,0.0,26.0
+Brisbane Lions,2026,3,Adelaide,7,W,,11.0,7.0,5.0,16.0,0.0,0.0,0.0,0.0,0.0,3.0,2.0,1.0,0.0,0.0,0.0,6.0,10.0,0.0,0.0,2.0,0.0,1.0,77.0,14.0,87.5,3.0,206.0,3.0,0.0,0.0,55.0
+Brisbane Lions,2026,4,Geelong,10,L,,4.0,1.0,5.0,9.0,0.0,0.0,0.0,1.0,1.0,0.0,0.0,1.0,0.0,0.0,0.0,4.0,5.0,0.0,0.0,2.0,0.0,0.0,69.0,5.0,55.6,0.0,137.0,3.0,2.0,0.0,34.0

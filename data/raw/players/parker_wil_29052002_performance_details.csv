@@ -1,0 +1,14 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
+Collingwood,2024,1↑,Fremantle,12,D,45.0,3.0,1.0,3.0,6.0,,,,2.0,1.0,2.0,,1.0,,,,3.0,3.0,,,,,1.0,36.0,,,,,,,,
+Collingwood,2024,2↑,Western Bulldogs,13,L,45.0,,,,,,,,2.0,,,,,,,,,,,,,,,14.0,,,,,,,,
+Collingwood,2024,3,Richmond,21,W,45.0,6.0,,3.0,9.0,,,,2.0,2.0,3.0,1.0,2.0,1.0,,,5.0,3.0,,,1.0,,1.0,79.0,,,,,,,,
+Collingwood,2024,4,Brisbane Lions,24,W,45.0,6.0,1.0,4.0,10.0,,,,1.0,1.0,1.0,,3.0,,,,4.0,6.0,,1.0,,,,62.0,,,,,,,,
+Collingwood,2024,5,Melbourne,25,W,45.0,9.0,4.0,8.0,17.0,1.0,,,5.0,1.0,1.0,2.0,3.0,1.0,,,9.0,8.0,,,,2.0,,85.0,,,,,,,,
+Collingwood,2025,6,North Melbourne,12,W,15.0,4.0,2.0,3.0,7.0,,,,1.0,1.0,2.0,,,,,,1.0,6.0,,,3.0,,,78.0,,,,,,,,
+Collingwood,2025,7↑,Carlton,18,W,15.0,4.0,4.0,1.0,5.0,,,,,2.0,,,,,,,1.0,4.0,,,1.0,,,33.0,,,,,,,,
+Collingwood,2025,8,Adelaide,24,L,15.0,6.0,2.0,4.0,10.0,,,,3.0,1.0,,,1.0,,1.0,,2.0,6.0,,,1.0,,,74.0,,,,,,,,
+Collingwood,2025,9↓,Adelaide,QF,W,15.0,10.0,5.0,2.0,12.0,,,,3.0,2.0,1.0,,2.0,,1.0,,2.0,9.0,,1.0,,,,70.0,,,,,,,,
+Collingwood,2026,1,St Kilda,Opening Round,W,,7.0,3.0,4.0,11.0,0.0,0.0,0.0,0.0,2.0,2.0,0.0,2.0,1.0,2.0,0.0,3.0,9.0,0.0,0.0,4.0,0.0,0.0,77.0,9.0,81.8,1.0,199.0,5.0,5.0,0.0,49.0
+Collingwood,2026,3,Adelaide,1,L,,4.0,0.0,5.0,9.0,0.0,0.0,0.0,0.0,3.0,1.0,0.0,3.0,0.0,1.0,0.0,4.0,3.0,0.0,0.0,4.0,0.0,0.0,79.0,5.0,55.6,1.0,188.0,6.0,6.0,0.0,29.0
+Collingwood,2026,4,Hawthorn,8,D,,3.0,2.0,5.0,8.0,0.0,0.0,0.0,1.0,2.0,0.0,0.0,2.0,0.0,0.0,0.0,2.0,6.0,0.0,0.0,2.0,0.0,0.0,77.0,5.0,62.5,0.0,117.0,2.0,1.0,0.0,30.0
+Collingwood,2026,4,Sydney,10,L,,4.0,3.0,9.0,13.0,0.0,0.0,0.0,1.0,0.0,2.0,1.0,3.0,0.0,2.0,0.0,8.0,5.0,0.0,0.0,1.0,0.0,0.0,75.0,8.0,61.5,3.0,137.0,4.0,6.0,0.0,41.0

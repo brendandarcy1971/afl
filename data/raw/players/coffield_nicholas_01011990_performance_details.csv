@@ -1,0 +1,4 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
+Western Bulldogs,2026,2,Fremantle,8,L,,12,10,4,16,0,0,0,0,2,1,0,3,0,2,0,4,12,2,0,2,0,0,73.0,13,81.2,1,205,1,5,0,50
+Western Bulldogs,2026,2,Port Adelaide,9,W,,12,7,1,13,0,0,0,2,2,3,0,1,2,0,0,2,10,0,0,1,0,0,75.0,11,84.6,0,171,2,6,0,56
+Western Bulldogs,2026,3,Carlton,10,L,,7,4,7,14,0,0,0,4,3,0,0,2,1,2,0,4,9,0,0,2,0,0,79.0,11,78.6,1,168,1,4,0,66

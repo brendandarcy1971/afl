@@ -1,0 +1,32 @@
+PHASE NN OPTUNA SEARCH RESULTS
+============================================================
+Date:      2026-04-16 23:20:50
+Objective: top_30_accuracy
+Trials:    50  (+ pruned)
+CV folds:  3
+Matches:   1797
+
+Best Top 30% accuracy: 0.8380
+
+TOP 10 TRIALS
+------------------------------------------------------------
+  1. log_loss=-0.8659  {'hidden_dim': 16, 'n_layers': 3, 'fusion_dim': 16, 'dropout': 0.28070062857924005, 'lr': 0.0005758517935845572, 'weight_decay': 0.00011246561475706025, 'bce_lambda': 0.4549457848340241}
+  2. log_loss=-0.8659  {'hidden_dim': 32, 'n_layers': 1, 'fusion_dim': 8, 'dropout': 0.06667593289440898, 'lr': 0.0001472544118612764, 'weight_decay': 0.0009959511939129683, 'bce_lambda': 0.6115896124793758}
+  3. log_loss=-0.8659  {'hidden_dim': 32, 'n_layers': 3, 'fusion_dim': 16, 'dropout': 0.43880043192026463, 'lr': 0.0003421160006858133, 'weight_decay': 4.228948621625008e-05, 'bce_lambda': 0.5257924997201372}
+  4. log_loss=-0.8603  {'hidden_dim': 16, 'n_layers': 1, 'fusion_dim': 32, 'dropout': 0.37823315738259805, 'lr': 0.0009247246508035598, 'weight_decay': 0.0025080443718387413, 'bce_lambda': 0.44215167667750865}
+  5. log_loss=-0.8603  {'hidden_dim': 48, 'n_layers': 2, 'fusion_dim': 16, 'dropout': 0.2735903180616191, 'lr': 0.0004114270229471925, 'weight_decay': 0.00021817129458517935, 'bce_lambda': 0.5330837739842994}
+  6. log_loss=-0.8603  {'hidden_dim': 16, 'n_layers': 1, 'fusion_dim': 16, 'dropout': 0.4766388541903734, 'lr': 0.0005411798739816796, 'weight_decay': 0.0023656886853915446, 'bce_lambda': 0.4361112314110922}
+  7. log_loss=-0.8603  {'hidden_dim': 16, 'n_layers': 1, 'fusion_dim': 16, 'dropout': 0.2528661607655423, 'lr': 0.0006766463412510556, 'weight_decay': 5.806646204064695e-05, 'bce_lambda': 0.4581246461623997}
+  8. log_loss=-0.8603  {'hidden_dim': 16, 'n_layers': 2, 'fusion_dim': 16, 'dropout': 0.4751702900866557, 'lr': 0.00042248695585048976, 'weight_decay': 0.00012354795647428384, 'bce_lambda': 0.48902813667956285}
+  9. log_loss=-0.8547  {'hidden_dim': 16, 'n_layers': 1, 'fusion_dim': 16, 'dropout': 0.366797844373136, 'lr': 0.00026044622657117556, 'weight_decay': 8.071912734968571e-05, 'bce_lambda': 0.3535583883610482}
+  10. log_loss=-0.8547  {'hidden_dim': 48, 'n_layers': 3, 'fusion_dim': 16, 'dropout': 0.1688316649080665, 'lr': 0.00048546152872380266, 'weight_decay': 0.0001756645833100956, 'bce_lambda': 0.6914404257407005}
+
+SETTINGS.PY SNIPPET
+------------------------------------------------------------
+  PHASE_NN_HIDDEN_DIM = 16
+  PHASE_NN_N_LAYERS   = 1
+  PHASE_NN_FUSION_DIM = 16
+  PHASE_NN_DROPOUT    = 0.468
+  PHASE_NN_LR         = 0.000464
+  PHASE_NN_WEIGHT_DECAY = 0.000363
+  PHASE_NN_BCE_LAMBDA = 0.498

@@ -1,0 +1,91 @@
+round_num,venue,date,year,attendance,team_1_team_name,team_1_q1_goals,team_1_q1_behinds,team_1_q2_goals,team_1_q2_behinds,team_1_q3_goals,team_1_q3_behinds,team_1_final_goals,team_1_final_behinds,team_2_team_name,team_2_q1_goals,team_2_q1_behinds,team_2_q2_goals,team_2_q2_behinds,team_2_q3_goals,team_2_q3_behinds,team_2_final_goals,team_2_final_behinds
+Opening Round,People First Stadium,2026-03-06 09:05,2026,,Gold Coast,7,1,4,4,7,3,19,11,Geelong,2,2,2,3,1,2,10,9
+Opening Round,ENGIE Stadium,2026-03-07 05:15,2026,,Greater Western Sydney,8,3,5,1,5,2,19,8,Hawthorn,5,2,2,3,4,2,14,11
+Opening Round,Gabba,2026-03-07 08:35,2026,,Brisbane Lions,3,1,3,6,6,2,15,16,Western Bulldogs,2,7,3,3,4,4,16,15
+Opening Round,SCG,2026-03-05 08:30,2026,,Sydney,0,3,2,3,12,3,20,12,Carlton,2,2,2,2,4,2,10,9
+Opening Round,MCG,2026-03-08 08:20,2026,,St Kilda,2,4,3,3,2,3,9,12,Collingwood,4,3,1,2,5,5,11,12
+1,MCG,2026-03-12 08:30,2026,,Carlton,6,4,3,5,0,4,10,15,Richmond,3,3,2,3,2,6,9,17
+1,MCG,2026-03-13 08:40,2026,,Essendon,4,3,2,0,3,2,13,5,Hawthorn,5,4,7,7,6,3,21,19
+1,Marvel Stadium,2026-03-14 02:15,2026,,Western Bulldogs,5,1,6,0,5,5,21,8,Greater Western Sydney,2,3,2,2,2,3,7,11
+1,GMHBA Stadium,2026-03-14 05:15,2026,,Geelong,3,1,5,3,5,4,16,14,Fremantle,8,4,3,4,3,4,14,16
+1,SCG,2026-03-14 08:10,2026,,Sydney,7,1,3,5,1,3,15,14,Brisbane Lions,1,3,1,3,2,4,8,12
+1,MCG,2026-03-14 08:35,2026,,Collingwood,0,1,4,7,2,2,11,13,Adelaide,2,3,3,2,6,5,13,15
+1,Marvel Stadium,2026-03-15 02:10,2026,,North Melbourne,3,4,5,1,5,5,17,11,Port Adelaide,2,2,2,2,3,4,9,13
+1,MCG,2026-03-15 04:15,2026,,Melbourne,3,3,6,4,5,2,18,12,St Kilda,4,4,5,1,4,6,15,17
+1,People First Stadium,2026-03-15 07:10,2026,,Gold Coast,7,3,6,3,3,2,20,11,West Coast,1,1,2,3,5,4,10,12
+2,MCG,2026-03-19 08:30,2026,,Hawthorn,5,3,1,4,3,3,14,15,Sydney,6,2,1,0,5,1,13,4
+2,Adelaide Oval,2026-03-20 08:40,2026,,Adelaide,3,0,2,2,3,5,13,10,Western Bulldogs,3,4,4,1,4,2,14,10
+2,MCG,2026-03-21 02:15,2026,,Richmond,2,2,3,2,3,1,9,6,Gold Coast,2,2,8,3,4,4,19,14
+2,ENGIE Stadium,2026-03-21 05:15,2026,,Greater Western Sydney,1,3,2,3,2,7,10,14,St Kilda,5,4,3,4,2,2,11,12
+2,Optus Stadium,2026-03-21 08:35,2026,,Fremantle,7,7,2,4,7,2,17,16,Melbourne,1,1,4,3,1,2,10,10
+2,Adelaide Oval,2026-03-22 04:15,2026,,Port Adelaide,6,5,4,2,5,3,20,13,Essendon,1,3,1,3,3,2,10,10
+2,Optus Stadium,2026-03-22 07:10,2026,,West Coast,3,1,4,5,8,1,17,9,North Melbourne,7,1,2,0,2,0,15,4
+3,GMHBA Stadium,2026-03-26 08:30,2026,,Geelong,4,4,2,1,1,4,9,14,Adelaide,2,2,3,1,2,2,9,6
+3,Marvel Stadium,2026-03-27 08:40,2026,,Collingwood,5,1,1,2,3,2,13,9,Greater Western Sydney,2,5,2,1,1,4,7,12
+3,Marvel Stadium,2026-03-28 01:35,2026,,St Kilda,1,7,4,2,4,3,11,14,Brisbane Lions,0,5,4,2,6,1,17,11
+3,Optus Stadium,2026-03-28 05:15,2026,,Fremantle,1,5,4,4,5,9,13,25,Richmond,0,3,5,0,0,1,6,7
+3,Marvel Stadium,2026-03-28 08:35,2026,,Essendon,2,5,2,3,1,4,9,15,North Melbourne,3,2,4,0,5,4,12,9
+3,Adelaide Oval,2026-03-29 01:30,2026,,Port Adelaide,5,5,3,1,1,5,13,12,West Coast,2,1,5,3,4,6,13,14
+3,MCG,2026-03-29 04:15,2026,,Carlton,6,2,1,2,2,4,11,11,Melbourne,0,1,1,5,6,2,15,10
+4,"Gabba, Attendance: 34648",2026-04-02 08:30,2026,,Brisbane Lions,6,4,3,4,2,5,17,17,Collingwood,3,1,2,2,3,1,10,5
+4,"Marvel Stadium, Attendance: 45919",2026-04-03 04:15,2026,,North Melbourne,3,3,2,4,2,2,14,12,Carlton,3,4,3,0,5,3,13,8
+4,"Adelaide Oval, Attendance: 48627",2026-04-03 08:15,2026,,Adelaide,3,3,1,2,5,0,11,10,Fremantle,4,3,4,3,1,3,11,12
+4,"MCG, Attendance: 34471",2026-04-04 05:15,2026,,Richmond,0,1,3,3,1,4,6,12,Port Adelaide,1,6,4,1,3,4,13,12
+4,"Optus Stadium, Attendance: 50723",2026-04-04 08:35,2026,,West Coast,0,5,2,3,1,3,4,11,Sydney,6,2,7,3,7,5,24,19
+4,"MCG, Attendance: 24287",2026-04-05 05:15,2026,,Melbourne,2,6,6,2,5,4,16,13,Gold Coast,4,1,4,1,4,2,14,5
+4,"Marvel Stadium, Attendance: 38786",2026-04-05 09:20,2026,,Western Bulldogs,7,2,3,5,0,7,14,15,Essendon,1,3,0,4,4,2,9,11
+4,"MCG, Attendance: 84712",2026-04-06 05:15,2026,,Hawthorn,3,3,4,2,3,4,13,14,Geelong,2,1,7,1,1,3,14,7
+5,"Adelaide Oval, Attendance: 49184",2026-04-09 09:40,2026,,Adelaide,6,3,6,3,2,2,17,12,Carlton,7,4,1,2,1,2,12,14
+5,"Adelaide Oval, Attendance: 47275",2026-04-10 09:40,2026,,Collingwood,1,2,2,3,2,1,5,9,Fremantle,1,1,1,1,3,0,7,3
+5,"Barossa Park, Attendance: 10613",2026-04-11 02:35,2026,,North Melbourne,4,3,1,3,2,2,9,12,Brisbane Lions,2,3,2,5,5,4,13,14
+5,"Adelaide Oval, Attendance: 38006",2026-04-11 03:15,2026,,Essendon,3,5,3,3,6,1,17,11,Melbourne,3,1,5,1,1,3,10,8
+5,"Norwood Oval, Attendance: 9228",2026-04-11 06:15,2026,,Sydney,5,6,2,3,3,4,14,16,Gold Coast,2,1,3,4,3,3,9,14
+5,"Adelaide Oval, Attendance: 48451",2026-04-11 09:35,2026,,Hawthorn,4,2,3,3,3,5,15,14,Western Bulldogs,2,3,0,4,4,6,8,16
+5,"Norwood Oval, Attendance: 9434",2026-04-12 02:30,2026,,Geelong,4,5,6,3,4,5,17,20,West Coast,3,4,2,4,4,0,11,10
+5,"Barossa Park, Attendance: 10508",2026-04-12 05:15,2026,,Greater Western Sydney,8,4,3,3,5,1,20,11,Richmond,2,2,4,2,4,3,11,9
+5,"Adelaide Oval, Attendance: 47319",2026-04-12 09:15,2026,,Port Adelaide,1,2,3,3,4,6,9,13,St Kilda,4,4,4,4,2,0,12,9
+6,"MCG, Attendance: 78058",2026-04-16 09:30,2026,,Carlton,2,3,4,2,3,4,12,11,Collingwood,2,4,1,5,3,0,13,10
+6,"GMHBA Stadium, Attendance: 33200",2026-04-17 09:20,2026,,Geelong,6,4,6,2,1,5,19,17,Western Bulldogs,1,2,2,1,4,2,8,8
+6,"SCG, Attendance: 43986",2026-04-17 09:50,2026,,Sydney,4,1,3,2,3,0,17,5,Greater Western Sydney,2,5,1,3,2,8,8,18
+6,"People First Stadium, Attendance: 19039",2026-04-18 03:15,2026,,Gold Coast,5,3,3,7,7,1,17,17,Essendon,4,1,6,0,4,4,17,8
+6,"Marvel Stadium, Attendance: 37070",2026-04-18 06:15,2026,,Hawthorn,7,3,0,2,4,1,13,11,Port Adelaide,3,1,6,1,2,4,13,8
+6,"Adelaide Oval, Attendance: 45854",2026-04-18 09:35,2026,,Adelaide,1,2,7,2,5,3,15,13,St Kilda,4,4,2,4,4,2,15,12
+6,"Marvel Stadium, Attendance: 36584",2026-04-19 03:10,2026,,North Melbourne,5,3,5,0,4,5,20,10,Richmond,1,7,1,5,2,0,7,13
+6,"MCG, Attendance: 41629",2026-04-19 05:15,2026,,Melbourne,4,1,1,5,6,2,16,8,Brisbane Lions,4,1,4,3,2,4,15,12
+6,"Optus Stadium, Attendance: 54232",2026-04-19 07:10,2026,,West Coast,0,6,2,2,2,0,5,11,Fremantle,2,4,4,2,4,4,14,13
+7,"Marvel Stadium, Attendance: 29523",2026-04-23 09:30,2026,,Western Bulldogs,4,2,2,1,2,2,9,6,Sydney,3,4,4,6,5,5,18,18
+7,"MCG, Attendance: 67364",2026-04-24 09:40,2026,,Richmond,3,1,4,1,3,3,11,6,Melbourne,4,4,6,1,3,4,19,12
+7,"UTAS Stadium, Attendance: 8263",2026-04-25 02:15,2026,,Hawthorn,4,4,5,4,3,1,16,16,Gold Coast,2,2,4,1,3,3,9,9
+7,"MCG, Attendance: 92231",2026-04-25 05:15,2026,,Essendon,2,3,1,1,2,2,9,6,Collingwood,4,0,1,6,6,7,20,17
+7,"Adelaide Oval, Attendance: 41164",2026-04-25 08:35,2026,,Port Adelaide,4,6,3,2,2,7,13,17,Geelong,4,0,2,1,1,2,10,5
+7,"Optus Stadium, Attendance: 54100",2026-04-25 10:15,2026,,Fremantle,3,3,5,1,3,3,16,7,Carlton,2,1,4,4,2,2,13,11
+7,"Marvel Stadium, Attendance: 29070",2026-04-26 03:10,2026,,St Kilda,3,4,4,6,7,1,22,11,West Coast,0,3,1,3,4,4,5,12
+7,"Gabba, Attendance: 32629",2026-04-26 05:15,2026,,Brisbane Lions,4,5,5,3,7,0,19,13,Adelaide,4,1,2,2,1,3,11,9
+7,"Manuka Oval, Attendance: 12597",2026-04-26 06:40,2026,,Greater Western Sydney,3,2,4,5,3,3,15,15,North Melbourne,4,3,3,4,2,3,14,14
+8,"MCG, Attendance: 76632",2026-04-30 09:30,2026,,Collingwood,5,0,2,3,5,0,15,3,Hawthorn,1,7,4,3,6,1,13,15
+8,"Marvel Stadium, Attendance: 23071",2026-05-01 09:30,2026,,Western Bulldogs,6,3,3,3,2,3,15,12,Fremantle,2,1,5,3,5,3,17,12
+8,"Adelaide Oval, Attendance: 53045",2026-05-01 10:10,2026,,Adelaide,1,2,2,2,5,5,11,10,Port Adelaide,3,2,1,2,3,3,11,9
+8,"Marvel Stadium, Attendance: 31595",2026-05-02 02:35,2026,,Essendon,1,3,3,5,1,3,11,13,Brisbane Lions,6,2,4,3,7,3,22,11
+8,"Optus Stadium, Attendance: 46350",2026-05-02 06:15,2026,,West Coast,2,2,4,4,3,3,13,10,Richmond,3,3,5,1,2,3,15,9
+8,"GMHBA Stadium, Attendance: 32485",2026-05-02 06:35,2026,,Geelong,4,3,1,3,7,1,21,9,North Melbourne,3,2,2,3,4,3,13,8
+8,"Marvel Stadium, Attendance: 41062",2026-05-02 09:35,2026,,Carlton,2,4,5,3,1,4,9,15,St Kilda,3,3,2,4,8,4,16,12
+8,"SCG, Attendance: 40673",2026-05-03 05:15,2026,,Sydney,5,2,5,6,3,7,19,17,Melbourne,5,4,2,0,3,4,17,12
+8,"People First Stadium, Attendance: 13537",2026-05-03 09:20,2026,,Gold Coast,3,4,1,4,4,5,11,17,Greater Western Sydney,1,7,2,3,2,3,8,15
+9,"Optus Stadium, Attendance: 54140",2026-05-07 10:10,2026,,Fremantle,4,4,2,4,1,2,12,16,Hawthorn,4,2,5,3,1,2,11,7
+9,"Gabba, Attendance: 31147",2026-05-08 09:30,2026,,Brisbane Lions,4,5,4,3,3,3,14,16,Carlton,2,3,0,3,6,3,13,11
+9,"Adelaide Oval, Attendance: 33883",2026-05-08 10:10,2026,,Port Adelaide,4,1,2,4,2,2,10,12,Western Bulldogs,6,2,3,3,0,1,10,14
+9,"Marvel Stadium, Attendance: 28156",2026-05-09 03:15,2026,,North Melbourne,6,2,2,6,4,1,14,13,Sydney,5,1,4,0,6,3,16,9
+9,"ENGIE Stadium, Attendance: 9416",2026-05-09 06:15,2026,,Greater Western Sydney,4,0,1,2,6,3,16,7,Essendon,3,2,4,3,4,2,13,11
+9,"TIO Stadium, Attendance: 10672",2026-05-09 09:10,2026,,Gold Coast,1,1,6,3,2,2,13,11,St Kilda,5,2,0,4,1,4,8,12
+9,"MCG, Attendance: 83166",2026-05-09 09:35,2026,,Geelong,5,3,2,3,4,4,18,14,Collingwood,3,4,2,4,0,6,9,14
+9,"Marvel Stadium, Attendance: 16650",2026-05-10 03:10,2026,,Melbourne,5,3,3,3,5,1,15,9,West Coast,1,2,2,3,2,4,9,13
+9,"MCG, Attendance: 22123",2026-05-10 05:15,2026,,Richmond,3,2,4,2,0,1,9,7,Adelaide,3,2,2,4,5,4,14,14
+10,"Gabba, Attendance: 29221",2026-05-14 09:30,2026,,Brisbane Lions,2,1,5,2,3,3,11,10,Geelong,5,5,3,4,6,2,17,15
+10,"SCG, Attendance: 40627",2026-05-15 09:30,2026,,Sydney,1,4,2,2,6,6,11,15,Collingwood,5,2,1,7,2,3,10,15
+10,"TIO Stadium, Attendance: 11974",2026-05-15 10:10,2026,,Gold Coast,5,2,6,1,3,3,15,8,Port Adelaide,2,4,4,2,1,2,10,13
+10,"Adelaide Oval, Attendance: 41313",2026-05-16 03:15,2026,,Adelaide,4,2,10,4,4,5,20,13,North Melbourne,3,4,0,2,2,2,9,11
+10,"MCG, Attendance: 68557",2026-05-16 06:15,2026,,Melbourne,3,3,3,3,6,2,18,12,Hawthorn,3,3,2,3,4,0,12,9
+10,"Marvel Stadium, Attendance: 39217",2026-05-16 09:35,2026,,Carlton,2,5,1,1,2,5,10,14,Western Bulldogs,4,1,1,3,2,3,9,8
+10,"MCG, Attendance: 25100",2026-05-17 03:10,2026,,Essendon,1,3,0,5,2,4,8,13,Fremantle,5,4,5,2,3,0,16,8
+10,"Marvel Stadium, Attendance: 31230",2026-05-17 05:15,2026,,St Kilda,5,3,5,2,3,4,16,13,Richmond,2,0,4,3,2,3,11,7
+10,"Optus Stadium, Attendance: 36781",2026-05-17 08:15,2026,,West Coast,1,2,6,2,2,2,13,10,Greater Western Sydney,2,6,2,2,5,2,10,11

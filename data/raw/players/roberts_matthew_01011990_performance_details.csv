@@ -1,0 +1,10 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
+Sydney,2026,1,Carlton,Opening Round,W,,12,5,6,18,2,1,0,1,3,4,1,0,0,0,0,7.0,11.0,0.0,0.0,2.0,0.0,0,80.0,14,77.8,8,483,1,4,1,112
+Sydney,2026,6,Brisbane Lions,1,W,,11,5,9,20,0,1,0,4,1,8,1,3,4,1,0,10.0,12.0,0.0,1.0,1.0,0.0,0,84.0,14,70.0,6,496,5,8,1,93
+Sydney,2026,7,Hawthorn,2,L,,8,4,5,13,0,0,0,0,1,3,0,3,1,0,0,3.0,10.0,0.0,0.0,0.0,1.0,0,80.0,11,84.6,1,279,0,4,0,45
+Sydney,2026,4,West Coast,4,W,,10,5,7,17,0,0,0,0,2,2,3,1,0,1,0,4.0,13.0,0.0,0.0,1.0,0.0,3,85.0,13,76.5,5,248,5,1,0,76
+Sydney,2026,5,Gold Coast,5,W,,16,4,9,25,0,0,0,3,2,2,2,5,1,1,0,9.0,16.0,0.0,0.0,0.0,0.0,0,86.0,16,64.0,4,563,7,6,1,81
+Sydney,2026,6,Greater Western Sydney,6,W,,14,3,9,23,0,1,0,0,4,4,4,1,4,0,0,13.0,10.0,0.0,1.0,2.0,1.0,0,84.0,20,87.0,3,471,3,6,0,105
+Sydney,2026,7,Western Bulldogs,7,W,,16,5,11,27,0,0,0,1,1,4,1,4,3,0,0,4.0,21.0,0.0,0.0,4.0,0.0,0,90.0,20,74.1,9,559,3,5,0,83
+Sydney,2026,9,Melbourne,8,W,,10,8,8,18,0,1,0,4,3,4,1,1,2,0,0,4.0,15.0,0.0,0.0,2.0,1.0,0,82.0,14,77.8,7,452,3,5,0,73
+Sydney,2026,9,North Melbourne,9,W,,1,1,5,6,0,0,0,3,1,0,1,0,0,0,0,1.0,4.0,0.0,0.0,0.0,0.0,0,57.0,5,83.3,1,44,1,2,0,22

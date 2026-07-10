@@ -1,0 +1,9 @@
+rid,mid,home_team,away_team,venue,net_fantasy6,net_disposal6,net_inexperience,net_team_won,net_team_margin,net_team_more_shots,net_team_shot_margin,away_team_travel
+1001,1001001,Richmond,Carlton,M.C.G.,179.3000000000011,86.0,38,-1,-145,-2,-45,0
+1001,1001002,Collingwood,Essendon,M.C.G.,1124.0999999999985,32.0,-298,5,377,4,82,0
+1001,1001003,Geelong,Hawthorn,M.C.G.,193.10000000000036,-42.0,107,0,101,1,41,0
+1001,1001004,Adelaide,Port Adelaide,Adelaide Oval,1230.2999999999993,118.0,-132,1,114,2,24,0
+1001,1001005,Brisbane Lions,Gold Coast,Gabba,1549.8999999999996,205.0,-84,1,84,3,34,1
+1001,1001007,Fremantle,West Coast,Perth Stadium,1696.699999999999,243.0,-187,5,273,3,63,0
+1001,1001008,Melbourne,Western Bulldogs,M.C.G.,-565.7999999999993,-128.0,-29,-3,-226,0,-21,0
+1001,1001009,North Melbourne,St Kilda,Docklands,-997.0,-108.0,76,1,-40,0,-20,0

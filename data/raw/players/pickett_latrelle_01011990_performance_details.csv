@@ -1,0 +1,11 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
+Melbourne,2026,5,St Kilda,1,W,,5,2,2,7,1,0,0,0,0,4,2,3,0,2,0,5,4,0,0,0,6,1,59.0,5,71.4,4,182,1,0,0,45
+Melbourne,2026,6,Fremantle,2,L,,5,1,2,7,0,0,0,0,1,2,1,3,1,0,0,2,5,0,0,0,2,0,70.0,3,42.9,0,150,3,2,0,13
+Melbourne,2026,7,Carlton,3,W,,4,4,5,9,0,0,0,3,1,4,0,3,0,1,0,2,7,0,0,0,0,1,72.0,6,66.7,1,159,1,1,0,32
+Melbourne,2026,4,Gold Coast,4,W,,10,2,3,13,1,2,0,0,0,4,2,2,1,2,0,5,7,0,0,3,1,1,65.0,8,61.5,8,282,3,3,0,60
+Melbourne,2026,5,Essendon,5,L,,5,2,2,7,1,0,0,1,0,2,1,5,0,0,0,3,4,0,0,2,2,1,73.0,4,57.1,3,138,3,2,0,31
+Melbourne,2026,6,Brisbane Lions,6,W,,8,1,6,14,0,0,0,0,3,1,1,4,0,0,0,4,10,0,0,1,5,1,72.0,9,64.3,3,267,3,1,0,43
+Melbourne,2026,7,Richmond,7,W,,3,2,5,8,0,0,0,2,0,1,3,4,1,3,0,4,4,0,1,0,0,0,81.0,7,87.5,4,153,3,0,0,16
+Melbourne,2026,9,Sydney,8,L,,5,4,8,13,1,2,0,0,0,2,0,7,0,2,0,8,10,1,1,3,3,0,79.0,7,53.8,4,207,4,0,0,46
+Melbourne,2026,9,West Coast,9,W,,5,1,5,10,0,1,0,2,0,4,1,0,0,0,0,4,6,0,1,0,3,0,74.0,4,40.0,2,179,3,2,0,50
+Melbourne,2026,10,Hawthorn,10,W,,2,0,5,7,0,0,0,0,0,2,1,3,0,2,0,2,7,0,0,2,3,0,79.0,5,71.4,3,130,3,1,0,16

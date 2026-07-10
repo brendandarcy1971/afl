@@ -1,0 +1,13 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
+Melbourne,2025,1,Greater Western Sydney,2,L,21.0,3.0,1.0,2.0,5.0,2.0,,,2.0,,,,2.0,,1.0,,3.0,2.0,,1.0,,,,75.0,,,,,,,,
+Melbourne,2025,2↓,North Melbourne,3,L,21.0,,,,,,,,,,,,,,,,,,,,,,,22.0,,,,,,,,
+Melbourne,2025,3↓,Hawthorn,10,L,21.0,2.0,2.0,2.0,4.0,,,,,,1.0,,2.0,,,,2.0,2.0,,1.0,1.0,,,44.0,,,,,,,,
+Melbourne,2025,4,Gold Coast,17,L,21.0,4.0,1.0,2.0,6.0,,2.0,1.0,2.0,1.0,1.0,1.0,,,,,2.0,3.0,,1.0,1.0,,1.0,80.0,,,,,,,,
+Melbourne,2025,5,Adelaide,18,L,21.0,4.0,3.0,1.0,5.0,,,,2.0,,2.0,,2.0,2.0,1.0,,3.0,2.0,1.0,,2.0,,1.0,73.0,,,,,,,,
+Melbourne,2025,6,North Melbourne,19,W,21.0,6.0,4.0,3.0,9.0,1.0,2.0,,2.0,,1.0,1.0,2.0,1.0,,,2.0,7.0,,4.0,1.0,,,78.0,,,,,,,,
+Melbourne,2025,7,Carlton,20,L,21.0,3.0,2.0,6.0,9.0,1.0,,,1.0,,1.0,,6.0,2.0,,,4.0,5.0,1.0,1.0,2.0,,,60.0,,,,,,,,
+Melbourne,2026,1,Brisbane Lions,6,W,,3.0,4.0,4.0,7.0,0.0,0.0,0.0,2.0,0.0,1.0,0.0,3.0,0.0,2.0,0.0,3.0,4.0,2.0,1.0,1.0,0.0,1.0,88.0,6.0,85.7,3.0,80.0,3.0,0.0,2.0,33.0
+Melbourne,2026,2,Richmond,7,W,,5.0,2.0,5.0,10.0,2.0,1.0,0.0,1.0,0.0,0.0,0.0,1.0,2.0,0.0,0.0,6.0,4.0,0.0,1.0,1.0,0.0,0.0,83.0,5.0,50.0,6.0,106.0,2.0,1.0,1.0,69.0
+Melbourne,2026,4,Sydney,8,L,,4.0,2.0,8.0,12.0,1.0,0.0,0.0,2.0,0.0,3.0,0.0,2.0,1.0,1.0,0.0,8.0,4.0,2.0,1.0,1.0,0.0,1.0,88.0,8.0,66.7,5.0,107.0,3.0,3.0,2.0,51.0
+Melbourne,2026,4,West Coast,9,W,,2.0,3.0,1.0,3.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,1.0,2.0,1.0,1.0,1.0,0.0,0.0,90.0,3.0,100.0,3.0,80.0,0.0,0.0,0.0,27.0
+Melbourne,2026,5,Hawthorn,10,W,,11.0,6.0,2.0,13.0,2.0,2.0,0.0,0.0,0.0,2.0,0.0,5.0,1.0,1.0,0.0,8.0,6.0,1.0,2.0,1.0,0.0,2.0,70.0,9.0,69.2,9.0,305.0,3.0,2.0,0.0,66.0

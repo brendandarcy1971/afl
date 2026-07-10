@@ -1,0 +1,16 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
+Western Bulldogs,2025,1,North Melbourne,2,W,26.0,2,2.0,3,5,,1.0,,2.0,,,,,,,,2.0,3,,1.0,,,,67.0,,,,,,,,
+Western Bulldogs,2025,2,Collingwood,3,L,26.0,5,1.0,2,7,,,,1.0,,1.0,,2.0,,1.0,,1.0,5,,,1.0,,,65.0,,,,,,,,
+Western Bulldogs,2025,3↑,Carlton,4,W,26.0,3,3.0,2,5,,,,,,2.0,,1.0,,,,,5,,1.0,,,1.0,20.0,,,,,,,,
+Western Bulldogs,2025,4,Fremantle,5,L,26.0,5,1.0,3,8,,,,,,1.0,,,,,,1.0,6,,,1.0,,,71.0,,,,,,,,
+Western Bulldogs,2025,5↑,Brisbane Lions,6,L,26.0,5,1.0,6,11,1.0,1.0,,2.0,,3.0,,1.0,,1.0,,3.0,8,,,,,,68.0,,,,,,,,
+Western Bulldogs,2025,6,St Kilda,7,W,26.0,5,3.0,7,12,,,,2.0,,2.0,1.0,1.0,1.0,1.0,,5.0,8,,,,1.0,,76.0,,,,,,,,
+Western Bulldogs,2025,7,Greater Western Sydney,8,W,26.0,1,,2,3,,,,1.0,,,,2.0,,1.0,,1.0,2,,,,,,73.0,,,,,,,,
+Western Bulldogs,2025,8↑,Hawthorn,14,L,26.0,1,,4,5,,,,1.0,,,,1.0,,,,1.0,4,,,,,,27.0,,,,,,,,
+Western Bulldogs,2025,9,St Kilda,15,W,26.0,4,4.0,8,12,,,,2.0,,,1.0,3.0,,,,5.0,8,,1.0,2.0,1.0,1.0,79.0,,,,,,,,
+Western Bulldogs,2025,10,Richmond,16,W,26.0,1,,7,8,,,,2.0,,,,,,,,3.0,5,,,1.0,,,74.0,,,,,,,,
+Western Bulldogs,2025,11,Adelaide,19,L,26.0,3,,7,10,,1.0,,,,2.0,1.0,2.0,,,,8.0,3,,,1.0,,,64.0,,,,,,,,
+Western Bulldogs,2026,1,Essendon,4,W,,7,3.0,9,16,1.0,1.0,0.0,1.0,0.0,4.0,0.0,1.0,0.0,0.0,0.0,3.0,13,0.0,2.0,1.0,1.0,2.0,77.0,12.0,75.0,10.0,214.0,3.0,0.0,1.0,71.0
+Western Bulldogs,2026,2,Hawthorn,5,L,,5,4.0,5,10,1.0,1.0,0.0,0.0,0.0,2.0,0.0,1.0,0.0,0.0,0.0,4.0,6,0.0,1.0,0.0,0.0,0.0,74.0,5.0,50.0,4.0,143.0,1.0,0.0,0.0,37.0
+Western Bulldogs,2026,3,Sydney,7,L,,6,4.0,7,13,1.0,1.0,0.0,2.0,0.0,3.0,0.0,2.0,1.0,1.0,0.0,3.0,10,0.0,1.0,0.0,0.0,1.0,68.0,7.0,53.8,4.0,191.0,2.0,0.0,1.0,53.0
+Western Bulldogs,2026,5,Fremantle,8,L,,2,1.0,5,7,0.0,0.0,0.0,3.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,1.0,6,0.0,0.0,0.0,0.0,0.0,63.0,4.0,57.1,0.0,69.0,1.0,1.0,1.0,20.0

@@ -1,0 +1,150 @@
+
+══════════════════════════════════════════════════════════════════════
+  MATCH PREDICTION BREAKDOWN
+══════════════════════════════════════════════════════════════════════
+
+  Sydney  vs  Carlton
+  Venue: SCG
+
+  PREDICTED WINNER      Sydney
+  HOME WIN CHANCE       70%
+  AWAY WIN CHANCE       30%
+  CONFIDENCE            HIGH
+
+                     Sydney               Carlton
+  Probability:       ████████████████████████████░░░░░░░░░░░░
+                     70%                  30%
+
+  ── PLAIN-ENGLISH SUMMARY ───────────────────────────────────────────
+
+  The model strongly favours Sydney to win this match (70% confidence).
+  Carlton are travelling interstate, which historically adds ~5pp to the home team's win probability.
+
+  The three biggest model drivers:
+    1. Carlton stronger disposals
+    2. Carlton stronger overall form
+    3. Carlton travel disadvantage
+
+  ── TOP 3 MODEL FACTORS ─────────────────────────────────────────────
+  These are the features with the highest logit contribution:
+
+  1. Carlton stronger disposals
+  2. Carlton stronger overall form
+  3. Carlton travel disadvantage
+
+  ── MODEL LOGIT — What drove this prediction? ───────────────────────
+
+  Workings: Raw value → quantile bin (0.0–1.0) × coefficient = Impact
+  Positive impact pushes toward Sydney (home).  Negative toward Carlton (away).
+
+  Feature                     Raw value   Bin    Coef   Impact      Δp  Favours
+  -------------------------- ---------- ----- ------- --------  ------  ----------------
+  Home Ground Advantage      (always 1)  1.00  +0.209   +0.209   +4.9%  → Sydney
+  Away Travel Disadvantage          yes  1.00  +0.274   +0.274   +6.4%  → Sydney
+  Recent Wins                      +1.6  0.75  -0.198   -0.149   -3.3%  → Carlton
+  Overall Advantage Count          +6.0  1.00  -0.142   -0.142   -3.1%  → Carlton
+  Home Wins (z)                  +0.55σ  0.75  +0.154   +0.115   +2.7%  → Sydney
+  Away Margin (z)                -0.13σ  0.50  -0.180   -0.090   -2.0%  → Sydney
+  Home Disposals (z)             +0.50σ  0.75  +0.114   +0.085   +2.0%  → Sydney
+  Avg Margin                        +31  0.50  +0.165   +0.082   +1.9%  → Sydney
+  Away Inexperience (z)          +1.38σ  1.00  +0.077   +0.077   +1.8%  → Carlton
+  Shot Margin                        +5  0.50  +0.150   +0.075   +1.7%  → Sydney
+  More Scoring Shots               +2.1  1.00  +0.066   +0.066   +1.5%  → Sydney
+  Home Margin (z)                +0.03σ  0.50  +0.110   +0.055   +1.3%  → Sydney
+  Home Shot Margin (z)           +0.06σ  0.50  +0.080   +0.040   +0.9%  → Sydney
+
+  ──────────────────────────────────────────────────────────────────
+  Step 1 — Sum all contributions:
+    Total logit  = +0.6309
+
+  Step 2 — Sigmoid converts logit → raw probability:
+    p(raw)       = 1 / (1 + e^(-0.6309))  =  65.3%
+
+  Step 3 — Isotonic calibration adjusts for historical over/under-confidence:
+    p(raw)       = 65.3%
+    p(calibrated)= 70.5%  ← this is the reported probability
+    Calibration nudged Sydney up by 5.2%
+
+  ── TEAM FEATURE DIFFERENTIALS  (Home minus Away) ───────────────────
+  Positive values favour Sydney (home).  Negative favour Carlton (away).
+
+  Metric                             Net  Favours
+  ---------------------------- ---------  ------------------
+  Fantasy Score (6gm avg)         +377.6  Sydney
+  Disposals (6gm avg)              +58.4  Sydney
+  Recent Wins                       +1.6  Sydney
+  Avg Margin                       +30.9  Sydney
+  More Scoring Shots                +2.1  Sydney
+  Shot Margin                       +5.0  Sydney
+  Inexperience Penalty              -8.0  Sydney
+  Overall Advantage Count           +6.0  Sydney
+
+  ⚠  Travel disadvantage: Carlton is interstate — home ground edge applies
+
+  ── TEAM RATINGS vs LEAGUE AVERAGE  (z-scores) ──────────────────────
+  Positive = above league avg.  Negative = below.  0.00 = exactly average.
+
+  Metric                           Sydney           Carlton
+  ---------------------- ----------------  ----------------
+  Fantasy Score                   +0.57 ▲          -1.82 ▼▼
+  Disposals                       +0.50 ▲          -1.97 ▼▼
+  Recent Wins                     +0.55 ▲           -0.31 ▼
+  Avg Margin                      +0.03 ─           -0.13 ─
+  Scoring Shots                   +0.73 ▲           -0.31 ▼
+  Shot Margin                     +0.06 ─           -0.05 ─
+  Inexperience                    -0.67 ▼          +1.38 ▲▲
+
+  ▲▲ = >1 SD above average   ▲ = above   ─ = near avg   ▼ = below   ▼▼ = >1 SD below
+
+  (No lineup data for Sydney — run: make lineups)
+
+  (No lineup data for Carlton — run: make lineups)
+
+══════════════════════════════════════════════════════════════════════
+  APPENDIX — WORKED EXAMPLE: one row end-to-end
+══════════════════════════════════════════════════════════════════════
+
+  Feature:  Away Travel Disadvantage  (away_team_travel)
+  Favours:  Sydney
+
+  ── Step A: Where does the raw value come from? ──────────────────
+  net_away_team_travel = home_value − away_value
+  Raw value = +1.0000  (Sydney leads Carlton by 1.00)
+
+  ── Step B: Quantile binning ─────────────────────────────────────
+  The training data is divided into 5 equal-frequency quantile buckets.
+
+  Raw value +1.0000 → (bins unavailable)
+  Normalised bin value = (bucket_idx) / (n_bins − 1)
+                       = None / 4
+                       = 1.0000
+
+  ── Step C: Multiply by model coefficient ────────────────────────
+  Impact = binned_value × coefficient
+         = 1.0000 × (+0.2739)
+         = +0.2739
+
+  ── Step D: Interpret the sign ───────────────────────────────────
+  Positive contribution = pushes toward Sydney (home).
+  Negative contribution = pushes toward Carlton (away).
+  Result: +0.2739 → Sydney
+
+  ── Step E: Impact on the raw probability ────────────────────────
+  Total logit (all features):   +0.6309  →  p(home) = 65.3%
+  Logit without this feature:   +0.3570  →  p(home) = 58.8%
+  Difference:                   +0.2739  →  Δp = +6.4%
+
+  This one feature adds 6.4% to Sydney's raw win probability.
+  (Pre-calibration.  Final reported probability = 70.5% after isotonic calibration.)
+
+  ── In the logit table this appears as: ──────────────────────────
+  Away Travel Disadvantage          yes  1.00  +0.274   +0.274  → Sydney
+
+══════════════════════════════════════════════════════════════════════
+  LEGEND
+  * = player with <20 career games (inexperience flag)
+  Fantasy6 / Disposals6 = 6-game exponentially weighted average (α=0.9)
+  %Team = player's share of team total fantasy6 output
+  Net (H-A) = home team value minus away team value
+  Logit contribution = model coefficient × binned feature value
+══════════════════════════════════════════════════════════════════════

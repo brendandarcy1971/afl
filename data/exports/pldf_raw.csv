@@ -1,0 +1,101 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,player_name
+Richmond,1930,1,Collingwood,1,L,19.0,,,,,1.0,,,,,,,,,,,,,,,,,,,collins_hope
+South Melbourne,1940,1,Hawthorn,15,L,7.0,,,,,,,,,,,,,,,,,,,,,,,,hamilton_gordon
+South Melbourne,1940,2,Geelong,16,W,7.0,,,,,,,,,,,,,,,,,,,,,,,,hamilton_gordon
+St Kilda,1920,1,Richmond,17,L,32.0,,,,,,,,,,,,,,,,,,,,,,,,shelton_jim
+St Kilda,1920,2,Fitzroy,18,L,32.0,,,,,,,,,,,,,,,,,,,,,,,,shelton_jim
+St Kilda,1921,3,Richmond,8,L,9.0,,,,,,,,,,,,,,,,,,,,,,,,shelton_jim
+South Melbourne,1919,1,Carlton,8,W,2.0,,,,,,,,,,,,,,,,,,,,,,,,kenny_bill
+South Melbourne,1919,2,Geelong,9,W,2.0,,,,,,,,,,,,,,,,,,,,,,,,kenny_bill
+South Melbourne,1978,1,Essendon,1,L,27.0,10.0,4.0,3.0,13.0,1.0,2.0,,,,,,,1.0,2.0,,,,,,,,,,james_max
+South Melbourne,1978,2,Hawthorn,2,L,27.0,16.0,8.0,3.0,19.0,2.0,,,,,,,,3.0,1.0,,,,,,,,,,james_max
+South Melbourne,1978,3,Fitzroy,4,L,27.0,11.0,5.0,3.0,14.0,,,1.0,,,,,,3.0,,,,,,,,,,,james_max
+South Melbourne,1978,4,Carlton,5,W,27.0,7.0,,,7.0,2.0,,,,,,,,1.0,2.0,,,,,,,,,,james_max
+South Melbourne,1978,5,St Kilda,8,W,27.0,4.0,3.0,,4.0,,2.0,,,,,,,,1.0,,,,,,,,,,james_max
+South Melbourne,1978,6,Geelong,9,L,27.0,4.0,3.0,1.0,5.0,2.0,,,,,,,,,1.0,,,,,,,,,,james_max
+South Melbourne,1978,7,North Melbourne,11,L,27.0,7.0,3.0,3.0,10.0,4.0,1.0,,,,,,,3.0,2.0,,,,,,,,,,james_max
+South Melbourne,1978,8,Essendon,12,L,27.0,7.0,2.0,1.0,8.0,,,,,,,,,,3.0,,,,,,,,,,james_max
+South Melbourne,1978,9,Hawthorn,13,L,27.0,18.0,4.0,3.0,21.0,,,,,,,,,1.0,,,,,,,,,,,james_max
+South Melbourne,1978,10,Fitzroy,14,W,27.0,6.0,,,6.0,,,,,,,,,,,,,,,,,,,,james_max
+South Melbourne,1978,11,Collingwood,15,L,27.0,6.0,2.0,3.0,9.0,,1.0,,,,,,,1.0,2.0,,,,,,,,,,james_max
+South Melbourne,1978,12,Carlton,16,L,27.0,11.0,5.0,3.0,14.0,2.0,4.0,,,,,,,1.0,1.0,,,,,,,,,,james_max
+South Melbourne,1978,13,Footscray,17,W,27.0,8.0,3.0,2.0,10.0,,1.0,,,,,,,,,,,,,,,,,,james_max
+South Melbourne,1978,14,Richmond,18,W,27.0,14.0,9.0,4.0,18.0,2.0,,1.0,,,,,,1.0,1.0,,,,,,,,,,james_max
+South Melbourne,1978,15,St Kilda,19,L,27.0,9.0,3.0,4.0,13.0,,,,,,,,,3.0,4.0,,,,,,,,,,james_max
+South Melbourne,1978,16,Geelong,20,L,27.0,12.0,7.0,2.0,14.0,2.0,1.0,2.0,,,,,,2.0,3.0,,,,,,,,,,james_max
+South Melbourne,1978,17,Melbourne,21,L,27.0,8.0,5.0,6.0,14.0,,3.0,,,,,,,1.0,1.0,,,,,,,,,,james_max
+South Melbourne,1978,18,North Melbourne,22,L,27.0,15.0,3.0,6.0,21.0,,1.0,4.0,,,,,,3.0,1.0,,,,,,,,,,james_max
+South Melbourne,1979,19,Richmond,1,L,27.0,11.0,4.0,3.0,14.0,4.0,1.0,,,,,,,4.0,2.0,,,,,,,,,,james_max
+South Melbourne,1979,20,Fitzroy,2,W,27.0,7.0,4.0,2.0,9.0,4.0,1.0,,,,,,,1.0,1.0,,,,,,,,,,james_max
+South Melbourne,1979,21,Melbourne,3,W,27.0,6.0,3.0,1.0,7.0,1.0,,,,,,,,1.0,4.0,,,,,,,,,,james_max
+South Melbourne,1979,22,Hawthorn,4,L,27.0,15.0,5.0,3.0,18.0,,,,,,,,,3.0,6.0,,,,,,,,,,james_max
+South Melbourne,1979,23,North Melbourne,5,L,27.0,5.0,2.0,,5.0,,,,,,,,,,1.0,,,,,,,,,,james_max
+South Melbourne,1979,24,St Kilda,6,W,27.0,8.0,9.0,4.0,12.0,5.0,2.0,,,,,,,,4.0,,,,,,,,,,james_max
+South Melbourne,1979,25,Footscray,7,L,27.0,7.0,6.0,2.0,9.0,3.0,1.0,,,,,,,,1.0,,,,,,,,,,james_max
+South Melbourne,1979,26,Collingwood,8,L,27.0,5.0,4.0,3.0,8.0,1.0,,,,,,,,,2.0,,,,,,,,,,james_max
+South Melbourne,1979,27,Geelong,9,L,27.0,15.0,7.0,,15.0,2.0,,,,,,,,3.0,,,,,,,,,,,james_max
+South Melbourne,1979,28,North Melbourne,16,L,27.0,5.0,3.0,1.0,6.0,,,,,,,,,,,,,,,,,,,,james_max
+South Melbourne,1979,29,St Kilda,17,L,27.0,18.0,9.0,3.0,21.0,,1.0,,,,,,,4.0,1.0,,,,,,,,,,james_max
+South Melbourne,1979,30,Footscray,18,W,27.0,11.0,6.0,5.0,16.0,,,,,,,,,1.0,,,,,,,,,,,james_max
+South Melbourne,1979,31,Collingwood,19,L,27.0,11.0,3.0,3.0,14.0,,,,,,,,,,5.0,,,,,,,,,,james_max
+South Melbourne,1979,32,Geelong,20,W,27.0,18.0,6.0,4.0,22.0,,,,,,,,,2.0,3.0,,,,,,,,,,james_max
+South Melbourne,1979,33,Essendon,21,L,27.0,16.0,6.0,3.0,19.0,,,,,,,,,,2.0,,,,,,,,,,james_max
+South Melbourne,1979,34,Carlton,22,L,27.0,19.0,9.0,4.0,23.0,2.0,2.0,,,,,,,2.0,,,,,,,,,,,james_max
+South Melbourne,1980,35,Essendon,3,L,27.0,3.0,1.0,1.0,4.0,,,,,,,,,,,,,,,,,,,,james_max
+South Melbourne,1980,36,St Kilda,5,W,27.0,12.0,1.0,4.0,16.0,,3.0,1.0,,,,,,2.0,,,,,,,,,,,james_max
+South Melbourne,1980,37,Carlton,14,L,27.0,2.0,2.0,1.0,3.0,,,,,,,,,1.0,1.0,,,,,,,,,,james_max
+South Melbourne,1980,38,Hawthorn,21,L,27.0,4.0,,5.0,9.0,2.0,,,,,,,,2.0,1.0,,,,,,,,,,james_max
+South Melbourne,1980,39,Richmond,22,W,27.0,18.0,7.0,2.0,20.0,2.0,3.0,,,,,,,4.0,2.0,,,,,,,,,,james_max
+South Melbourne,1981,40,North Melbourne,1,L,27.0,14.0,2.0,3.0,17.0,,1.0,,,,,,,2.0,1.0,,,,,,,,,,james_max
+South Melbourne,1981,41,Richmond,2,L,27.0,9.0,,3.0,12.0,,,,,,,,,5.0,,,,,,,,,,,james_max
+South Melbourne,1981,42,Hawthorn,3,W,27.0,11.0,3.0,3.0,14.0,,,,,,,,,3.0,,,,,,,,,,,james_max
+South Melbourne,1981,43,Fitzroy,4,L,27.0,9.0,5.0,4.0,13.0,,1.0,1.0,,,,,,3.0,,,,,,,,,,,james_max
+South Melbourne,1981,44,Footscray,5,W,27.0,4.0,4.0,2.0,6.0,1.0,1.0,,,,,,,,,,,,,,,,,,james_max
+South Melbourne,1981,45,St Kilda,6,W,27.0,10.0,6.0,2.0,12.0,1.0,1.0,,,,,,,4.0,,,,,,,,,,,james_max
+South Melbourne,1981,46,Collingwood,7,L,27.0,4.0,,1.0,5.0,,,,,,,,,1.0,2.0,,,,,,,,,,james_max
+South Melbourne,1981,47,Fitzroy,14,L,27.0,7.0,2.0,4.0,11.0,3.0,3.0,,,,,,,1.0,1.0,,,,,,,,,,james_max
+South Melbourne,1981,48,Footscray,15,W,27.0,9.0,5.0,3.0,12.0,1.0,,,,,,,,2.0,4.0,,,,,,,,,,james_max
+South Melbourne,1981,49,St Kilda,16,W,27.0,9.0,2.0,5.0,14.0,,1.0,,,,,,,2.0,2.0,,,,,,,,,,james_max
+South Melbourne,1981,50,Geelong,20,L,27.0,12.0,4.0,2.0,14.0,1.0,3.0,,,,,,,,1.0,,,,,,,,,,james_max
+South Melbourne,1981,51,Essendon,21,L,27.0,14.0,7.0,2.0,16.0,5.0,4.0,1.0,,,,,,1.0,,,,,,,,,,,james_max
+Sydney,1982,52,Melbourne,1,W,27.0,9.0,3.0,,9.0,1.0,2.0,,,,,,,1.0,3.0,,,,,,,,,,james_max
+Sydney,1982,53,North Melbourne,2,L,27.0,2.0,,1.0,3.0,,,1.0,,,,,,,1.0,,,,,,,,,,james_max
+Sydney,1982,54,Geelong,5,L,27.0,5.0,1.0,1.0,6.0,1.0,,,,,,,,,1.0,,,,,,,,,,james_max
+Essendon,1923,1,South Melbourne,3,W,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1923,2,Carlton,4,W,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1923,3,Carlton,13,W,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1923,4,Fitzroy,14,L,17.0,,,,,2.0,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1924,5,South Melbourne,3,W,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1924,6,Geelong,4,W,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1924,7,Richmond,5,W,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1924,8,Fitzroy,6,L,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1924,9,St Kilda,8,W,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1924,10,Melbourne,9,W,17.0,,,,,1.0,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1924,11,Collingwood,10,W,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1924,12,Carlton,11,W,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1924,13,South Melbourne,12,L,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1924,14,Geelong,13,W,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1924,15,Richmond,14,W,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1924,16,Fitzroy,15,W,17.0,,,,,2.0,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1925,17,Collingwood,1,W,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1925,18,Carlton,2,W,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1925,19,Footscray,3,W,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1925,20,North Melbourne,4,W,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1925,21,Richmond,5,W,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1925,22,Hawthorn,8,W,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1925,23,Fitzroy,9,W,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1925,24,Melbourne,10,L,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1925,25,Geelong,11,L,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1925,26,Collingwood,12,L,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1925,27,Carlton,13,W,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1925,28,Footscray,14,W,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1925,29,North Melbourne,15,W,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1925,30,Richmond,16,W,17.0,,,,,1.0,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1925,31,St Kilda,17,W,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1925,32,Collingwood,SF,L,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1926,33,North Melbourne,1,W,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1926,34,Collingwood,2,W,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1926,35,Richmond,3,W,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1926,36,Footscray,4,W,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1926,37,St Kilda,5,W,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet
+Essendon,1926,38,Carlton,6,L,17.0,,,,,,,,,,,,,,,,,,,,,,,,campbell_garnet

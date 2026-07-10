@@ -1,0 +1,9 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
+West Coast,2024,1↑,Essendon,9,L,24.0,2,,2,4,,,,,,,,1.0,,,,3,1,,,,,,25.0,,,,,,,,
+West Coast,2024,2↑,Collingwood,10,L,24.0,3,3.0,5,8,,,,,,2.0,,,,,,2,6,,,1.0,,,55.0,,,,,,,,
+West Coast,2024,3,Gold Coast,22,W,24.0,7,3.0,6,13,,,,,,2.0,1.0,1.0,,,,3,10,,,,,,84.0,,,,,,,,
+West Coast,2024,4,North Melbourne,23,W,24.0,4,1.0,5,9,,,,1.0,1.0,1.0,2.0,3.0,,2.0,,2,8,,,,1.0,,72.0,,,,,,,,
+West Coast,2024,5,Carlton,24,L,24.0,4,2.0,5,9,,,,2.0,2.0,1.0,1.0,1.0,,,,4,5,1.0,,3.0,,,81.0,,,,,,,,
+West Coast,2024,6,Geelong,25,L,24.0,6,4.0,2,8,,,,,2.0,1.0,,,,,,2,6,1.0,,1.0,,,77.0,,,,,,,,
+West Coast,2026,1,Melbourne,9,L,,3,2.0,3,6,0.0,0.0,0.0,4.0,0.0,1.0,0.0,3.0,0.0,1.0,0.0,3,3,0.0,0.0,0.0,0.0,0.0,79.0,5.0,83.3,2.0,31.0,1.0,1.0,2.0,19.0
+West Coast,2026,2,Greater Western Sydney,10,W,,1,0.0,5,6,1.0,0.0,0.0,2.0,0.0,0.0,0.0,1.0,1.0,0.0,0.0,6,0,0.0,0.0,0.0,0.0,0.0,71.0,4.0,66.7,1.0,4.0,1.0,2.0,1.0,39.0

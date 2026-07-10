@@ -1,0 +1,3 @@
+home_team,away_team,venue,home_win_prob,away_win_prob,uncalibrated_home_prob,uncalibrated_away_prob,calibration_applied,predicted_winner,confidence
+Brisbane Lions,Western Bulldogs,Gabba,0.5565610859728507,0.4434389140271493,0.5783375619181916,0.42166243808180837,True,Brisbane Lions,0.5565610859728507
+St Kilda,Collingwood,MCG,0.30193905817174516,0.6980609418282548,0.2753808222850886,0.7246191777149114,True,Collingwood,0.6980609418282548

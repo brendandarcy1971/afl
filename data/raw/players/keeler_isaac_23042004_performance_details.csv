@@ -1,0 +1,13 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
+St Kilda,2025,1,Geelong,3,W,17.0,3.0,2.0,4.0,7,1.0,,3.0,4.0,2.0,,2.0,3.0,1.0,1.0,,6.0,3,1.0,1.0,1.0,,1.0,86.0,,,,,,,,
+St Kilda,2025,2,Richmond,4,W,17.0,6.0,1.0,3.0,9,1.0,1.0,3.0,,,3.0,,,,,,,8,,1.0,2.0,,,82.0,,,,,,,,
+St Kilda,2025,3↓,Port Adelaide,5,W,17.0,1.0,,2.0,3,,,2.0,,,1.0,1.0,1.0,1.0,1.0,,3.0,1,,,1.0,,,50.0,,,,,,,,
+St Kilda,2025,4,Brisbane Lions,8,L,17.0,1.0,,2.0,3,1.0,,5.0,,,1.0,,1.0,,,,2.0,2,,,1.0,,,78.0,,,,,,,,
+St Kilda,2025,5,Gold Coast,12,L,17.0,9.0,6.0,6.0,15,,,,2.0,2.0,,,2.0,,,,5.0,11,,,4.0,,,76.0,,,,,,,,
+St Kilda,2025,6,Melbourne,13,W,17.0,9.0,6.0,1.0,10,3.0,1.0,,,,4.0,,2.0,,,,3.0,7,2.0,2.0,1.0,,,87.0,,,,,,,,
+St Kilda,2025,7,Western Bulldogs,15,L,17.0,3.0,2.0,6.0,9,1.0,,3.0,1.0,2.0,,,1.0,,1.0,,3.0,7,,1.0,4.0,,1.0,94.0,,,,,,,,
+St Kilda,2025,8↓,Collingwood,16,L,17.0,5.0,3.0,3.0,8,,,3.0,1.0,,1.0,,3.0,,2.0,,3.0,6,1.0,1.0,,,,63.0,,,,,,,,
+St Kilda,2025,9,Fremantle,17,L,17.0,3.0,2.0,,3,2.0,,,2.0,,,,2.0,,1.0,,2.0,3,,2.0,2.0,,,64.0,,,,,,,,
+St Kilda,2025,10,Hawthorn,18,L,17.0,,1.0,1.0,1,,,,2.0,,,,1.0,,,,1.0,1,,,2.0,,,76.0,,,,,,,,
+St Kilda,2025,11,Greater Western Sydney,25,L,17.0,8.0,3.0,5.0,13,1.0,,1.0,1.0,1.0,,,2.0,,1.0,,4.0,9,1.0,,2.0,,1.0,84.0,,,,,,,,
+St Kilda,2026,2,Melbourne,1,L,,6.0,3.0,4.0,10,1.0,0.0,3.0,1.0,0.0,0.0,1.0,2.0,1.0,0.0,0.0,6.0,6,0.0,2.0,1.0,0.0,0.0,49.0,5.0,50.0,5.0,114.0,3.0,1.0,0.0,49.0

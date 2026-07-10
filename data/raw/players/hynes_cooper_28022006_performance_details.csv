@@ -1,0 +1,17 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
+Western Bulldogs,2025,1,Brisbane Lions,6,L,6.0,1,1.0,2.0,3,,,,,,1.0,,2.0,,,,3.0,1,,,,,1.0,60.0,,,,,,,,
+Western Bulldogs,2025,2↑,St Kilda,7,W,6.0,3,4.0,6.0,9,,1.0,,,,,,1.0,,1.0,,4.0,5,,1.0,,,1.0,61.0,,,,,,,,
+Western Bulldogs,2025,3↑,Greater Western Sydney,8,W,6.0,2,,1.0,3,,,,,,,,,1.0,,,1.0,2,,,,,,22.0,,,,,,,,
+Western Bulldogs,2025,4↑,St Kilda,15,W,6.0,2,1.0,,2,1.0,,,1.0,,1.0,,2.0,,,,1.0,1,1.0,1.0,1.0,,,21.0,,,,,,,,
+Western Bulldogs,2025,5,Richmond,16,W,6.0,4,2.0,6.0,10,2.0,,,3.0,,2.0,,3.0,,1.0,,2.0,8,,,,,,77.0,,,,,,,,
+Western Bulldogs,2025,6,Sydney,17,W,6.0,1,1.0,9.0,10,,,,1.0,1.0,,,2.0,,,,10.0,1,,,2.0,,,68.0,,,,,,,,
+Western Bulldogs,2025,7,North Melbourne,18,W,6.0,7,3.0,4.0,11,,,,4.0,,2.0,1.0,2.0,1.0,,,5.0,5,2.0,,,,1.0,68.0,,,,,,,,
+Western Bulldogs,2025,8↓,Adelaide,19,L,6.0,1,1.0,1.0,2,1.0,,,,,,,,,,,,2,,1.0,,,,49.0,,,,,,,,
+Western Bulldogs,2026,1,Brisbane Lions,Opening Round,W,,2,0.0,10.0,12,0.0,0.0,0.0,3.0,0.0,1.0,2.0,0.0,0.0,0.0,0.0,3.0,9,0.0,0.0,0.0,0.0,0.0,78.0,,,,,,,,
+Western Bulldogs,2026,6,Greater Western Sydney,1,W,,6,1.0,8.0,14,1.0,0.0,0.0,0.0,1.0,0.0,2.0,3.0,0.0,0.0,0.0,7.0,7,0.0,0.0,0.0,0.0,0.0,77.0,9.0,64.3,1.0,105.0,2.0,3.0,0.0,46.0
+Western Bulldogs,2026,7,Adelaide,2,W,,5,2.0,0.0,5,0.0,1.0,0.0,3.0,1.0,2.0,0.0,3.0,1.0,2.0,0.0,1.0,4,0.0,1.0,2.0,0.0,0.0,42.0,2.0,40.0,2.0,174.0,4.0,0.0,1.0,25.0
+Western Bulldogs,2026,4,Hawthorn,5,L,,6,1.0,9.0,15,1.0,1.0,0.0,5.0,1.0,1.0,0.0,4.0,0.0,2.0,0.0,4.0,11,0.0,0.0,0.0,0.0,1.0,71.0,12.0,80.0,7.0,92.0,2.0,1.0,1.0,52.0
+Western Bulldogs,2026,5,Geelong,6,L,,7,4.0,6.0,13,0.0,0.0,0.0,4.0,2.0,3.0,1.0,2.0,1.0,0.0,0.0,7.0,8,0.0,1.0,3.0,0.0,0.0,73.0,8.0,61.5,3.0,201.0,4.0,2.0,2.0,56.0
+Western Bulldogs,2026,6,Sydney,7,L,,5,2.0,3.0,8,1.0,0.0,0.0,3.0,1.0,0.0,0.0,1.0,0.0,0.0,0.0,2.0,6,0.0,0.0,1.0,0.0,0.0,76.0,4.0,50.0,2.0,126.0,1.0,1.0,0.0,41.0
+Western Bulldogs,2026,7,Port Adelaide,9,W,,3,2.0,6.0,9,0.0,0.0,0.0,5.0,0.0,2.0,0.0,2.0,0.0,0.0,0.0,1.0,8,0.0,0.0,1.0,0.0,0.0,74.0,6.0,66.7,2.0,91.0,2.0,0.0,1.0,35.0
+Western Bulldogs,2026,8,Carlton,10,L,,2,1.0,6.0,8,1.0,0.0,0.0,4.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,4.0,4,0.0,1.0,0.0,0.0,0.0,75.0,5.0,62.5,1.0,39.0,2.0,1.0,2.0,47.0

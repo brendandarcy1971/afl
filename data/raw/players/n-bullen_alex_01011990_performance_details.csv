@@ -1,0 +1,10 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
+Adelaide,2026,5,Collingwood,1,W,,14,7,12,26,1,2,0,2,1,6,2,5,0,0,0,10,17,0,2,2,0,1,80.0,17,65.4,12,407,4,4,0,94
+Adelaide,2026,6,Western Bulldogs,2,L,,11,3,6,17,0,0,0,1,0,3,0,5,0,2,0,5,11,0,0,1,0,0,82.0,12,70.6,5,283,6,4,1,48
+Adelaide,2026,7,Geelong,3,L,,9,3,2,11,1,0,0,3,1,2,0,4,0,1,0,5,6,0,1,0,0,0,79.0,5,45.5,2,268,4,2,0,54
+Adelaide,2026,4,Fremantle,4,L,,9,2,10,19,1,1,0,2,1,4,2,3,1,1,0,10,8,1,1,0,0,1,87.0,10,52.6,4,324,6,4,0,67
+Adelaide,2026,5,Carlton,5,W,,12,2,4,16,2,0,0,6,2,4,0,6,1,1,0,6,9,0,1,1,0,1,85.0,8,50.0,6,336,6,9,1,74
+Adelaide,2026,6,St Kilda,6,W,,11,6,5,16,0,2,0,2,1,1,1,0,1,0,0,2,15,0,2,1,0,1,86.0,10,62.5,7,257,2,1,1,59
+Adelaide,2026,8,Port Adelaide,8,W,,10,6,7,17,0,0,0,6,2,6,2,0,1,0,0,8,10,0,0,3,0,0,83.0,14,82.4,2,386,5,2,0,98
+Adelaide,2026,8,Richmond,9,W,,11,9,5,16,2,2,0,1,0,2,0,1,0,1,0,2,14,1,4,0,0,1,76.0,13,81.2,8,199,2,2,0,83
+Adelaide,2026,9,North Melbourne,10,W,,11,4,2,13,0,0,0,5,1,5,3,1,1,0,0,4,9,0,0,0,0,0,91.0,7,53.8,2,305,4,0,1,55

@@ -1,0 +1,2 @@
+home_team,away_team,venue,home_win_prob,away_win_prob,uncalibrated_home_prob,uncalibrated_away_prob,calibration_applied,predicted_winner,confidence
+Essendon,St Kilda,Docklands,0.3522727272727273,0.6477272727272727,0.35337424026256675,0.6466257597374332,True,St Kilda,0.6477272727272727

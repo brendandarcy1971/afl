@@ -1,0 +1,9 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
+Port Adelaide,2026,5,North Melbourne,1,L,,7,5,3,10,0,0,0,2,0,4,0,1,0,1,0,4,7,2,1,1,0,1,65.0,5,50.0,3,151,1,1,0,45
+Port Adelaide,2026,6,Essendon,2,W,,15,5,8,23,1,0,0,4,1,6,4,3,0,1,0,6,16,0,0,0,0,1,64.0,17,73.9,9,282,5,4,1,74
+Port Adelaide,2026,7,West Coast,3,L,,12,5,7,19,1,0,0,1,0,4,3,1,1,1,0,6,13,0,0,0,0,0,65.0,12,63.2,4,273,4,2,0,69
+Port Adelaide,2026,4,Richmond,4,W,,5,0,3,8,0,0,0,0,0,1,0,3,0,0,0,2,5,0,0,0,0,0,64.0,3,37.5,1,107,3,1,0,7
+Port Adelaide,2026,5,St Kilda,5,L,,8,1,5,13,0,0,0,1,1,2,0,4,0,0,0,4,7,0,0,0,0,0,54.0,4,30.8,1,186,5,3,0,17
+Port Adelaide,2026,6,Geelong,7,W,,2,1,4,6,0,0,0,3,1,0,0,0,0,0,0,1,5,0,0,1,0,0,34.0,5,83.3,2,39,1,1,0,29
+Port Adelaide,2026,7,Western Bulldogs,9,L,,6,3,7,13,1,0,0,5,1,1,1,2,1,1,0,4,8,0,0,0,0,0,72.0,10,76.9,5,97,1,2,0,56
+Port Adelaide,2026,8,Gold Coast,10,L,,8,2,3,11,0,0,0,3,0,3,0,1,0,0,0,2,9,0,0,2,0,0,77.0,6,54.5,4,248,2,0,1,33

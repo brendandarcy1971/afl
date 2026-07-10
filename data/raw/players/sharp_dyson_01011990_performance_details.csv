@@ -1,0 +1,6 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
+Essendon,2026,5,Hawthorn,1,L,,3,2,3,6,2,0,0,4,0,0,0,1,1,0,0,3,4,1,1,0,0,0,58.0,5,83.3,2,110,1,1,1,57
+Essendon,2026,6,Port Adelaide,2,L,,3,1,2,5,0,0,0,0,0,0,1,1,0,0,0,3,1,0,0,0,0,0,44.0,3,60.0,2,16,2,0,0,14
+Essendon,2026,3,Collingwood,7,L,,5,4,5,10,0,0,0,1,0,0,0,1,1,0,0,1,10,0,1,2,0,0,62.0,8,80.0,3,149,2,0,1,31
+Essendon,2026,5,Brisbane Lions,8,L,,9,6,10,19,0,0,0,2,0,3,2,3,1,1,0,5,15,0,0,0,0,2,76.0,16,84.2,4,218,4,3,0,65
+Essendon,2026,5,Greater Western Sydney,9,L,,7,3,10,17,0,0,0,2,0,3,5,4,1,1,0,10,7,0,0,0,0,1,50.0,13,76.5,3,114,4,2,0,52

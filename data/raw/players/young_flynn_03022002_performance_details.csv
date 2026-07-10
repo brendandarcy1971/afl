@@ -1,0 +1,9 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played
+Carlton,2025,1↑,Port Adelaide,17,L,45,4,1,1,5,,,,,,3,,1,,,,,5,,,1,,,49
+Carlton,2025,2↑,Collingwood,18,L,45,5,1,1,6,,,,,1,1,,2,,,,,6,,,2,,,22
+Carlton,2025,3,Brisbane Lions,19,L,45,6,2,4,10,,,,1,,4,,6,1,1,,1,10,,,3,,,74
+Carlton,2025,4,Melbourne,20,W,45,8,3,,8,1,2,,4,2,,,4,1,1,,1,8,,1,3,,,73
+Carlton,2025,5,Fremantle,22,L,45,5,1,7,12,,,,4,,2,3,,,,,8,5,,,1,,,71
+Carlton,2025,6,Gold Coast,23,L,45,6,3,3,9,,,,,2,,1,2,,2,,2,9,,1,2,,,72
+Carlton,2025,7,Port Adelaide,24,W,45,10,3,5,15,2,,,3,,2,1,3,1,,,3,11,,,,,,76
+Carlton,2025,8,Essendon,25,W,45,11,8,8,19,2,,,1,,8,,3,1,,,2,17,,2,,3,,84

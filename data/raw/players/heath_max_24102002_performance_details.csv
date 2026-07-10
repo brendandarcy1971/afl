@@ -1,0 +1,10 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
+St Kilda,2025,1,Sydney,19,L,42.0,3.0,1.0,5,8,1.0,,10,6,1.0,1.0,3.0,7,2.0,5.0,,7,2,,,3.0,,,78.0,,,,,,,,
+St Kilda,2025,2,Geelong,20,L,42.0,3.0,2.0,4,7,,1.0,15,2,,1.0,2.0,1,1.0,,,6,1,2.0,1.0,2.0,,,81.0,,,,,,,,
+St Kilda,2025,3,North Melbourne,22,W,42.0,6.0,4.0,4,10,2.0,2.0,9,1,,1.0,,4,4.0,,,8,3,2.0,2.0,1.0,,,79.0,,,,,,,,
+St Kilda,2025,4↓,Richmond,23,W,42.0,,,2,2,,,1,1,,,,1,,,,1,1,,,,,1.0,30.0,,,,,,,,
+Melbourne,2026,1,Brisbane Lions,6,W,,2.0,0.0,2,4,0.0,1.0,8,0,0.0,1.0,0.0,1,0.0,1.0,0.0,1,4,0.0,0.0,0.0,0.0,0.0,27.0,3.0,75.0,2.0,70.0,1.0,0.0,0.0,24.0
+Melbourne,2026,2,Richmond,7,W,,3.0,1.0,5,8,0.0,1.0,26,0,1.0,1.0,2.0,0,1.0,0.0,0.0,5,3,1.0,0.0,0.0,0.0,1.0,50.0,4.0,50.0,6.0,155.0,0.0,1.0,0.0,78.0
+Melbourne,2026,4,Sydney,8,L,,4.0,2.0,4,8,1.0,0.0,16,2,0.0,3.0,3.0,4,3.0,3.0,0.0,8,1,1.0,0.0,1.0,0.0,0.0,46.0,7.0,87.5,6.0,156.0,3.0,2.0,1.0,75.0
+Melbourne,2026,4,West Coast,9,W,,3.0,2.0,8,11,0.0,0.0,22,3,0.0,2.0,3.0,2,2.0,0.0,0.0,8,3,1.0,0.0,1.0,0.0,1.0,52.0,9.0,81.8,2.0,58.0,1.0,4.0,0.0,88.0
+Melbourne,2026,5,Hawthorn,10,W,,3.0,1.0,1,4,0.0,0.0,7,3,1.0,2.0,1.0,0,0.0,0.0,0.0,3,2,1.0,0.0,2.0,0.0,0.0,25.0,2.0,50.0,1.0,97.0,2.0,1.0,1.0,33.0

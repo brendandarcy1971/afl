@@ -1,0 +1,275 @@
+PHASE NN v2 — IMPROVEMENT DESIGN REPORT
+Generated: 2026-04-16
+============================================================
+
+PURPOSE
+-------
+This document identifies the most promising improvements to the Phase NN
+model based on analysis of the Phase v1 training report. It is a design
+document, not a training output.
+
+Current baseline (Phase NN v1):
+  Test accuracy:          69.3%   (+12.7 pp over always-home-wins baseline)
+  High-confidence top 10%: 92.3%
+  Margin MAE:             27.1 pts
+  Practical ceiling (stat-only AFL models): ~71-73%
+
+============================================================
+SECTION 1: FEATURE ADDITIONS  (highest expected impact)
+============================================================
+
+The report shows only 17 of 39 input columns are phase-assigned features.
+Several high-signal dimensions are either absent or conflated.
+
+── 1A. Score Efficiency (new feature: net_score_efficiency6) ───────────────
+
+Problem: "conversion" phase has high std (0.997) because net_team_margin
+and net_fantasy6 are proxies for efficiency rather than direct measures.
+Two teams can have the same shot count but radically different kicking
+accuracy over a rolling window.
+
+New feature:
+  home_score_efficiency6 = rolling sum of goals / rolling sum of shots
+                           (where shots = goals + behinds, last 6 games)
+  net_score_efficiency6 = home - away
+
+Add to PHASE_FEATURES['conversion'], replace net_team_margin (which
+duplicates information already in net_team_shot_margin).
+
+Expected impact: ~+0.5-1.0% accuracy, cleaner conversion phase.
+
+── 1B. ELO Rating Differential (new feature: elo_diff) ─────────────────────
+
+Problem: rolling form windows (6 games) reset every 6 matches and treat
+a win against GWS the same as a win against Geelong. A persistent ELO
+rating decays slowly across seasons and captures structural team quality
+independent of the rolling window.
+
+New feature:
+  elo_diff = home_elo - away_elo
+  ELO update: K=20, standard formula, applied after each game
+  Initial ELO: 1500 for all teams, carry over between seasons with 40%
+  regression to mean (team_elo = 0.6 * last_season_elo + 0.4 * 1500)
+
+Add as a new phase or to PHASE_FEATURES['momentum'] (5 features → 6).
+
+Where to implement:
+  src/data_processing/feature_engineering/team_features.py
+  Add _compute_elo_ratings() method, same pattern as _compute_rolling_form()
+  Persist elo_diff to xdf.parquet via same pipeline
+
+Expected impact: ~+0.5-1.5% accuracy; biggest gain in predicting
+inter-conference-level mismatches early in season when rolling form
+is unreliable.
+
+── 1C. Dual-Window Rolling Stats (short + long) ────────────────────────────
+
+Problem: all rolling stats use window=20. Short windows (5-6 games) capture
+current form and momentum; long windows (15-20) capture structural quality.
+Using both lets the model decide how to weight recent vs persistent signals.
+
+New features (for each existing stat X that uses window 6 or 20):
+  net_X_short  = rolling average over last 5 games  (current form)
+  net_X_long   = rolling average over last 15 games (structural quality)
+
+Priority stats to dual-window (highest signal per report):
+  - net_disposal  (short: 5 games, long: 15 games)
+  - net_team_won  (short: 5 games, long: 15 games)
+  - net_mg        (metres gained — territory)
+  - net_cp        (contested possessions — accumulation)
+
+This adds ~8 features. Rename existing to be explicit (net_disposal_20
+instead of net_disposal6, etc.).
+
+Note: Requires renaming existing columns in FEATURE_CONTINUOUS and
+PHASE_FEATURES to avoid confusion. Version bump required (v3 parquets).
+
+Expected impact: ~+0.5-1.0% accuracy, primarily in close games where
+current form diverges from season form.
+
+── 1D. Opponent Strength Weighting ─────────────────────────────────────────
+
+Problem: net_team_won counts wins against all opponents equally.
+Beating the bottom-3 teams 5 times looks identical to beating top-3 teams
+5 times in the rolling window.
+
+New feature:
+  net_weighted_wins6 = sum of (win * opponent_elo / 1500) over last 6 games
+  Replace or supplement net_team_won in momentum phase.
+
+Simpler proxy if ELO not yet added:
+  net_wins_vs_top8_6  = wins in last 6 games against teams finishing top-8
+                        in previous season
+
+Expected impact: ~+0.3-0.7% accuracy, primarily in ladder prediction.
+
+============================================================
+SECTION 2: ARCHITECTURE CHANGES  (medium expected impact)
+============================================================
+
+── 2A. Hidden Dim: 16 → 32 per phase ───────────────────────────────────────
+
+Current: PHASE_NN_HIDDEN_DIM = 16
+The report shows train-test accuracy gap = -0.0078 (model generalises
+extremely well, not overfitting). This means capacity can be safely increased.
+
+Proposed: PHASE_NN_HIDDEN_DIM = 32
+
+With 17 phase features and 2,624 training matches, hidden_dim=32 stays well
+within the low-overfitting zone. Effective parameter count per phase sub-net:
+  input × 32 + 32×32 + 32×1 = ~1,100 params per phase
+  Total: ~5,500 params — still tiny, very unlikely to overfit.
+
+Expected impact: small gain (~+0.2-0.5%), mainly in capturing non-linear
+interactions within phases (e.g. high CP + high CL is more than additive).
+
+── 2B. BCE Lambda Tuning ────────────────────────────────────────────────────
+
+Current: PHASE_NN_BCE_LAMBDA = 0.5
+The combined loss is: L = 0.5 * BCE + 0.5 * MarginMSE
+
+If the goal is maximising win/loss accuracy (tips), pushing BCE_LAMBDA
+toward 0.6-0.7 shifts training weight onto classification.
+If the goal is margin calibration, keep at 0.5.
+
+Proposed: grid search over [0.4, 0.5, 0.6, 0.7] with CV=5.
+Use 5-fold CV accuracy as the metric.
+
+Expected impact: ~+0.2-0.5% accuracy if 0.6-0.7 is optimal.
+Trade-off: margin MAE may increase by 1-2 pts.
+
+── 2C. Early Stopping Patience: 20 → 35 ────────────────────────────────────
+
+Current: PHASE_NN_EARLY_STOPPING_PATIENCE = 20
+With LR=0.001, some useful training may be cut short by noisy validation
+loss. Increasing patience to 35 allows the model to push through flat
+regions without adding much training time (~4-6 minutes per run).
+
+Also consider: LR scheduler — reduce LR by 0.5 if val_loss doesn't improve
+for 10 epochs (torch.optim.ReduceLROnPlateau).
+
+Expected impact: ~+0.1-0.3% accuracy.
+
+============================================================
+SECTION 3: TRAINING IMPROVEMENTS  (lower expected impact)
+============================================================
+
+── 3A. Cross-Validation Hyperparameter Search ──────────────────────────────
+
+Current: hyperparameters are hand-set. Proposed grid search:
+  - hidden_dim: [16, 32, 64]
+  - bce_lambda: [0.4, 0.5, 0.6, 0.7]
+  - lr: [5e-4, 1e-3, 2e-3]
+  - weight_decay: [1e-5, 1e-4, 1e-3]
+
+27 × 3 = ~81 combinations, each needing 5-fold CV.
+At ~2 min per fold: ~810 min (~13 hrs) full grid.
+
+Practical alternative: random search over 20 combinations (2.5 hrs).
+Or: Bayesian optimisation (optuna library) — ~30 trials converges well.
+
+Implement in: pipelines/train_phase_nn.py --grid-search flag
+Mirror the existing logistic pipeline's grid search approach.
+
+── 3B. Ensemble with Logistic Model ────────────────────────────────────────
+
+Simple blend: p_final = α * p_phase + (1-α) * p_logistic
+α = 0.7 (Phase NN dominant), tuned on validation set.
+
+Both models see the same data, so the gain is modest but reliable:
+  Expected accuracy: ~70.0-70.5% (vs 69.3% standalone Phase NN)
+  No new training required.
+
+Implement in: scripts/generate_phase_web_data.py as optional blend flag.
+Output both the blended and Phase-only probability to JSON.
+
+============================================================
+SECTION 4: PHASE STRUCTURE REVISION ─ based on report analysis
+============================================================
+
+Current phase analysis from v1 report:
+  accumulation:  mean |score| 0.665  (high signal, good)
+  territory:     mean |score| 0.512  (medium signal)
+  chance:        mean |score| 0.525, std 0.215  (low variance — too simple)
+  conversion:    mean |score| 0.770, std 0.997  (high variance — noisy)
+  momentum:      mean |score| 0.549  (medium signal)
+
+Issues:
+  - "chance" phase has only 2 features and low std → too compressed
+  - "conversion" phase has very high std → noisy, needs cleaning
+  - "territory" and "accumulation" overlap (disposals → metres gained)
+
+Proposed v2 phase structure:
+  accumulation:  net_disposal_short, net_disposal_long, net_ed6, net_cp6,
+                 net_cl6
+                 (unchanged, add dual-window disposals)
+
+  territory:     net_mg_short, net_mg_long, net_i50_6, net_r50_6
+                 (add dual-window metres gained)
+
+  chance:        net_si6, net_team_more_shots, net_score_efficiency6
+                 (add efficiency — fixes low variance issue)
+
+  conversion:    net_team_shot_margin, net_score_efficiency6
+                 (remove net_team_margin — already in momentum/form;
+                 remove net_fantasy6 — aggregate signal, better in momentum)
+
+  momentum:      net_team_won_short, net_team_won_long, net_weighted_wins6,
+                 net_inexperience, away_team_travel, elo_diff,
+                 net_advantage_count, net_fantasy6
+                 (add ELO, dual-window wins, weighted wins, move fantasy6 here)
+
+============================================================
+SECTION 5: IMPLEMENTATION PRIORITY
+============================================================
+
+Recommend implementing in this order (each buildable independently):
+
+  PRIORITY 1  ── net_score_efficiency6 (1A)
+    - One new column in team_features.py
+    - Add to PHASE_FEATURES['chance']
+    - No version bump needed (xdf schema extends cleanly)
+    - ~1 hour to implement and test
+
+  PRIORITY 2  ── ELO rating differential (1B)
+    - New method in team_features.py (~60 lines)
+    - Requires one-pass through mdf chronologically
+    - Add elo_diff to FEATURE_CONTINUOUS and PHASE_FEATURES['momentum']
+    - ~2-3 hours to implement
+
+  PRIORITY 3  ── hidden_dim 16 → 32 (2A) + patience 20 → 35 (2C)
+    - Config change only (settings.py)
+    - Retrain to test: make train-phase-fast then make report-phase
+    - ~15 minutes
+
+  PRIORITY 4  ── dual-window rolling stats (1C)
+    - Column rename + 8 new columns in team_features.py
+    - PHASE_FEATURES update
+    - Requires make process (parquet rebuild)
+    - ~2-3 hours, higher disruption
+
+  PRIORITY 5  ── BCE lambda grid search (2B, 3A)
+    - Add --grid-search to train_phase_nn.py
+    - ~1 day of development
+
+  DEFER  ── ensemble blend (3B)
+    - Implement only if priorities 1-4 plateau below 71%
+
+============================================================
+SECTION 6: EXPECTED FINAL ACCURACY
+============================================================
+
+If all Priority 1-4 changes are implemented and retrained:
+  Conservative estimate: 70.5-71.0%
+  Optimistic estimate:   71.5-72.0%
+
+The hard ceiling for statistical-only AFL models is approximately 73%.
+Beyond that, you need team news (injuries, selections), weather, and
+ground conditions — information not available in retrospective player stats.
+
+Current Phase NN v1: 69.3%
+Gap to ceiling:      ~3.7 pp
+Realistic recoverable: ~1.5-2.5 pp via features + tuning
+
+============================================================
+END OF REPORT

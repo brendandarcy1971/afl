@@ -1,0 +1,13 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played
+Essendon,2025,1,Carlton,14,L,34,5,3,6,11,1,,,5,1,1,,4,,1,,1,9,,1,,,,71
+Essendon,2025,2,Geelong,15,L,34,2,3,7,9,,,,1,2,1,,2,,1,,1,7,,,1,1,,78
+Essendon,2025,3,Fremantle,16,L,34,5,2,4,9,2,,,2,,4,,2,,1,,,8,,1,2,1,1,65
+Essendon,2025,4,Gold Coast,18,L,34,5,4,5,10,,,,1,,1,,4,,4,,4,7,1,,,,,67
+Essendon,2025,5,Richmond,19,L,34,4,2,3,7,,,,2,,2,,1,,,,1,5,,,,1,,77
+Essendon,2025,6,Greater Western Sydney,20,L,34,2,3,2,4,,,,1,,1,,1,,1,,1,3,,,1,,,83
+Essendon,2025,7,Western Bulldogs,21,L,34,4,1,7,11,,,,2,2,2,,2,1,,,6,5,,,3,,1,80
+Essendon,2025,8,Sydney,22,L,34,4,3,6,10,,,,3,2,,2,2,,1,,3,6,,,,,,81
+Essendon,2025,9↓,Geelong,23,L,34,2,,1,3,,,,4,,1,,,,,,,3,,,1,,,53
+Essendon,2025,10,St Kilda,24,L,34,8,6,2,10,1,,,3,,1,,2,1,1,,2,7,,,1,,,78
+Essendon,2025,11,Carlton,25,L,34,7,7,5,12,,,,,2,1,,3,,1,,2,10,,,1,,,87
+Essendon,2025,12,Gold Coast,1,L,34,2,1,5,7,,,,2,1,1,,3,1,2,,3,5,,,1,,,86
