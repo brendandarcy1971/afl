@@ -1,0 +1,712 @@
+📊 DATASET OVERVIEW & COVERAGE
+========================================
+Full Dataset:
+  Total Matches:          2,142
+  Unique Players:         1,574
+  Player Records:         149,407
+  Year Range:             2016-2026
+
+Train/Test Split:
+  Training set:           1,473 matches (80.0%)
+  Test set:               369 matches (20.0%)
+  Test home wins:         209 (56.6%)
+  Test away wins:         160 (43.4%)
+
+🏗️ MODEL ARCHITECTURE
+========================================
+Model Type:             Custom Logistic Regression Pipeline
+Feature Engineering:    PolynomialFeatures (degree=1)
+Interaction Only:       False
+Include Bias:           True
+Regularization:         L1 (Lasso)
+L1 Regularization:      0.01
+Learning Rate (eta):    0.01
+Batch Size:             512
+Max Iterations:         5000
+Confidence Percentile:  0.2
+Rolling Window:         20 games
+Exponential Decay:      True
+Decay Factor:           0.9
+Number of Features:     40
+Non-zero Coefficients:  40 (100.0%)
+
+📈 TRAINING CONVERGENCE
+========================================
+Epoch   | Loss     | Change   | Progress | Chart
+--------|----------|----------|----------|-------------------------
+    500 | 🔴 0.613569 |    --    |  10%     | ████████████████████
+  1,000 | 🔴 0.614661 | 🟡+0.0011 |  20%     | █████████████████
+  1,500 | 🔴 0.616178 | 🟡+0.0015 |  30%     | █████████████
+  2,000 | 🔴 0.620201 | 🟡+0.0040 |  40%     | ████
+  2,500 | 🔴 0.620750 | 🟡+0.0005 |  50%     | ███
+  3,000 | 🔴 0.619674 | 🟡-0.0011 |  60%     | █████
+  3,500 | 🔴 0.621336 | 🟡+0.0017 |  70%     | █
+  4,000 | 🔴 0.622143 | 🟡+0.0008 |  80%     | 
+  4,500 | 🔴 0.622043 | 🟡-0.0001 |  90%     | 
+  5,000 | 🔴 0.622172 | 🟡+0.0001 | Final    | 
+--------|----------|----------|----------|-------------------------
+Summary & Analysis:
+  Total Epochs:     5,000
+  Initial Loss:     0.613569
+  Final Loss:       0.622172
+  Total Reduction:  -0.008603 (-1.4%)
+  Status:           ✅ Converged (stable in final 30%)
+  ✅ Learning rate appears appropriate
+  📊 Final top-30% batch accuracy: 80.4%
+  ✅ Strong accuracy improvement during training
+
+🎯 PERFORMANCE METRICS
+========================================
+Training Set Performance:
+  Accuracy:    0.6429
+  Log Loss:    0.6222
+
+Test Set Performance:
+  Accuracy:    0.6965
+  Log Loss:    0.5875
+
+High Confidence Predictions:
+  Top 10% Accuracy: 88.89%
+  Top 30% Accuracy: 84.26%
+
+Model Generalization:
+  Train-Test Accuracy Gap: -0.0536 ✅ Excellent generalization
+
+🎯 NAIVE BASELINE ESTIMATORS (Test Set)
+========================================
+👑 Always Home Wins    : 56.6%
+   Majority Class      : 56.6%
+   Random Prediction   : 50.0%
+   Always Away Wins    : 43.4%
+
+📊 BEST SIMPLE MODEL (bias + net_team_shot_margin only)
+----------------------------------------
+   Overall Accuracy : 65.6%
+   Top 30% Accuracy : 77.5%
+
+📊 CUMULATIVE ACCURACY LIFT CHART
+=================================================================
+Top %  | Predicted  | Actual   | Volume  | Chart
+-------|------------|----------|---------|-----------------------------------
+  10%  |  88.4% | 🟢 88.9%  |      36 | ██████████████████████████████
+  20%  |  84.4% | 🟢 86.3%  |      73 | ████████████████████████████
+  30%  |  80.8% | 🟢 82.7%  |     110 | █████████████████████████
+  40%  |  77.0% | 🟢 78.2%  |     147 | █████████████████████
+  50%  |  73.7% | 🟢 74.5%  |     184 | ██████████████████
+  60%  |  70.5% | 🟢 71.5%  |     221 | ████████████████
+  70%  |  68.0% | 🟢 70.2%  |     258 | ███████████████
+  80%  |  66.9% | 🟢 67.5%  |     295 | █████████████
+  90%  |  66.7% | 🟢 68.7%  |     332 | ██████████████
+ 100%  |  67.8% | 🟢 69.6%  |     369 | ███████████████
+-------|--------|----------|---------|-----------------------------------
+Baseline (home wins): 56.6%
+Overall model accuracy: 69.6%
+
+Lift Analysis:
+Top 10% lift: +32.2 percentage points
+Top 30% lift: +26.1 percentage points
+
+📈 CALIBRATION ANALYSIS
+========================================
+Calibration by Probability Bins:
+Bin Range    | Predicted | Actual | Count | Calibration
+-------------------------------------------------------
+0.0-0.1    |     0.093 |  0.000 |     1 |       0.000
+0.1-0.2    |     0.175 |  0.200 |    10 |       1.145
+0.2-0.3    |     0.251 |  0.261 |    23 |       1.040
+0.3-0.4    |     0.354 |  0.269 |    52 |       0.761
+0.4-0.5    |     0.445 |  0.450 |    60 |       1.012
+0.5-0.6    |     0.559 |  0.596 |    57 |       1.068
+0.6-0.7    |     0.642 |  0.625 |    56 |       0.973
+0.7-0.8    |     0.749 |  0.760 |    50 |       1.015
+0.8-0.9    |     0.844 |  0.880 |    50 |       1.042
+0.9-1.0    |     0.923 |  0.900 |    10 |       0.975
+
+Overall Calibration Metrics:
+  Mean Predicted Probability: 0.5675
+  Mean Actual Win Rate:       0.5664
+  Calibration Ratio:          0.9980 ✅ Well calibrated
+
+------------------------------------------------------------
+CALIBRATION METHOD COMPARISON
+------------------------------------------------------------
+
+Method               ECE        MCE        Brier      Log Loss  
+------------------------------------------------------------
+Isotonic             0.0000     0.0000     0.2109     0.6003    
+Uncalibrated         0.0445     0.1075     0.2182     0.6222    
+
+Calibration Improvements (vs Uncalibrated):
+  Isotonic: +100.0% reduction in ECE ✅
+
+Recommended Method: Isotonic (ECE: 0.0000)
+
+Calibration Metrics Explained:
+  ECE (Expected Calibration Error): Average calibration error across bins (lower is better)
+  MCE (Maximum Calibration Error): Worst calibration error in any bin (lower is better)
+  Brier Score: Mean squared error of probability predictions (lower is better)
+  Log Loss: Negative log-likelihood (lower is better)
+
+📊 FEATURE ANALYSIS
+========================================
+Raw Input Features:     9
+  Continuous Features:  16
+  Binary Features:      1
+
+Model Features (After Transformation):
+  Total Model Features: 40
+  Continuous Features:  0
+  Binned Features:      38 × 5 bins = 190
+  Binary Features:      1
+  Bias Term:            1
+
+Raw Feature Categories:
+  Player Stats: 9 features
+    - net_disposal6
+    - net_fantasy6
+    - net_inexperience
+    - z_away_disposal6
+    - z_away_fantasy6
+    - z_away_inexperience
+    - z_home_disposal6
+    - z_home_fantasy6
+    - z_home_inexperience
+  Team Metrics: 13 features
+    - net_advantage_count
+    - net_team_margin
+    - net_team_more_shots
+    - net_team_shot_margin
+    - net_team_won
+    - z_away_team_margin
+    - z_away_team_more_shots
+    - z_away_team_shot_margin
+    - z_away_team_won
+    - z_home_team_margin
+    - z_home_team_more_shots
+    - z_home_team_shot_margin
+    - z_home_team_won
+  Match Context: 1 features
+    - away_team_travel
+
+🏆 TOP FEATURES BY IMPORTANCE
+========================================
+All Features by Importance:
+Feature                                            Weight     Importance
+----------------------------------------------------------------------
+  bias_intercept                                     0.2243     0.2243
+  z_away_team_margin                                -0.2229     0.2229
+  z_home_to6                                        -0.2126     0.2126
+  z_away_team_won                                   -0.1779     0.1779
+  away_team_travel                                   0.1663     0.1663
+  z_home_team_shot_margin                            0.1344     0.1344
+  z_away_inexperience                                0.1177     0.1177
+  net_mg6                                            0.1101     0.1101
+  net_to6                                            0.1073     0.1073
+  net_cl6                                            0.0883     0.0883
+  net_cp6                                            0.0745     0.0745
+  net_team_margin                                    0.0719     0.0719
+  z_home_team_won                                    0.0302     0.0302
+  z_home_ed6                                         0.0222     0.0222
+  net_team_won                                       0.0212     0.0212
+  net_fantasy6                                       0.0197     0.0197
+  net_r50_6                                          0.0064     0.0064
+  z_home_si6                                        -0.0045     0.0045
+  z_away_ed6                                        -0.0022     0.0022
+  z_away_disposal6                                  -0.0018     0.0018
+  z_home_fantasy6                                    0.0016     0.0016
+  z_away_team_shot_margin                           -0.0015     0.0015
+  net_team_more_shots                                0.0015     0.0015
+  net_ed6                                            0.0014     0.0014
+  z_away_fantasy6                                   -0.0014     0.0014
+  net_team_shot_margin                               0.0013     0.0013
+  net_advantage_count                                0.0012     0.0012
+  z_home_team_more_shots                             0.0012     0.0012
+  net_disposal6                                      0.0011     0.0011
+  z_home_team_margin                                 0.0011     0.0011
+  z_home_inexperience                               -0.0010     0.0010
+  z_home_mg6                                         0.0008     0.0008
+  net_inexperience                                  -0.0007     0.0007
+  net_si6                                            0.0005     0.0005
+  z_away_to6                                        -0.0005     0.0005
+  z_away_si6                                        -0.0004     0.0004
+  z_away_mg6                                        -0.0004     0.0004
+  z_away_team_more_shots                             0.0004     0.0004
+  z_home_disposal6                                  -0.0003     0.0003
+  net_i50_6                                          0.0001     0.0001
+
+📊 CROSS-VALIDATION RESULTS
+========================================
+Cross-validation was not performed for this model.
+Run training with cross-validation enabled to see CV results.
+
+⚡ BENCHMARK SUMMARY
+========================================
+No benchmark results available. Run 'make benchmark' to generate.
+
+🔧 HYPERPARAMETER TUNING RESULTS
+========================================
+Top 30% Accuracy Matrix (L1 Regularization vs Batch Size)
+----------------------------------------------------------------------
+L1\Batch      16      32      64     128     256     512
+    0.0   0.817   0.811   0.820   0.811   0.817   0.808
+  0.001   0.814   0.817   0.817   0.814   0.814   0.814
+  0.005   0.814   0.814   0.817   0.811   0.814   0.811
+   0.01   0.811   0.808   0.811   0.808   0.808   0.811
+   0.05   0.788   0.523   0.805   0.811   0.802   0.802
+    0.1   0.791   0.773   0.430   0.797   0.797   0.427
+    0.5   0.506   0.788   0.686   0.666   0.776   0.547
+----------------------------------------------------------------------
+Best Hyperparameter Combination:
+  L1 Regularization: 0.0
+  Batch Size: 64
+  Top 30% Accuracy: 0.8198
+
+Hyperparameter Analysis:
+  Best L1 regularization (avg across batch sizes): 0.001
+  Best batch size (avg across L1 values): 256
+  Current model uses: L1=0.01, Batch Size=512
+  ⚠️  Current model is not using optimal hyperparameters
+
+📊 FEATURE WIN RATE ANALYSIS
+========================================
+Home team win rate by feature value
+
+Note: Imputation skipped - feature set changed (imputer trained on 38 features, xdf has 77 features)
+
+CONTINUOUS FEATURES (by quartile)
+----------------------------------------------------------------------
+
+
+BINNED FEATURES (by bin range)
+----------------------------------------------------------------------
+
+Using quantile-based bins (loaded from feature_bins.pkl)
+
+net_fantasy6:
+  Bins: ['-616.00', '-154.20', '-38.87', '30.98', '151.15', '660.27']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      448 |        174 |     38.8%
+  -1              |      425 |        219 |     51.5%
+  0               |      317 |        177 |     55.8%
+  1               |      435 |        268 |     61.6%
+  2               |      440 |        336 |     76.4%
+
+net_disposal6:
+  Bins: ['-91.63', '-27.04', '-6.98', '5.65', '24.97', '100.44']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      438 |        174 |     39.7%
+  -1              |      434 |        220 |     50.7%
+  0               |      323 |        187 |     57.9%
+  1               |      434 |        278 |     64.1%
+  2               |      435 |        315 |     72.4%
+
+net_inexperience:
+  Bins: ['-15.41', '-4.05', '-1.00', '0.96', '3.74', '17.26']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      436 |        337 |     77.3%
+  -1              |      431 |        290 |     67.3%
+  0               |      331 |        174 |     52.6%
+  1               |      431 |        217 |     50.3%
+  2               |      436 |        156 |     35.8%
+
+net_team_won:
+  Bins: ['-7.19', '-2.08', '-0.64', '0.53', '1.96', '7.31']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      429 |        131 |     30.5%
+  -1              |      429 |        197 |     45.9%
+  0               |      433 |        261 |     60.3%
+  1               |      428 |        284 |     66.4%
+  2               |      422 |        349 |     82.7%
+
+net_team_margin:
+  Bins: ['-700.28', '-185.55', '-56.02', '43.01', '168.61', '785.21']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      439 |        127 |     28.9%
+  -1              |      420 |        191 |     45.5%
+  0               |      423 |        243 |     57.4%
+  1               |      428 |        301 |     70.3%
+  2               |      431 |        360 |     83.5%
+
+net_team_more_shots:
+  Bins: ['-6.99', '-2.18', '-0.65', '0.51', '2.06', '8.12']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      426 |        134 |     31.5%
+  -1              |      428 |        194 |     45.3%
+  0               |      436 |        261 |     59.9%
+  1               |      430 |        280 |     65.1%
+  2               |      421 |        353 |     83.8%
+
+net_team_shot_margin:
+  Bins: ['-189.00', '-43.88', '-15.40', '11.50', '40.81', '198.95']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      438 |        126 |     28.8%
+  -1              |      417 |        194 |     46.5%
+  0               |      425 |        244 |     57.4%
+  1               |      434 |        297 |     68.4%
+  2               |      427 |        361 |     84.5%
+
+net_advantage_count:
+  Bins: ['-14.00', '-8.00', '-2.00', '2.00', '8.00', '14.00']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      524 |        178 |     34.0%
+  -1              |      469 |        225 |     48.0%
+  0               |      338 |        204 |     60.4%
+  1               |      498 |        368 |     73.9%
+  2               |      312 |        247 |     79.2%
+
+net_mg6:
+  Bins: ['-64.01', '-16.90', '-3.87', '4.41', '16.30', '66.54']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      451 |        174 |     38.6%
+  -1              |      414 |        216 |     52.2%
+  0               |      316 |        191 |     60.4%
+  1               |      418 |        242 |     57.9%
+  2               |      450 |        338 |     75.1%
+
+net_si6:
+  Bins: ['-1.75', '-0.43', '-0.12', '0.12', '0.45', '2.26']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      450 |        153 |     34.0%
+  -1              |      414 |        209 |     50.5%
+  0               |      326 |        172 |     52.8%
+  1               |      409 |        265 |     64.8%
+  2               |      447 |        361 |     80.8%
+
+net_to6:
+  Bins: ['-0.64', '-0.17', '-0.04', '0.05', '0.17', '0.70']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      436 |        243 |     55.7%
+  -1              |      419 |        213 |     50.8%
+  0               |      329 |        197 |     59.9%
+  1               |      410 |        237 |     57.8%
+  2               |      451 |        268 |     59.4%
+
+net_ed6:
+  Bins: ['-3.71', '-0.91', '-0.29', '0.19', '0.84', '3.34']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      441 |        206 |     46.7%
+  -1              |      419 |        239 |     57.0%
+  0               |      332 |        183 |     55.1%
+  1               |      419 |        233 |     55.6%
+  2               |      439 |        301 |     68.6%
+
+net_cp6:
+  Bins: ['-1.47', '-0.39', '-0.08', '0.12', '0.40', '1.76']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      451 |        188 |     41.7%
+  -1              |      415 |        216 |     52.0%
+  0               |      340 |        187 |     55.0%
+  1               |      411 |        259 |     63.0%
+  2               |      447 |        324 |     72.5%
+
+net_cl6:
+  Bins: ['-0.83', '-0.18', '-0.04', '0.05', '0.19', '0.79']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      440 |        221 |     50.2%
+  -1              |      425 |        225 |     52.9%
+  0               |      341 |        192 |     56.3%
+  1               |      417 |        254 |     60.9%
+  2               |      441 |        282 |     63.9%
+
+net_i50_6:
+  Bins: ['-0.70', '-0.17', '-0.05', '0.04', '0.18', '0.62']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      438 |        164 |     37.4%
+  -1              |      424 |        206 |     48.6%
+  0               |      333 |        190 |     57.1%
+  1               |      430 |        273 |     63.5%
+  2               |      439 |        340 |     77.4%
+
+net_r50_6:
+  Bins: ['-0.79', '-0.17', '-0.05', '0.05', '0.16', '0.77']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      435 |        276 |     63.4%
+  -1              |      423 |        243 |     57.4%
+  0               |      344 |        195 |     56.7%
+  1               |      426 |        234 |     54.9%
+  2               |      437 |        226 |     51.7%
+
+z_home_fantasy6:
+  Bins: ['-3.90', '-0.90', '-0.24', '0.26', '0.83', '2.83']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      418 |        175 |     41.9%
+  -1              |      416 |        227 |     54.6%
+  0               |      351 |        212 |     60.4%
+  1               |      436 |        274 |     62.8%
+  2               |      443 |        285 |     64.3%
+
+z_away_fantasy6:
+  Bins: ['-3.85', '-0.88', '-0.19', '0.23', '0.84', '2.50']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      417 |        300 |     71.9%
+  -1              |      424 |        249 |     58.7%
+  0               |      331 |        187 |     56.5%
+  1               |      434 |        214 |     49.3%
+  2               |      459 |        224 |     48.8%
+
+z_home_disposal6:
+  Bins: ['-3.63', '-0.91', '-0.22', '0.25', '0.83', '2.76']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      416 |        181 |     43.5%
+  -1              |      419 |        226 |     53.9%
+  0               |      348 |        204 |     58.6%
+  1               |      435 |        277 |     63.7%
+  2               |      445 |        284 |     63.8%
+
+z_away_disposal6:
+  Bins: ['-3.82', '-0.89', '-0.18', '0.23', '0.82', '2.57']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      420 |        301 |     71.7%
+  -1              |      425 |        256 |     60.2%
+  0               |      331 |        174 |     52.6%
+  1               |      429 |        214 |     49.9%
+  2               |      460 |        229 |     49.8%
+
+z_home_inexperience:
+  Bins: ['-2.45', '-0.93', '-0.31', '0.13', '0.78', '10.89']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      425 |        293 |     68.9%
+  -1              |      431 |        275 |     63.8%
+  0               |      345 |        213 |     61.7%
+  1               |      430 |        212 |     49.3%
+  2               |      434 |        181 |     41.7%
+
+z_away_inexperience:
+  Bins: ['-2.44', '-0.85', '-0.30', '0.14', '0.84', '10.89']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      430 |        208 |     48.4%
+  -1              |      430 |        213 |     49.5%
+  0               |      337 |        177 |     52.5%
+  1               |      441 |        264 |     59.9%
+  2               |      426 |        311 |     73.0%
+
+z_home_team_won:
+  Bins: ['-2.78', '-0.90', '-0.21', '0.31', '0.88', '2.63']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      396 |        142 |     35.9%
+  -1              |      423 |        207 |     48.9%
+  0               |      411 |        251 |     61.1%
+  1               |      417 |        267 |     64.0%
+  2               |      488 |        350 |     71.7%
+
+z_away_team_won:
+  Bins: ['-2.78', '-0.87', '-0.16', '0.39', '0.90', '2.51']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      392 |        304 |     77.6%
+  -1              |      417 |        249 |     59.7%
+  0               |      413 |        240 |     58.1%
+  1               |      411 |        198 |     48.2%
+  2               |      494 |        223 |     45.1%
+
+z_home_team_margin:
+  Bins: ['-3.98', '-0.81', '-0.14', '0.34', '0.82', '2.38']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      455 |        153 |     33.6%
+  -1              |      410 |        214 |     52.2%
+  0               |      417 |        256 |     61.4%
+  1               |      401 |        269 |     67.1%
+  2               |      454 |        327 |     72.0%
+
+z_away_team_margin:
+  Bins: ['-3.58', '-0.78', '-0.09', '0.39', '0.83', '2.31']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      444 |        346 |     77.9%
+  -1              |      421 |        266 |     63.2%
+  0               |      413 |        221 |     53.5%
+  1               |      402 |        196 |     48.8%
+  2               |      452 |        188 |     41.6%
+
+z_home_team_more_shots:
+  Bins: ['-2.81', '-0.90', '-0.22', '0.32', '0.85', '2.52']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      388 |        135 |     34.8%
+  -1              |      424 |        219 |     51.7%
+  0               |      426 |        241 |     56.6%
+  1               |      411 |        274 |     66.7%
+  2               |      481 |        344 |     71.5%
+
+z_away_team_more_shots:
+  Bins: ['-2.57', '-0.86', '-0.14', '0.38', '0.89', '2.49']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      388 |        294 |     75.8%
+  -1              |      416 |        265 |     63.7%
+  0               |      426 |        243 |     57.0%
+  1               |      411 |        192 |     46.7%
+  2               |      482 |        217 |     45.0%
+
+z_home_team_shot_margin:
+  Bins: ['-3.72', '-0.75', '-0.14', '0.31', '0.81', '2.66']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      463 |        156 |     33.7%
+  -1              |      410 |        217 |     52.9%
+  0               |      411 |        245 |     59.6%
+  1               |      409 |        278 |     68.0%
+  2               |      443 |        323 |     72.9%
+
+z_away_team_shot_margin:
+  Bins: ['-3.49', '-0.72', '-0.06', '0.34', '0.82', '2.48']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      453 |        355 |     78.4%
+  -1              |      416 |        248 |     59.6%
+  0               |      411 |        235 |     57.2%
+  1               |      411 |        192 |     46.7%
+  2               |      441 |        188 |     42.6%
+
+z_home_mg6:
+  Bins: ['-3.63', '-0.83', '-0.11', '0.35', '0.92', '2.76']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      410 |        170 |     41.5%
+  -1              |      448 |        239 |     53.3%
+  0               |      376 |        229 |     60.9%
+  1               |      430 |        282 |     65.6%
+  2               |      398 |        251 |     63.1%
+
+z_away_mg6:
+  Bins: ['-3.80', '-0.80', '-0.07', '0.36', '0.95', '3.16']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      414 |        289 |     69.8%
+  -1              |      458 |        275 |     60.0%
+  0               |      365 |        192 |     52.6%
+  1               |      432 |        214 |     49.5%
+  2               |      392 |        200 |     51.0%
+
+z_home_si6:
+  Bins: ['-3.83', '-0.82', '-0.17', '0.21', '0.82', '3.01']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      424 |        145 |     34.2%
+  -1              |      455 |        259 |     56.9%
+  0               |      368 |        227 |     61.7%
+  1               |      427 |        275 |     64.4%
+  2               |      388 |        265 |     68.3%
+
+z_away_si6:
+  Bins: ['-3.79', '-0.80', '-0.20', '0.21', '0.81', '2.84']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      415 |        317 |     76.4%
+  -1              |      458 |        266 |     58.1%
+  0               |      367 |        188 |     51.2%
+  1               |      431 |        225 |     52.2%
+  2               |      389 |        173 |     44.5%
+
+z_home_to6:
+  Bins: ['-3.17', '-0.92', '-0.23', '0.19', '0.83', '3.40']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      382 |        209 |     54.7%
+  -1              |      459 |        262 |     57.1%
+  0               |      394 |        230 |     58.4%
+  1               |      424 |        243 |     57.3%
+  2               |      402 |        226 |     56.2%
+
+z_away_to6:
+  Bins: ['-3.68', '-0.93', '-0.27', '0.17', '0.81', '3.78']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      379 |        226 |     59.6%
+  -1              |      451 |        253 |     56.1%
+  0               |      409 |        231 |     56.5%
+  1               |      427 |        252 |     59.0%
+  2               |      395 |        208 |     52.7%
+
+z_home_ed6:
+  Bins: ['-3.06', '-0.94', '-0.31', '0.15', '0.83', '2.71']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      400 |        197 |     49.2%
+  -1              |      448 |        253 |     56.5%
+  0               |      363 |        212 |     58.4%
+  1               |      448 |        289 |     64.5%
+  2               |      403 |        220 |     54.6%
+
+z_away_ed6:
+  Bins: ['-3.47', '-0.86', '-0.25', '0.20', '0.83', '2.93']
+  Labels: [-2, -1, 0, 1, 2] (ordinal encoding)
+  Bin             |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  -2              |      411 |        270 |     65.7%
+  -1              |      434 |        250 |     57.6%
+  0               |      365 |        200 |     54.8%
+  1               |      445 |        249 |     56.0%
+  2               |      406 |        201 |     49.5%
+
+
+BINARY FEATURES
+----------------------------------------------------------------------
+
+away_team_travel:
+  Value           |    Count |  Home Wins |   Win Rate
+  ----------------+----------+------------+-----------
+  No Travel       |      585 |        317 |     54.2%
+  Travel          |     1556 |        905 |     58.2%
+

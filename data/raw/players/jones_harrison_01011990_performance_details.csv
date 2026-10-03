@@ -1,0 +1,4 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
+Essendon,2026,1,Carlton,13,L,,3,4,6,9,1,0,0,0,0,0,1,1,0,1,0,3,6,0,1,0,0,1,71.0,9,100.0,5,55,1,2,0,46
+Essendon,2026,2,Melbourne,14,L,,3,0,0,3,0,0,0,2,0,1,0,1,0,0,0,0,2,0,0,1,0,0,78.0,2,66.7,1,86,1,0,1,15
+Essendon,2026,3,North Melbourne,16,L,,7,7,2,9,0,0,0,3,0,1,0,0,0,0,0,1,8,0,1,0,1,0,79.0,7,77.8,3,154,1,1,0,47

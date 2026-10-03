@@ -166,6 +166,13 @@ round_2_2026 = {
     ]
 }
 
+opening_round_2026 = {
+    'round_num': 1,
+    'round_name': 'Opening Round',
+    'year': 2026,
+    'matches': round_1_2026['matches']
+}
+
 # Export all fixtures
 fixtures_2026 = {
     'opening_round': opening_round_2026,

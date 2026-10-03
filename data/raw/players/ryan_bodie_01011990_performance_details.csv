@@ -1,3 +1,6 @@
 team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
 Hawthorn,2026,1,Fremantle,9,L,,6,2,1,7,0,0,0,0,1,0,0,2,0,1,0,2,4,0,0,0,0,1,64.0,7,100.0,2,101,0,2,0,27
 Hawthorn,2026,2,Melbourne,10,L,,10,5,5,15,0,0,0,3,1,1,0,3,0,2,0,2,12,0,0,2,0,0,85.0,14,93.3,2,262,1,3,0,59
+Hawthorn,2026,3,Adelaide,11,W,,7,4,4,11,0,0,0,1,1,0,1,5,2,2,0,3,7,0,0,0,0,0,83.0,7,63.6,1,141,5,5,0,30
+Hawthorn,2026,4,Western Bulldogs,13,L,,9,4,0,9,0,0,0,1,0,2,0,1,0,1,0,1,8,1,0,1,0,0,69.0,8,88.9,2,239,0,1,0,42
+Hawthorn,2026,5,Melbourne,17,L,,7,4,2,9,0,0,0,1,3,0,0,1,0,1,0,0,9,0,0,2,0,0,80.0,8,88.9,1,110,1,1,0,33

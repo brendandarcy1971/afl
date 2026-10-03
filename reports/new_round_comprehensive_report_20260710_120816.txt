@@ -1,0 +1,565 @@
+AFL New Round Prediction Report
+================================================================================
+Generated: 2026-07-10 12:08:15
+
+Prediction Summary:
+- Matches predicted: 9
+- Target round: 3030
+- Features generated: 82
+
+PREDICTION RESULTS
+==================================================
+ 1. 🏆 Hawthorn (97.0%) vs Port Adelaide
+    📍 Bellerive Oval | Home: 97.0% | Away: 3.0%
+
+ 2. 🏆 Brisbane Lions (90.4%) vs Western Bulldogs
+    📍 Gabba | Home: 90.4% | Away: 9.6%
+
+ 3. 🏆 Sydney (90.4%) vs North Melbourne
+    📍 S.C.G. | Home: 90.4% | Away: 9.6%
+
+ 4. 🏆 Carlton (65.4%) vs Melbourne
+    📍 M.C.G. | Home: 65.4% | Away: 34.6%
+
+ 5. 🏆 West Coast (65.4%) vs Richmond
+    📍 Perth Stadium | Home: 65.4% | Away: 34.6%
+
+ 6. 🏆 Geelong (65.4%) vs St Kilda
+    📍 Kardinia Park | Home: 65.4% | Away: 34.6%
+
+ 7. 🥈 Fremantle (53.9%) vs Collingwood
+    📍 M.C.G. | Home: 46.1% | Away: 53.9%
+
+ 8. 🥈 Gold Coast (53.9%) vs Adelaide
+    📍 Adelaide Oval | Home: 46.1% | Away: 53.9%
+
+ 9. 🏆 Essendon (52.2%) vs Greater Western Sydney
+    📍 Docklands | Home: 52.2% | Away: 47.8%
+
+CONFIDENCE ANALYSIS
+------------------------------
+High Confidence (≥65%): 6 matches
+Medium Confidence (55-65%): 0 matches
+Low Confidence (<55%): 3 matches
+
+HOME ADVANTAGE
+--------------------
+Home teams predicted to win: 7/9 (77.8%)
+
+APPENDIX: FEATURE IMPACT ANALYSIS
+================================================================================
+
+Model has 40 features after preprocessing
+Non-zero coefficients: 40/40
+
+MATCH 1: Essendon vs Greater Western Sydney
+------------------------------------------------------------
+Venue: Docklands
+Predicted Winner: Essendon (52.2%)
+Home Win Probability: 52.2%
+
+Feature Impact Analysis:
+----------------------------------------------------------------------
+Feature                   Scaled Value Bin/Type        Coef       Impact    
+----------------------------------------------------------------------
+net_fantasy6              -2.000       binned          0.0197     -0.0394   
+net_disposal6             -1.000       binned          0.0011     -0.0011   
+net_team_won              -2.000       binned          0.0212     -0.0423   
+net_team_margin           -2.000       binned          0.0719     -0.1438   
+net_team_more_shots       -2.000       binned          0.0015     -0.0029   
+net_team_shot_margin      -2.000       binned          0.0013     -0.0026   
+net_advantage_count       -2.000       binned          0.0012     -0.0024   
+net_mg6                   -2.000       binned          0.1101     -0.2203   
+net_si6                   -2.000       binned          0.0005     -0.0010   
+net_to6                   1.000        binned          0.1073     +0.1073   
+net_cp6                   1.000        binned          0.0745     +0.0745   
+net_r50_6                 -1.000       binned          0.0064     -0.0064   
+z_home_fantasy6           -2.000       binned          0.0016     -0.0032   
+z_home_inexperience       2.000        binned          -0.0010    -0.0020   
+z_away_inexperience       2.000        binned          0.1177     +0.2355   
+z_home_team_won           -2.000       binned          0.0302     -0.0604   
+z_home_team_margin        -2.000       binned          0.0011     -0.0021   
+z_away_team_margin        -1.000       binned          -0.2229    +0.2229   
+z_home_team_more_shots    -2.000       binned          0.0012     -0.0024   
+z_home_team_shot_margin   -2.000       binned          0.1344     -0.2687   
+z_home_si6                -2.000       binned          -0.0045    +0.0090   
+z_home_to6                1.000        binned          -0.2126    -0.2126   
+z_home_ed6                2.000        binned          0.0222     +0.0445   
+z_away_ed6                2.000        binned          -0.0022    -0.0044   
+away_team_travel          1            binary          0.1663     +0.1663   
+(bias/intercept)          1.0          constant        0.2243     +0.2243   
+----------------------------------------------------------------------
+Total Logit Score: 0.0642
+Calculated Probability: 51.6%
+Model Prediction: 52.2%
+
+Top Contributing Features:
+  z_home_team_shot_margin: -0.2687 → Away
+  z_away_inexperience: +0.2355 → Home
+  z_away_team_margin: +0.2229 → Home
+  net_mg6: -0.2203 → Away
+  z_home_to6: -0.2126 → Away
+
+Calibration Impact:
+----------------------------------------
+Uncalibrated Probability: 51.6%
+Calibration Adjustment:   +0.5%
+Final Calibrated Prob:    52.2%
+Method: Isotonic
+
+
+MATCH 2: Brisbane Lions vs Western Bulldogs
+------------------------------------------------------------
+Venue: Gabba
+Predicted Winner: Brisbane Lions (90.4%)
+Home Win Probability: 90.4%
+
+Feature Impact Analysis:
+----------------------------------------------------------------------
+Feature                   Scaled Value Bin/Type        Coef       Impact    
+----------------------------------------------------------------------
+net_fantasy6              2.000        binned          0.0197     +0.0394   
+net_disposal6             2.000        binned          0.0011     +0.0021   
+net_team_won              1.000        binned          0.0212     +0.0212   
+net_team_margin           1.000        binned          0.0719     +0.0719   
+net_team_more_shots       2.000        binned          0.0015     +0.0029   
+net_team_shot_margin      2.000        binned          0.0013     +0.0026   
+net_advantage_count       2.000        binned          0.0012     +0.0024   
+net_mg6                   1.000        binned          0.1101     +0.1101   
+net_ed6                   1.000        binned          0.0014     +0.0014   
+net_cp6                   2.000        binned          0.0745     +0.1489   
+net_cl6                   2.000        binned          0.0883     +0.1766   
+z_away_fantasy6           -2.000       binned          -0.0014    +0.0027   
+z_away_disposal6          -2.000       binned          -0.0018    +0.0036   
+z_home_inexperience       2.000        binned          -0.0010    -0.0020   
+z_away_inexperience       2.000        binned          0.1177     +0.2355   
+z_home_team_won           1.000        binned          0.0302     +0.0302   
+z_home_team_margin        1.000        binned          0.0011     +0.0011   
+z_home_team_more_shots    2.000        binned          0.0012     +0.0024   
+z_home_team_shot_margin   1.000        binned          0.1344     +0.1344   
+z_away_team_shot_margin   -1.000       binned          -0.0015    +0.0015   
+z_home_si6                1.000        binned          -0.0045    -0.0045   
+z_home_to6                -2.000       binned          -0.2126    +0.4251   
+z_home_ed6                1.000        binned          0.0222     +0.0222   
+away_team_travel          1            binary          0.1663     +0.1663   
+(bias/intercept)          1.0          constant        0.2243     +0.2243   
+----------------------------------------------------------------------
+Total Logit Score: 1.8237
+Calculated Probability: 86.1%
+Model Prediction: 90.4%
+
+Top Contributing Features:
+  z_home_to6: +0.4251 → Home
+  z_away_inexperience: +0.2355 → Home
+  net_cl6: +0.1766 → Home
+  away_team_travel: +0.1663 → Home
+  net_cp6: +0.1489 → Home
+
+Calibration Impact:
+----------------------------------------
+Uncalibrated Probability: 86.1%
+Calibration Adjustment:   +4.3%
+Final Calibrated Prob:    90.4%
+Method: Isotonic
+
+
+MATCH 3: Hawthorn vs Port Adelaide
+------------------------------------------------------------
+Venue: Bellerive Oval
+Predicted Winner: Hawthorn (97.0%)
+Home Win Probability: 97.0%
+
+Feature Impact Analysis:
+----------------------------------------------------------------------
+Feature                   Scaled Value Bin/Type        Coef       Impact    
+----------------------------------------------------------------------
+net_fantasy6              2.000        binned          0.0197     +0.0394   
+net_disposal6             2.000        binned          0.0011     +0.0021   
+net_team_won              2.000        binned          0.0212     +0.0423   
+net_team_margin           1.000        binned          0.0719     +0.0719   
+net_team_more_shots       2.000        binned          0.0015     +0.0029   
+net_team_shot_margin      1.000        binned          0.0013     +0.0013   
+net_advantage_count       2.000        binned          0.0012     +0.0024   
+net_mg6                   2.000        binned          0.1101     +0.2203   
+net_si6                   2.000        binned          0.0005     +0.0010   
+net_to6                   -1.000       binned          0.1073     -0.1073   
+net_ed6                   2.000        binned          0.0014     +0.0028   
+net_cp6                   1.000        binned          0.0745     +0.0745   
+net_cl6                   -1.000       binned          0.0883     -0.0883   
+net_r50_6                 1.000        binned          0.0064     +0.0064   
+z_home_fantasy6           -1.000       binned          0.0016     -0.0016   
+z_away_fantasy6           -2.000       binned          -0.0014    +0.0027   
+z_away_disposal6          -2.000       binned          -0.0018    +0.0036   
+z_home_inexperience       2.000        binned          -0.0010    -0.0020   
+z_away_inexperience       2.000        binned          0.1177     +0.2355   
+z_away_team_won           -2.000       binned          -0.1779    +0.3558   
+z_away_team_margin        -1.000       binned          -0.2229    +0.2229   
+z_home_team_more_shots    1.000        binned          0.0012     +0.0012   
+z_home_team_shot_margin   1.000        binned          0.1344     +0.1344   
+z_away_team_shot_margin   -1.000       binned          -0.0015    +0.0015   
+z_home_si6                2.000        binned          -0.0045    -0.0090   
+z_home_to6                -2.000       binned          -0.2126    +0.4251   
+z_home_ed6                2.000        binned          0.0222     +0.0445   
+z_away_ed6                -2.000       binned          -0.0022    +0.0044   
+away_team_travel          1            binary          0.1663     +0.1663   
+(bias/intercept)          1.0          constant        0.2243     +0.2243   
+----------------------------------------------------------------------
+Total Logit Score: 2.0824
+Calculated Probability: 88.9%
+Model Prediction: 97.0%
+
+Top Contributing Features:
+  z_home_to6: +0.4251 → Home
+  z_away_team_won: +0.3558 → Home
+  z_away_inexperience: +0.2355 → Home
+  z_away_team_margin: +0.2229 → Home
+  net_mg6: +0.2203 → Home
+
+Calibration Impact:
+----------------------------------------
+Uncalibrated Probability: 88.9%
+Calibration Adjustment:   +8.1%
+Final Calibrated Prob:    97.0%
+Method: Isotonic
+
+
+MATCH 4: Sydney vs North Melbourne
+------------------------------------------------------------
+Venue: S.C.G.
+Predicted Winner: Sydney (90.4%)
+Home Win Probability: 90.4%
+
+Feature Impact Analysis:
+----------------------------------------------------------------------
+Feature                   Scaled Value Bin/Type        Coef       Impact    
+----------------------------------------------------------------------
+net_fantasy6              1.000        binned          0.0197     +0.0197   
+net_disposal6             1.000        binned          0.0011     +0.0011   
+net_team_won              2.000        binned          0.0212     +0.0423   
+net_team_margin           2.000        binned          0.0719     +0.1438   
+net_team_more_shots       2.000        binned          0.0015     +0.0029   
+net_team_shot_margin      2.000        binned          0.0013     +0.0026   
+net_advantage_count       1.000        binned          0.0012     +0.0012   
+net_mg6                   1.000        binned          0.1101     +0.1101   
+net_ed6                   -1.000       binned          0.0014     -0.0014   
+net_cp6                   -1.000       binned          0.0745     -0.0745   
+net_cl6                   -2.000       binned          0.0883     -0.1766   
+z_away_fantasy6           -1.000       binned          -0.0014    +0.0014   
+z_away_disposal6          -1.000       binned          -0.0018    +0.0018   
+z_home_inexperience       2.000        binned          -0.0010    -0.0020   
+z_away_inexperience       2.000        binned          0.1177     +0.2355   
+z_home_team_won           2.000        binned          0.0302     +0.0604   
+z_away_team_won           -2.000       binned          -0.1779    +0.3558   
+z_home_team_margin        2.000        binned          0.0011     +0.0021   
+z_away_team_margin        -1.000       binned          -0.2229    +0.2229   
+z_home_team_more_shots    2.000        binned          0.0012     +0.0024   
+z_home_team_shot_margin   2.000        binned          0.1344     +0.2687   
+z_away_team_shot_margin   -1.000       binned          -0.0015    +0.0015   
+z_home_si6                1.000        binned          -0.0045    -0.0045   
+z_home_to6                -1.000       binned          -0.2126    +0.2126   
+z_home_ed6                1.000        binned          0.0222     +0.0222   
+z_away_ed6                2.000        binned          -0.0022    -0.0044   
+away_team_travel          1            binary          0.1663     +0.1663   
+(bias/intercept)          1.0          constant        0.2243     +0.2243   
+----------------------------------------------------------------------
+Total Logit Score: 1.8394
+Calculated Probability: 86.3%
+Model Prediction: 90.4%
+
+Top Contributing Features:
+  z_away_team_won: +0.3558 → Home
+  z_home_team_shot_margin: +0.2687 → Home
+  z_away_inexperience: +0.2355 → Home
+  z_away_team_margin: +0.2229 → Home
+  z_home_to6: +0.2126 → Home
+
+Calibration Impact:
+----------------------------------------
+Uncalibrated Probability: 86.3%
+Calibration Adjustment:   +4.1%
+Final Calibrated Prob:    90.4%
+Method: Isotonic
+
+
+MATCH 5: Carlton vs Melbourne
+------------------------------------------------------------
+Venue: M.C.G.
+Predicted Winner: Carlton (65.4%)
+Home Win Probability: 65.4%
+
+Feature Impact Analysis:
+----------------------------------------------------------------------
+Feature                   Scaled Value Bin/Type        Coef       Impact    
+----------------------------------------------------------------------
+net_fantasy6              2.000        binned          0.0197     +0.0394   
+net_disposal6             2.000        binned          0.0011     +0.0021   
+net_team_won              -2.000       binned          0.0212     -0.0423   
+net_team_margin           -2.000       binned          0.0719     -0.1438   
+net_team_more_shots       -1.000       binned          0.0015     -0.0015   
+net_team_shot_margin      -1.000       binned          0.0013     -0.0013   
+net_advantage_count       1.000        binned          0.0012     +0.0012   
+net_mg6                   2.000        binned          0.1101     +0.2203   
+net_to6                   1.000        binned          0.1073     +0.1073   
+net_ed6                   2.000        binned          0.0014     +0.0028   
+net_cp6                   2.000        binned          0.0745     +0.1489   
+net_cl6                   2.000        binned          0.0883     +0.1766   
+net_r50_6                 2.000        binned          0.0064     +0.0128   
+z_home_fantasy6           1.000        binned          0.0016     +0.0016   
+z_away_fantasy6           -2.000       binned          -0.0014    +0.0027   
+z_away_disposal6          -2.000       binned          -0.0018    +0.0036   
+z_home_inexperience       2.000        binned          -0.0010    -0.0020   
+z_away_inexperience       2.000        binned          0.1177     +0.2355   
+z_home_team_won           -2.000       binned          0.0302     -0.0604   
+z_home_team_margin        -1.000       binned          0.0011     -0.0011   
+z_home_team_more_shots    -2.000       binned          0.0012     -0.0024   
+z_home_team_shot_margin   -1.000       binned          0.1344     -0.1344   
+z_home_ed6                2.000        binned          0.0222     +0.0445   
+z_away_ed6                -2.000       binned          -0.0022    +0.0044   
+(bias/intercept)          1.0          constant        0.2243     +0.2243   
+----------------------------------------------------------------------
+Total Logit Score: 0.8411
+Calculated Probability: 69.9%
+Model Prediction: 65.4%
+
+Top Contributing Features:
+  z_away_inexperience: +0.2355 → Home
+  net_mg6: +0.2203 → Home
+  net_cl6: +0.1766 → Home
+  net_cp6: +0.1489 → Home
+  net_team_margin: -0.1438 → Away
+
+Calibration Impact:
+----------------------------------------
+Uncalibrated Probability: 69.9%
+Calibration Adjustment:   -4.5%
+Final Calibrated Prob:    65.4%
+Method: Isotonic
+
+
+MATCH 6: West Coast vs Richmond
+------------------------------------------------------------
+Venue: Perth Stadium
+Predicted Winner: West Coast (65.4%)
+Home Win Probability: 65.4%
+
+Feature Impact Analysis:
+----------------------------------------------------------------------
+Feature                   Scaled Value Bin/Type        Coef       Impact    
+----------------------------------------------------------------------
+net_fantasy6              2.000        binned          0.0197     +0.0394   
+net_disposal6             2.000        binned          0.0011     +0.0021   
+net_team_won              1.000        binned          0.0212     +0.0212   
+net_team_shot_margin      1.000        binned          0.0013     +0.0013   
+net_advantage_count       2.000        binned          0.0012     +0.0024   
+net_mg6                   2.000        binned          0.1101     +0.2203   
+net_to6                   1.000        binned          0.1073     +0.1073   
+net_ed6                   1.000        binned          0.0014     +0.0014   
+net_cl6                   1.000        binned          0.0883     +0.0883   
+net_r50_6                 2.000        binned          0.0064     +0.0128   
+z_home_fantasy6           -2.000       binned          0.0016     -0.0032   
+z_away_fantasy6           -2.000       binned          -0.0014    +0.0027   
+z_away_disposal6          -2.000       binned          -0.0018    +0.0036   
+z_home_inexperience       2.000        binned          -0.0010    -0.0020   
+z_away_inexperience       2.000        binned          0.1177     +0.2355   
+z_home_team_won           -2.000       binned          0.0302     -0.0604   
+z_away_team_won           -2.000       binned          -0.1779    +0.3558   
+z_home_team_margin        -2.000       binned          0.0011     -0.0021   
+z_away_team_margin        -2.000       binned          -0.2229    +0.4458   
+z_home_team_more_shots    -2.000       binned          0.0012     -0.0024   
+z_home_team_shot_margin   -2.000       binned          0.1344     -0.2687   
+z_away_team_shot_margin   -2.000       binned          -0.0015    +0.0030   
+z_home_si6                -2.000       binned          -0.0045    +0.0090   
+z_home_to6                1.000        binned          -0.2126    -0.2126   
+z_away_ed6                -2.000       binned          -0.0022    +0.0044   
+away_team_travel          1            binary          0.1663     +0.1663   
+(bias/intercept)          1.0          constant        0.2243     +0.2243   
+----------------------------------------------------------------------
+Total Logit Score: 1.3959
+Calculated Probability: 80.2%
+Model Prediction: 65.4%
+
+Top Contributing Features:
+  z_away_team_margin: +0.4458 → Home
+  z_away_team_won: +0.3558 → Home
+  z_home_team_shot_margin: -0.2687 → Away
+  z_away_inexperience: +0.2355 → Home
+  net_mg6: +0.2203 → Home
+
+Calibration Impact:
+----------------------------------------
+Uncalibrated Probability: 80.2%
+Calibration Adjustment:   -14.8%
+Final Calibrated Prob:    65.4%
+Method: Isotonic
+
+
+MATCH 7: Geelong vs St Kilda
+------------------------------------------------------------
+Venue: Kardinia Park
+Predicted Winner: Geelong (65.4%)
+Home Win Probability: 65.4%
+
+Feature Impact Analysis:
+----------------------------------------------------------------------
+Feature                   Scaled Value Bin/Type        Coef       Impact    
+----------------------------------------------------------------------
+net_fantasy6              -2.000       binned          0.0197     -0.0394   
+net_disposal6             -2.000       binned          0.0011     -0.0021   
+net_team_won              2.000        binned          0.0212     +0.0423   
+net_team_margin           1.000        binned          0.0719     +0.0719   
+net_team_more_shots       2.000        binned          0.0015     +0.0029   
+net_team_shot_margin      1.000        binned          0.0013     +0.0013   
+net_mg6                   2.000        binned          0.1101     +0.2203   
+net_si6                   2.000        binned          0.0005     +0.0010   
+net_to6                   1.000        binned          0.1073     +0.1073   
+net_cp6                   1.000        binned          0.0745     +0.0745   
+net_cl6                   -1.000       binned          0.0883     -0.0883   
+net_r50_6                 -1.000       binned          0.0064     -0.0064   
+z_home_fantasy6           -1.000       binned          0.0016     -0.0016   
+z_away_fantasy6           1.000        binned          -0.0014    -0.0014   
+z_away_disposal6          1.000        binned          -0.0018    -0.0018   
+z_home_inexperience       2.000        binned          -0.0010    -0.0020   
+z_away_inexperience       2.000        binned          0.1177     +0.2355   
+z_home_team_won           2.000        binned          0.0302     +0.0604   
+z_home_team_margin        2.000        binned          0.0011     +0.0021   
+z_away_team_margin        1.000        binned          -0.2229    -0.2229   
+z_home_team_more_shots    2.000        binned          0.0012     +0.0024   
+z_home_team_shot_margin   2.000        binned          0.1344     +0.2687   
+z_home_si6                2.000        binned          -0.0045    -0.0090   
+z_home_to6                -1.000       binned          -0.2126    +0.2126   
+z_home_ed6                1.000        binned          0.0222     +0.0222   
+z_away_ed6                1.000        binned          -0.0022    -0.0022   
+away_team_travel          1            binary          0.1663     +0.1663   
+(bias/intercept)          1.0          constant        0.2243     +0.2243   
+----------------------------------------------------------------------
+Total Logit Score: 1.3424
+Calculated Probability: 79.3%
+Model Prediction: 65.4%
+
+Top Contributing Features:
+  z_home_team_shot_margin: +0.2687 → Home
+  z_away_inexperience: +0.2355 → Home
+  z_away_team_margin: -0.2229 → Away
+  net_mg6: +0.2203 → Home
+  z_home_to6: +0.2126 → Home
+
+Calibration Impact:
+----------------------------------------
+Uncalibrated Probability: 79.3%
+Calibration Adjustment:   -13.9%
+Final Calibrated Prob:    65.4%
+Method: Isotonic
+
+
+MATCH 8: Collingwood vs Fremantle
+------------------------------------------------------------
+Venue: M.C.G.
+Predicted Winner: Fremantle (53.9%)
+Home Win Probability: 46.1%
+
+Feature Impact Analysis:
+----------------------------------------------------------------------
+Feature                   Scaled Value Bin/Type        Coef       Impact    
+----------------------------------------------------------------------
+net_fantasy6              -1.000       binned          0.0197     -0.0197   
+net_disposal6             -1.000       binned          0.0011     -0.0011   
+net_team_won              -2.000       binned          0.0212     -0.0423   
+net_team_margin           -2.000       binned          0.0719     -0.1438   
+net_team_more_shots       -1.000       binned          0.0015     -0.0015   
+net_team_shot_margin      -1.000       binned          0.0013     -0.0013   
+net_advantage_count       -1.000       binned          0.0012     -0.0012   
+net_mg6                   2.000        binned          0.1101     +0.2203   
+net_si6                   -2.000       binned          0.0005     -0.0010   
+net_to6                   2.000        binned          0.1073     +0.2146   
+net_ed6                   1.000        binned          0.0014     +0.0014   
+net_cp6                   -2.000       binned          0.0745     -0.1489   
+net_cl6                   -2.000       binned          0.0883     -0.1766   
+net_r50_6                 2.000        binned          0.0064     +0.0128   
+z_home_fantasy6           -2.000       binned          0.0016     -0.0032   
+z_away_fantasy6           -1.000       binned          -0.0014    +0.0014   
+z_away_disposal6          -1.000       binned          -0.0018    +0.0018   
+z_home_inexperience       2.000        binned          -0.0010    -0.0020   
+z_away_inexperience       2.000        binned          0.1177     +0.2355   
+z_home_team_won           -1.000       binned          0.0302     -0.0302   
+z_away_team_won           2.000        binned          -0.1779    -0.3558   
+z_away_team_margin        2.000        binned          -0.2229    -0.4458   
+z_home_team_more_shots    -1.000       binned          0.0012     -0.0012   
+z_away_team_shot_margin   1.000        binned          -0.0015    -0.0015   
+z_home_si6                -1.000       binned          -0.0045    +0.0045   
+z_home_to6                1.000        binned          -0.2126    -0.2126   
+z_away_ed6                -1.000       binned          -0.0022    +0.0022   
+away_team_travel          1            binary          0.1663     +0.1663   
+(bias/intercept)          1.0          constant        0.2243     +0.2243   
+----------------------------------------------------------------------
+Total Logit Score: -0.5023
+Calculated Probability: 37.7%
+Model Prediction: 46.1%
+
+Top Contributing Features:
+  z_away_team_margin: -0.4458 → Away
+  z_away_team_won: -0.3558 → Away
+  z_away_inexperience: +0.2355 → Home
+  net_mg6: +0.2203 → Home
+  net_to6: +0.2146 → Home
+
+Calibration Impact:
+----------------------------------------
+Uncalibrated Probability: 37.7%
+Calibration Adjustment:   +8.4%
+Final Calibrated Prob:    46.1%
+Method: Isotonic
+
+
+MATCH 9: Adelaide vs Gold Coast
+------------------------------------------------------------
+Venue: Adelaide Oval
+Predicted Winner: Gold Coast (53.9%)
+Home Win Probability: 46.1%
+
+Feature Impact Analysis:
+----------------------------------------------------------------------
+Feature                   Scaled Value Bin/Type        Coef       Impact    
+----------------------------------------------------------------------
+net_fantasy6              1.000        binned          0.0197     +0.0197   
+net_team_more_shots       1.000        binned          0.0015     +0.0015   
+net_advantage_count       -1.000       binned          0.0012     -0.0012   
+net_mg6                   -2.000       binned          0.1101     -0.2203   
+net_to6                   1.000        binned          0.1073     +0.1073   
+net_ed6                   -2.000       binned          0.0014     -0.0028   
+net_cp6                   -1.000       binned          0.0745     -0.0745   
+net_cl6                   -1.000       binned          0.0883     -0.0883   
+net_r50_6                 -1.000       binned          0.0064     -0.0064   
+z_away_fantasy6           -1.000       binned          -0.0014    +0.0014   
+z_home_inexperience       2.000        binned          -0.0010    -0.0020   
+z_away_inexperience       2.000        binned          0.1177     +0.2355   
+z_home_team_won           1.000        binned          0.0302     +0.0302   
+z_away_team_won           1.000        binned          -0.1779    -0.1779   
+z_home_team_margin        1.000        binned          0.0011     +0.0011   
+z_away_team_margin        1.000        binned          -0.2229    -0.2229   
+z_home_team_more_shots    1.000        binned          0.0012     +0.0012   
+z_home_team_shot_margin   1.000        binned          0.1344     +0.1344   
+z_home_si6                -1.000       binned          -0.0045    +0.0045   
+z_home_to6                2.000        binned          -0.2126    -0.4251   
+z_home_ed6                -1.000       binned          0.0222     -0.0222   
+z_away_ed6                2.000        binned          -0.0022    -0.0044   
+away_team_travel          1            binary          0.1663     +0.1663   
+(bias/intercept)          1.0          constant        0.2243     +0.2243   
+----------------------------------------------------------------------
+Total Logit Score: -0.3229
+Calculated Probability: 42.0%
+Model Prediction: 46.1%
+
+Top Contributing Features:
+  z_home_to6: -0.4251 → Away
+  z_away_inexperience: +0.2355 → Home
+  z_away_team_margin: -0.2229 → Away
+  net_mg6: -0.2203 → Away
+  z_away_team_won: -0.1779 → Away
+
+Calibration Impact:
+----------------------------------------
+Uncalibrated Probability: 42.0%
+Calibration Adjustment:   +4.1%
+Final Calibrated Prob:    46.1%
+Method: Isotonic
+

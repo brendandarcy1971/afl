@@ -4,7 +4,11 @@ import warnings
 import pandas as pd
 import numpy as np
 
-pd.set_option('future.no_silent_downcasting', True)
+try:
+    pd.set_option('future.no_silent_downcasting', True)
+except Exception:
+    # Pandas version in this environment does not expose that option.
+    pass
 from typing import Optional, Dict, Any
 from sklearn.preprocessing import StandardScaler
 

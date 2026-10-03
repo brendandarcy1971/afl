@@ -1,8 +1,11 @@
-team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played
-Richmond,2025,1,Essendon,19,W,24,6,3,4,10,1,,,3,,3,1,1,1,,,6,5,,1,1,,,56
-Richmond,2025,2,West Coast,20,W,24,3,1,13,16,,1,,2,1,1,,1,1,,,7,11,1,,1,,1,67
-Richmond,2025,3,Collingwood,21,L,24,5,1,6,11,2,,,2,,,,1,2,1,,7,5,1,1,1,,,67
-Richmond,2025,4,Gold Coast,22,L,24,3,5,11,14,,1,,2,,2,2,1,1,1,,7,9,,,2,1,,74
-Richmond,2025,5,St Kilda,23,L,24,2,3,8,10,,,,2,,,1,2,1,1,,7,3,1,,,,,65
-Richmond,2025,6,North Melbourne,24,L,24,4,2,12,16,,,,4,,,5,2,,,,10,5,,,1,,,67
-Richmond,2025,7,Geelong,25,L,24,8,7,4,12,,,,1,,4,1,3,,,,2,10,1,2,,,,63
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
+Richmond,2025,1,Essendon,19,W,24.0,6,3,4,10,1.0,,,3,,3.0,1.0,1,1.0,,,6,5,,1.0,1.0,,,56.0,,,,,,,,
+Richmond,2025,2,West Coast,20,W,24.0,3,1,13,16,,1.0,,2,1.0,1.0,,1,1.0,,,7,11,1.0,,1.0,,1.0,67.0,,,,,,,,
+Richmond,2025,3,Collingwood,21,L,24.0,5,1,6,11,2.0,,,2,,,,1,2.0,1.0,,7,5,1.0,1.0,1.0,,,67.0,,,,,,,,
+Richmond,2025,4,Gold Coast,22,L,24.0,3,5,11,14,,1.0,,2,,2.0,2.0,1,1.0,1.0,,7,9,,,2.0,1.0,,74.0,,,,,,,,
+Richmond,2025,5,St Kilda,23,L,24.0,2,3,8,10,,,,2,,,1.0,2,1.0,1.0,,7,3,1.0,,,,,65.0,,,,,,,,
+Richmond,2025,6,North Melbourne,24,L,24.0,4,2,12,16,,,,4,,,5.0,2,,,,10,5,,,1.0,,,67.0,,,,,,,,
+Richmond,2025,7,Geelong,25,L,24.0,8,7,4,12,,,,1,,4.0,1.0,3,,,,2,10,1.0,2.0,,,,63.0,,,,,,,,
+Richmond,2026,1,North Melbourne,15,L,,1,2,3,4,0.0,0.0,0.0,1,0.0,1.0,0.0,0,0.0,0.0,0.0,3,2,1.0,1.0,0.0,0.0,0.0,67.0,3.0,75.0,2.0,8.0,1.0,1.0,1.0,32.0
+Richmond,2026,2,Collingwood,16,L,,4,2,13,17,0.0,0.0,0.0,7,0.0,3.0,3.0,3,0.0,1.0,0.0,8,10,0.0,0.0,1.0,0.0,0.0,65.0,10.0,58.8,2.0,201.0,3.0,1.0,1.0,73.0
+Richmond,2026,3,Carlton,17,L,,6,1,12,18,1.0,0.0,0.0,4,0.0,3.0,4.0,2,1.0,1.0,0.0,10,9,0.0,0.0,1.0,0.0,1.0,75.0,14.0,77.8,7.0,144.0,4.0,5.0,0.0,95.0

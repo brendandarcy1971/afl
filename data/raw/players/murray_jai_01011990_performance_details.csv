@@ -1,0 +1,6 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
+Gold Coast,2026,1,Brisbane Lions,13,L,,6,4,3,9,0,0,0,0,1,1,0,0,0,0,0,2,7,0,0,0,0,0,75.0,9,100.0,3,145,0,2,0,45
+Gold Coast,2026,2,Geelong,14,L,,10,7,9,19,0,0,0,3,1,4,0,6,1,1,0,4,15,0,0,0,0,0,63.0,11,57.9,3,376,5,5,0,65
+Gold Coast,2026,3,Hawthorn,15,L,,13,7,4,17,0,0,0,5,1,5,1,0,0,0,0,3,14,0,0,0,2,2,70.0,14,82.4,6,414,2,1,0,87
+Gold Coast,2026,4,Fremantle,16,L,,9,2,5,14,0,0,0,0,5,1,1,4,0,1,0,6,8,0,0,0,0,0,74.0,7,50.0,1,253,6,2,0,41
+Gold Coast,2026,5,Collingwood,17,L,,7,2,6,13,0,1,0,1,1,2,0,2,1,1,0,2,13,0,0,0,0,0,66.0,10,76.9,4,205,2,2,0,39

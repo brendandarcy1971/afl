@@ -1,0 +1,5 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
+Port Adelaide,2026,1,Sydney,14,L,,6,4,5,11,1,1,0,2,0,2,1,5,1,1,0,2,11,0,2,1,0,0,61.0,8,72.7,3,217,3,1,0,40
+Port Adelaide,2026,2,Collingwood,15,L,,10,7,5,15,1,2,0,0,0,3,0,1,0,0,0,3,12,0,2,0,0,0,74.0,8,53.3,7,216,1,1,0,56
+Port Adelaide,2026,3,Adelaide,16,W,,6,3,2,8,1,1,0,1,0,3,0,5,1,1,0,2,6,0,2,0,0,0,67.0,4,50.0,3,201,2,0,0,25
+Port Adelaide,2026,4,North Melbourne,17,W,,2,2,0,2,0,0,0,1,0,0,0,2,0,0,0,0,3,0,0,1,0,0,70.0,2,100.0,1,24,1,1,0,12
