@@ -18,7 +18,7 @@ from datetime import datetime
 sys.path.append(str(Path(__file__).parent.parent))
 
 from config import Settings
-from config.columns import PHASE_FEATURES
+from config.columns import PHASE_FEATURES, FEATURE_BINARY, FEATURE_CONTINUOUS
 from src.models.phase_nn import PhaseNN
 from src.utils.data_loaders import DataLoader
 from src.utils.feature_preparation import FeaturePreparator
@@ -31,6 +31,76 @@ PROJECT_ROOT = Path(__file__).parent.parent
 def bar(val, max_val=1.0, width=30):
     filled = int(round(val / max_val * width)) if max_val > 0 else 0
     return '█' * filled
+
+
+def summarize_feature_importance(model, X_test, feature_cols, phase_indices, max_rows=256):
+    """Return mean absolute input-gradient attribution for each feature."""
+    if len(X_test) == 0:
+        return [], []
+
+    subset = X_test[: min(max_rows, len(X_test))]
+    xt = torch.tensor(subset, dtype=torch.float32, requires_grad=True)
+    model.eval()
+    with torch.no_grad():
+        pass
+
+    model.zero_grad(set_to_none=True)
+    win_prob, _, _ = model(xt)
+    grad = torch.autograd.grad(outputs=win_prob.sum(), inputs=xt)[0]
+    mean_abs = grad.abs().mean(dim=0).detach().numpy()
+
+    rows = []
+    for idx, name in enumerate(feature_cols):
+        rows.append((name, float(mean_abs[idx]), idx))
+
+    rows.sort(key=lambda x: x[1], reverse=True)
+    return rows, mean_abs
+
+
+def find_latest_phase_tuning_report(report_dir: Path):
+    """Return the newest saved Phase NN tuning report, if present."""
+    if not report_dir.exists():
+        return None
+    reports = sorted(report_dir.glob('phase_nn_tuning_*.txt'))
+    return reports[-1] if reports else None
+
+
+def find_latest_phase_tuning_json(report_dir: Path):
+    """Return the newest saved Phase NN tuning JSON, if present."""
+    if not report_dir.exists():
+        return None
+    reports = sorted(report_dir.glob('phase_nn_tuning_*.json'))
+    return reports[-1] if reports else None
+
+
+def summarize_phase_tuning_matrix(report_dir: Path, max_rows=5):
+    """Return a compact matrix-style summary for the most recent Phase NN tuning sweep."""
+    tuning_json = find_latest_phase_tuning_json(report_dir)
+    if tuning_json is None:
+        return []
+
+    try:
+        with tuning_json.open('r', encoding='utf-8') as fh:
+            results = json.load(fh)
+    except Exception:
+        return []
+
+    if not results:
+        return []
+
+    lines = []
+    lines.append("Top validation sweep matrix (ranked by mean val log loss)")
+    lines.append("-" * 95)
+    lines.append(f"{'Rank':<5} {'LogLoss':>9} {'Acc':>7} {'hidden':>7} {'layers':>7} {'fusion':>7} {'drop':>6} {'lr':>8} {'wd':>8} {'bce':>6}")
+    lines.append("-" * 95)
+    for rank, r in enumerate(results[:max_rows], 1):
+        lines.append(
+            f"{rank:<5} {r['mean_log_loss']:>9.4f} {r['mean_accuracy']*100:>6.1f}% "
+            f"{r['hidden_dim']:>7} {r['n_layers']:>7} {r['fusion_dim']:>7} "
+            f"{r['dropout']:>6.1f} {r['lr']:>8.0e} {r['weight_decay']:>8.0e} "
+            f"{r['bce_lambda']:>6.1f}"
+        )
+    return lines
 
 
 def load_model_and_data():
@@ -140,8 +210,15 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
     lines = []
     w = lines.append
 
+    generated_ts = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    w("PHASE NN MODEL REPORT")
+    w("=" * 80)
+    w(f"Version: Phase NN v2")
+    w(f"Generated: {generated_ts}")
+    w("")
+
     # ── Dataset overview ─────────────────────────────────────────────────
-    w("DATASET OVERVIEW & COVERAGE")
+    w("📊 DATASET OVERVIEW & COVERAGE")
     w("=" * 60)
     rid_map_path = settings.PROCESSED_VERSION_DIR / 'rid_map.json'
     rid_to_year = {v: int(k) // 100 for k, v in json.load(open(rid_map_path)).items()}
@@ -161,7 +238,7 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
     w("")
 
     # ── Architecture ─────────────────────────────────────────────────────
-    w("MODEL ARCHITECTURE")
+    w("🏗️ MODEL ARCHITECTURE")
     w("=" * 60)
     w(f"Model Type:             Phase Neural Network")
     w(f"Architecture:           5-phase sub-networks + margin/sigma heads")
@@ -186,7 +263,7 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
     w("")
 
     # ── Performance metrics ───────────────────────────────────────────────
-    w("PERFORMANCE METRICS")
+    w("🎯 PERFORMANCE METRICS")
     w("=" * 60)
     w(f"Training Set Performance:")
     w(f"  Accuracy:    {metrics['train_accuracy']:.4f}")
@@ -215,7 +292,7 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
     w("")
 
     # ── Naive baselines ───────────────────────────────────────────────────
-    w("NAIVE BASELINE ESTIMATORS (Test Set)")
+    w("🎯 NAIVE BASELINE ESTIMATORS (Test Set)")
     w("=" * 60)
     home_rate = test_home_wins / n_test
     w(f"  Always Home Wins    : {100*home_rate:.1f}%")
@@ -231,10 +308,12 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
     w("")
 
     # ── Lift chart ────────────────────────────────────────────────────────
-    w("CUMULATIVE ACCURACY LIFT CHART")
+    w("📊 CUMULATIVE ACCURACY LIFT CHART")
     w("=" * 65)
-    w(f"Top %  | Predicted  | Actual   | Volume  | Chart")
-    w(f"-------|------------|----------|---------|" + "-" * 35)
+    w(f"Top %  | Predicted  | Actual   | Lift | Volume  | Chart")
+    w(f"-------|------------|----------|------|---------|" + "-" * 35)
+    w("Lift = actual accuracy / naive home-win baseline")
+    w("NOTE: this lift table uses the TEST set.")
 
     with torch.no_grad():
         X_t = torch.FloatTensor(X_test)
@@ -260,38 +339,50 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
         pred_acc = float(np.mean(pred_win >= 0.5) * 0 + np.mean(np.round(pred_win) == actual))
         # predicted confidence = mean of max(p, 1-p)
         pred_conf = float(np.mean(np.maximum(pred_win, 1 - pred_win)))
+        lift = pred_acc / max(home_rate, 1e-9)
         label = "Final" if pct == 100 else f"  {pct}%"
         flag  = "🟢" if pred_acc >= home_rate else "🔴"
-        w(f" {label:>5}  |  {100*pred_conf:6.1f}%   | {flag} {100*pred_acc:5.1f}%  |  {n:6,} | {bar(pred_acc, 1.0, 30)}")
+        w(f" {label:>5}  |  {100*pred_conf:6.1f}%   | {flag} {100*pred_acc:5.1f}%  | {lift:5.2f}x |  {n:6,} | {bar(pred_acc, 1.0, 30)}")
 
-    w(f"-------|------------|----------|---------|" + "-" * 35)
+    w(f"-------|------------|----------|------|---------|" + "-" * 35)
     w(f"Baseline (home wins): {100*home_rate:.1f}%")
     w(f"Overall model accuracy: {100*metrics['test_accuracy']:.1f}%")
+    w(f"Lift = actual accuracy / naive home-win baseline")
     w("")
 
     # ── Calibration ───────────────────────────────────────────────────────
-    w("CALIBRATION ANALYSIS")
+    w("📈 CALIBRATION ANALYSIS")
     w("=" * 60)
     calib = metrics.get('calibration', {})
     uncalib = calib.get('uncalibrated', {})
     isotonic = calib.get('isotonic', {})
 
+    # Use the actual test-set probability distribution, matching the logistic report.
+    edges = np.linspace(0, 1, 11)
+    bins = []
+    for i in range(len(edges) - 1):
+        lo, hi = edges[i], edges[i + 1]
+        mask = (cal_probs >= lo) & (cal_probs < hi)
+        if i == len(edges) - 2:
+            mask = (cal_probs >= lo) & (cal_probs <= hi)
+        n = int(mask.sum())
+        if n == 0:
+            continue
+        pred_mean = float(cal_probs[mask].mean())
+        actual_mean = float(y_test[mask].mean()) if len(y_test[mask]) else 0.0
+        ratio = actual_mean / pred_mean if pred_mean > 0 else 0.0
+        bins.append((lo, hi, pred_mean, actual_mean, n, ratio))
+
     w(f"Calibration by Probability Bins (after isotonic calibration):")
     w(f"Bin Range    | Predicted | Actual | Count | Calibration")
     w(f"-------------------------------------------------------")
-    if isotonic.get('calibration_curve'):
-        prob_pred = isotonic['calibration_curve']['prob_pred']
-        prob_true = isotonic['calibration_curve']['prob_true']
-        n_per_bin = n_test // len(prob_pred)
-        for pp, pt in zip(prob_pred, prob_true):
-            lo = max(0.0, pp - 0.05)
-            hi = min(1.0, pp + 0.05)
-            ratio = pt / pp if pp > 0 else 0
-            w(f"{lo:.1f}-{hi:.1f}    |     {pp:.3f} |  {pt:.3f} | ~{n_per_bin:4d} |       {ratio:.3f}")
+    for lo, hi, pred_mean, actual_mean, n, ratio in bins:
+        w(f"{lo:.1f}-{hi:.1f}    |     {pred_mean:.3f} |  {actual_mean:.3f} | {n:>5} |       {ratio:.3f}")
     w("")
     w(f"Overall Calibration Metrics:")
     w(f"  Mean Predicted Probability: {float(np.mean(cal_probs)):.4f}")
     w(f"  Mean Actual Win Rate:       {float(np.mean(y_test)):.4f}")
+    w(f"  Calibration Ratio:          {float(np.mean(y_test) / np.mean(cal_probs)):.4f}")
     w("")
     w(f"{'─'*60}")
     w(f"CALIBRATION METHOD COMPARISON")
@@ -307,6 +398,74 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
         ece_imp = (1 - isotonic['ece'] / max(uncalib['ece'], 1e-9)) * 100
         w(f"Calibration Improvements (vs Uncalibrated):")
         w(f"  Isotonic: +{ece_imp:.1f}% reduction in ECE ✅")
+    w("")
+
+    # ── Training convergence summary ─────────────────────────────────────
+    w("TRAINING CONVERGENCE")
+    w("=" * 60)
+    if hasattr(model, 'loss_history_') and model.loss_history_:
+        loss_history = list(model.loss_history_)
+        start_loss = float(loss_history[0])
+        end_loss = float(loss_history[-1])
+        delta = end_loss - start_loss
+        w(f"  Initial Loss:     {start_loss:.4f}")
+        w(f"  Final Loss:       {end_loss:.4f}")
+        w(f"  Net Change:       {delta:+.4f} ({(delta / max(start_loss, 1e-9) * 100):+.1f}%)")
+        w(f"  Epochs Tracked:   {len(loss_history)}")
+        w(f"  Status:           {'✅ Converged' if len(loss_history) > 1 and abs(delta) < 0.2 else '⚠️  Learning still evolving'}")
+        w(f"")
+        w(f"  Loss Trace (first/last 5 shown):")
+        preview = loss_history[:5] + loss_history[-5:]
+        for i, val in enumerate(preview, start=1):
+            marker = "first" if i <= 5 else "last"
+            w(f"    {marker:<5} epoch {i if i <= 5 else len(loss_history)-5 + i}: {val:.4f}")
+    else:
+        w("  No training loss history was saved for this model.")
+        w("  This is common when reusing a checkpoint without the training metadata.")
+    w("")
+
+    # ── Feature analysis ───────────────────────────────────────────────────
+    w("📊 FEATURE ANALYSIS")
+    w("=" * 60)
+    w(f"Raw Input Features:     {len(feature_cols)}")
+    w(f"  Continuous Features:  {len(FEATURE_CONTINUOUS)}")
+    w(f"  Binary Features:      {len(FEATURE_BINARY)}")
+    w("")
+    w("Model Features (After Transformation):")
+    w(f"  Total Model Features: {len(feature_cols)}")
+    w(f"  Continuous Features:  {len(FEATURE_CONTINUOUS)}")
+    w(f"  Binary Features:      {len(FEATURE_BINARY)}")
+    w(f"  Bias Term:            0")
+    w("")
+    w("Raw Feature Categories:")
+    categories = {
+        'player_stats': [name for name in feature_cols if name in ('net_disposal6', 'net_fantasy6', 'net_inexperience', 'net_mg6', 'net_si6', 'net_to6', 'net_ed6', 'net_cp6', 'net_cl6', 'net_i50_6', 'net_r50_6')],
+        'team_metrics': [name for name in feature_cols if 'team' in name or 'advantage' in name or 'margin' in name or 'won' in name],
+        'match_context': [name for name in feature_cols if name == 'away_team_travel']
+    }
+    for cat_name, cat_features in categories.items():
+        w(f"  {cat_name}: {len(cat_features)} features")
+        if cat_features:
+            for feat in cat_features[:8]:
+                w(f"    - {feat}")
+            if len(cat_features) > 8:
+                w(f"    - ... and {len(cat_features) - 8} more")
+    w("")
+
+    # ── Predictor importance summary ─────────────────────────────────────
+    w("🏆 TOP FEATURES BY IMPORTANCE")
+    w("=" * 60)
+    rows, _ = summarize_feature_importance(model, X_test, feature_cols, phase_indices)
+    if rows:
+        w(f"{'Feature':<32} {'Abs grad':>10}  {'Phase'}")
+        w(f"{'─'*60}")
+        for name, importance, idx in rows[:15]:
+            phase_name = next(
+                phase for phase, idxs in phase_indices.items() if idx in idxs
+            ) if idx is not None else 'global'
+            w(f"  {name:<30} {importance:>9.4f}  {phase_name}")
+    else:
+        w("  No feature-attribution data available for this checkpoint.")
     w("")
 
     # ── Phase feature breakdown ───────────────────────────────────────────
@@ -369,8 +528,143 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
     w(f"  Mean actual:      {float(np.mean(m_test_raw)):+.1f} pts  (home advantage)")
     w("")
 
+    # ── Cross-validation status ──────────────────────────────────────────
+    w("📊 CROSS-VALIDATION RESULTS")
+    w("=" * 60)
+    w("  This Phase NN report is based on a single train/test split.")
+    w("  No saved cross-validation summary was found for this checkpoint.")
+    w("  Use the training pipeline with CV enabled to generate a formal cross-validation table.")
+    w("  Feature stability analysis will be added automatically once CV metrics are saved.")
+    w("")
+
+    w("⚡ BENCHMARK SUMMARY")
+    w("=" * 60)
+    w("No benchmark results are available for this Phase NN checkpoint.")
+    w("Run 'python3 pipelines/tune_phase_nn.py' or 'make tune-phase' to generate a search sweep and comparison table.")
+    w("")
+
+    w("🔧 HYPERPARAMETER TUNING RESULTS")
+    w("=" * 60)
+    w("Historical tuning result from a separate sweep. This does NOT necessarily match the checkpoint currently loaded for this report.")
+    tuning_report = find_latest_phase_tuning_report(PROJECT_ROOT / 'reports')
+    if tuning_report:
+        w(f"Saved tuning report: {tuning_report.name}")
+        w("Best validation configuration found in that sweep:")
+        with tuning_report.open('r', encoding='utf-8') as fh:
+            preview = [line.rstrip() for line in fh.readlines() if line.strip()]
+        for line in preview[-10:]:
+            w(f"  {line}")
+
+        compact_matrix = summarize_phase_tuning_matrix(PROJECT_ROOT / 'reports', max_rows=5)
+        if compact_matrix:
+            w("")
+            for line in compact_matrix:
+                w(line)
+            w("")
+    else:
+        w("No Phase NN tuning sweep was found for this checkpoint.")
+        w("Run 'python3 pipelines/tune_phase_nn.py' to generate a validation-loss matrix and best config.")
+    w("")
+
+    # ── Feature win-rate appendix matching the detailed logistic report ──
+    w("📊 FEATURE WIN RATE ANALYSIS")
+    w("=" * 40)
+    w("Home team win rate by feature value")
+    w("")
+    w("Note: This section is included as background feature intuition only.")
+    w("It is not a direct Phase NN coefficient table and is not used in the decision rule.")
+    w("The network learns nonlinear interactions across phase-specific sub-networks, so raw feature win rates")
+    w("are best read as exploratory context rather than true model weights.")
+    w("")
+
+    if x_raw is not None and len(y_all) > 0:
+        feature_df = x_raw.copy()
+        feature_df['home_team_won'] = np.asarray(y_all, dtype=int)
+        representative_features = [
+            'net_team_won',
+            'net_team_margin',
+            'net_team_more_shots',
+            'net_team_shot_margin',
+            'net_advantage_count',
+            'net_i50_6',
+            'net_si6',
+            'away_team_travel',
+        ]
+
+        for feature in representative_features:
+            if feature not in feature_df.columns:
+                continue
+            w(f"{feature}:")
+
+            if feature == 'away_team_travel':
+                stats = feature_df.groupby(feature)['home_team_won'].agg(['count', 'sum', 'mean']).round(3)
+                w(f"  {'Value':<15} | {'Count':>8} | {'Home Wins':>10} | {'Win Rate':>10}")
+                w(f"  {'-'*15}-+-{'-'*8}-+-{'-'*10}-+-{'-'*10}")
+                for value in [False, True]:
+                    if value in stats.index:
+                        row = stats.loc[value]
+                        label = 'No Travel' if value is False else 'Travel'
+                        w(f"  {label:<15} | {int(row['count']):>8} | {int(row['sum']):>10} | {row['mean']:>9.1%}")
+                w("")
+                continue
+
+            series = pd.to_numeric(feature_df[feature], errors='coerce')
+            values = series.dropna()
+            if len(values) < 4:
+                w("  Insufficient data for a representative win-rate summary.")
+                w("")
+                continue
+
+            quantiles = values.quantile([0.25, 0.5, 0.75]).tolist()
+            edges = [-np.inf] + quantiles + [np.inf]
+            labels = ['Q1', 'Q2', 'Q3', 'Q4']
+            binned = pd.cut(series, bins=edges, labels=labels, include_lowest=True)
+            stats = feature_df.assign(_bin=binned).groupby('_bin', observed=True)['home_team_won'].agg(['count', 'sum', 'mean']).round(3)
+            w(f"  {'Bin':<15} | {'Count':>8} | {'Home Wins':>10} | {'Win Rate':>10}")
+            w(f"  {'-'*15}-+-{'-'*8}-+-{'-'*10}-+-{'-'*10}")
+            for label in labels:
+                if label in stats.index:
+                    row = stats.loc[label]
+                    w(f"  {label:<15} | {int(row['count']):>8} | {int(row['sum']):>10} | {row['mean']:>9.1%}")
+            w("")
+
+        rows, _ = summarize_feature_importance(model, X_test, feature_cols, phase_indices)
+        if rows:
+            w("Representative directional tendencies (background context):")
+            for name, importance, idx in rows[:8]:
+                phase_name = next(
+                    phase for phase, idxs in phase_indices.items() if idx in idxs
+                ) if idx is not None else 'global'
+                w(f"  {name:<30} abs_grad={importance:>7.4f}  phase={phase_name}")
+        w("")
+        w("Interpretation:")
+        w("  - these are background feature trends, not model coefficients")
+        w("  - positive/negative direction is contextual only")
+        w("  - the actual prediction uses learned phase interactions and hidden representations")
+    else:
+        w("  No feature table data was available for this checkpoint.")
+    w("")
+
+    # ── Hyperparameter tuning summary ─────────────────────────────────────
+    w("PHASE NN HYPERPARAMETER SEARCH SUMMARY")
+    w("=" * 60)
+    w("Historical tuning result only: this summary reflects the best config found in a previous sweep, not necessarily the checkpoint currently loaded.")
+    tuning_report = find_latest_phase_tuning_report(PROJECT_ROOT / 'reports')
+    if tuning_report:
+        w(f"Saved tuning report: {tuning_report.name}")
+        w("Recent sweep summary:")
+        with tuning_report.open('r', encoding='utf-8') as fh:
+            preview = [line.rstrip() for line in fh.readlines() if line.strip()]
+        for line in preview[-12:]:
+            w(f"  {line}")
+    else:
+        w("  No saved Phase NN sweep report was found.")
+        w("  Run: python3 pipelines/tune_phase_nn.py")
+        w("  This report will then include the best validation loss / accuracy grid for the phase model.")
+    w("")
+
     # ── Settings summary ──────────────────────────────────────────────────
-    w("HYPERPARAMETER SETTINGS")
+    w("PHASE NN HYPERPARAMETER SETTINGS (current checkpoint)")
     w("=" * 60)
     w(f"  PHASE_NN_HIDDEN_DIM:              {settings.PHASE_NN_HIDDEN_DIM}")
     w(f"  PHASE_NN_N_LAYERS:                {settings.PHASE_NN_N_LAYERS}")

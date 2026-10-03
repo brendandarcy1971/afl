@@ -28,37 +28,37 @@ class DataPipeline:
     
     def run_transformations(self):
         """Run all data transformations in sequence."""
-        print("\n=== Starting Data Processing Pipeline ===\n")
-        
+        print("\n=== Starting Data Processing Pipeline ===\n", flush=True)
+
         # 1. Transform player data
-        print("Step 1: Processing player data...")
+        print("Step 1: Processing player data...", flush=True)
         pldf = self.player_transformer.transform()
-        print(f"✓ Processed {len(pldf)} player records")
-        
+        print(f"✓ Processed {len(pldf)} player records", flush=True)
+
         # 2. Transform match data
-        print("\nStep 2: Processing match data...")
+        print("\nStep 2: Processing match data...", flush=True)
         mdf, ydf = self.match_transformer.transform()
-        print(f"✓ Processed {len(mdf)} matches")
-        print(f"✓ Generated {len(ydf)} outcome records")
-        
+        print(f"✓ Processed {len(mdf)} matches", flush=True)
+        print(f"✓ Generated {len(ydf)} outcome records", flush=True)
+
         # 3. Transform lineup data
-        print("\nStep 3: Processing lineup data...")
+        print("\nStep 3: Processing lineup data...", flush=True)
         ldf = self.lineup_transformer.transform()
-        print(f"✓ Processed {len(ldf)} lineup records")
+        print(f"✓ Processed {len(ldf)} lineup records", flush=True)
         
         # 3b. Merge FW raw stats into pldf (patches FW-exclusive columns in-place)
         #     Must run after Steps 1+2 (mdf required for fw_mid→mid mapping)
-        print("\nStep 3b: Merging FootyWire stats into player data...")
+        print("\nStep 3b: Merging FootyWire stats into player data...", flush=True)
         merge_script = PROJECT_ROOT / "scripts" / "merge_fw_raw.py"
         result = subprocess.run(
             [sys.executable, str(merge_script), "--write"],
             capture_output=False
         )
         if result.returncode != 0:
-            print("Warning: merge_fw_raw.py returned non-zero exit code — continuing anyway")
+            print("Warning: merge_fw_raw.py returned non-zero exit code — continuing anyway", flush=True)
         else:
             # Recompute rolling features on the now-patched pldf so mg6/si6/to6/ed6 are populated
-            print("\nStep 3c: Recomputing rolling features on patched player data...")
+            print("\nStep 3c: Recomputing rolling features on patched player data...", flush=True)
             import pandas as pd
             pldf_patched = pd.read_parquet(
                 self.settings.PROCESSED_VERSION_DIR / "pldf_processed.parquet"
@@ -69,22 +69,22 @@ class DataPipeline:
                 engine=self.settings.PARQUET_ENGINE
             )
             pldf = pldf_patched
-            print(f"✓ Rolling features recomputed ({len(pldf)} rows)")
+            print(f"✓ Rolling features recomputed ({len(pldf)} rows)", flush=True)
 
         # 4. Engineer features
-        print("\nStep 4: Engineering features...")
+        print("\nStep 4: Engineering features...", flush=True)
         xdf = self.feature_engineer.engineer_features()
-        print(f"✓ Generated {len(xdf)} feature records")
-        
-        print("\n=== Pipeline Complete ===")
-        print(f"\nProcessed data saved to: {self.settings.PROCESSED_VERSION_DIR}")
-        
+        print(f"✓ Generated {len(xdf)} feature records", flush=True)
+
+        print("\n=== Pipeline Complete ===", flush=True)
+        print(f"\nProcessed data saved to: {self.settings.PROCESSED_VERSION_DIR}", flush=True)
+
         # Print summary statistics
-        print("\nData Summary:")
-        print(f"- Players: {pldf['player_name'].nunique()}")
-        print(f"- Years: {pldf['year'].min()} - {pldf['year'].max()}")
-        print(f"- Matches: {len(mdf)}")
-        print(f"- Feature dimensions: {xdf.shape}")
+        print("\nData Summary:", flush=True)
+        print(f"- Players: {pldf['player_name'].nunique()}", flush=True)
+        print(f"- Years: {pldf['year'].min()} - {pldf['year'].max()}", flush=True)
+        print(f"- Matches: {len(mdf)}", flush=True)
+        print(f"- Feature dimensions: {xdf.shape}", flush=True)
         
         return {
             'pldf': pldf,

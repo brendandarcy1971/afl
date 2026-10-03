@@ -1355,18 +1355,20 @@ class ReportingPipeline:
                 # Calculate cumulative accuracy
                 accuracy, volumes, predicted_accuracy = self._calculate_cumulative_accuracy(y_true, y_prob)
 
-                f.write("Top %  | Predicted  | Actual   | Volume  | Chart\n")
-                f.write("-------|------------|----------|---------|" + "-" * 35 + "\n")
+                f.write("Top %  | Predicted  | Actual   | Lift | Volume  | Chart\n")
+                f.write("-------|------------|----------|------|---------|" + "-" * 35 + "\n")
 
                 # Display results
                 max_acc = max(accuracy)
                 chart_width = 30
+                baseline_acc = y_true.mean() * 100
 
                 for i in range(len(accuracy)):
                     percentile = (i + 1) * 10
                     acc = accuracy[i]
                     vol = volumes[i]
                     pred_acc = predicted_accuracy[i]
+                    lift = acc / baseline_acc if baseline_acc > 0 else 1.0
 
                     # Create bar chart
                     bar_length = int((acc - 50) / (max_acc - 50) * chart_width) if max_acc > 50 else 0
@@ -1376,22 +1378,23 @@ class ReportingPipeline:
                     # Format accuracy with color coding
                     acc_str = self._format_percentage(acc/100, use_emoji=True)
 
-                    f.write(f"{percentile:4d}%  | {pred_acc:5.1f}% | {acc_str:8s} | {vol:7,} | {bar}\n")
+                    f.write(f"{percentile:4d}%  | {pred_acc:5.1f}% | {acc_str:8s} | {lift:5.2f}x | {vol:7,} | {bar}\n")
 
                 # Baseline reference
-                baseline_acc = y_true.mean() * 100
-                f.write("-------|--------|----------|---------|" + "-" * 35 + "\n")
+                f.write("-------|--------|----------|------|---------|" + "-" * 35 + "\n")
                 f.write(f"Baseline (home wins): {baseline_acc:.1f}%\n")
                 f.write(f"Overall model accuracy: {accuracy[-1]:.1f}%\n")
+                f.write("Lift = actual accuracy / naive home-win baseline\n")
+                f.write("NOTE: this lift table uses the TEST set cached predictions.\n")
 
                 # Calculate lift
                 if len(accuracy) >= 3:
-                    top_10_lift = accuracy[0] - baseline_acc
-                    top_30_lift = accuracy[2] - baseline_acc
+                    top_10_lift = accuracy[0] / baseline_acc if baseline_acc > 0 else 1.0
+                    top_30_lift = accuracy[2] / baseline_acc if baseline_acc > 0 else 1.0
 
                     f.write(f"\nLift Analysis:\n")
-                    f.write(f"Top 10% lift: {top_10_lift:+.1f} percentage points\n")
-                    f.write(f"Top 30% lift: {top_30_lift:+.1f} percentage points\n")
+                    f.write(f"Top 10% lift: {top_10_lift:.2f}x over baseline\n")
+                    f.write(f"Top 30% lift: {top_30_lift:.2f}x over baseline\n")
             else:
                 f.write("No test predictions available. Run training to generate.\n")
 

@@ -30,11 +30,11 @@ from src.data_processing.feature_engineering.team_features import TeamFeatureEng
 
 
 PHASE_LABELS = {
-    'accumulation': 'Accumulation',
-    'territory':    'Territory',
-    'chance':       'Chance Creation',
-    'conversion':   'Conversion',
-    'momentum':     'Momentum',
+    'contest':  'Contest',
+    'territory': 'Territory',
+    'chance':   'Chance Creation',
+    'finish':   'Finishing',
+    'context':  'Context / Form',
 }
 
 PHASE_FEATURE_LABELS = {

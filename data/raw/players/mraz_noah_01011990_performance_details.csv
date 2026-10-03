@@ -1,2 +1,5 @@
 team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
 Hawthorn,2026,1,Melbourne,17,L,,12,12,4,16,0,0,1,2,2,1,0,2,1,1,0,7,8,6,1,6,0,0,80.0,14,87.5,4,208,2,9,0,101
+Hawthorn,2026,2,Carlton,18,W,,6,2,5,11,0,0,0,3,2,0,0,2,0,0,0,4,6,1,0,9,0,0,86.0,8,72.7,1,145,1,7,0,71
+Hawthorn,2026,3,Richmond,19,W,,13,2,3,16,1,2,2,6,2,2,2,1,2,1,0,8,8,0,1,5,0,0,88.0,9,56.2,4,352,3,5,1,83
+Hawthorn,2026,4,Essendon,20,W,,12,5,5,17,0,0,4,1,2,2,2,2,3,1,0,6,12,1,0,4,1,0,84.0,16,94.1,5,213,2,6,0,82

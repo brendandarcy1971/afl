@@ -48,16 +48,18 @@ class MatchTransformer:
     def load_raw_data(self, folder_path: Optional[Path] = None) -> pd.DataFrame:
         """Load and combine raw match CSV files."""
         folder_path = folder_path or self.settings.MATCHES_DIR
-        
+
         mdf = pd.DataFrame()
-        
-        for filepath in folder_path.glob("matches_*.csv"):
+        csv_files = sorted(folder_path.glob("matches_*.csv"))
+
+        for filepath in csv_files:
             try:
                 df = pd.read_csv(filepath)
                 mdf = pd.concat([mdf, df], ignore_index=True)
             except Exception as e:
                 print(f"Skipping {filepath.name}: {e}")
-        
+
+        print(f"Loaded {len(csv_files)} match CSV files; combined rows: {len(mdf)}")
         return mdf
     
     def load_fixture_mid_lookup(self) -> dict:
@@ -89,10 +91,15 @@ class MatchTransformer:
         sorted_mids = sorted(unique_mids)
         midc_to_mid = {int(mid): i + 1 for i, mid in enumerate(sorted_mids)}
 
-        # Override with fixture MIDs for 2026 rows
+        # Override with fixture MIDs for 2026 rows. Some raw rows may not have a
+        # valid rid yet, so ignore those rather than crashing the pipeline.
         if fixture_lookup:
             for _, row in df[df['year'] == 2026].iterrows():
-                key = (int(row['rid']), row['team_1_team_name'], row['team_2_team_name'])
+                rid_value = row['rid']
+                if pd.isna(rid_value):
+                    continue
+
+                key = (int(rid_value), row['team_1_team_name'], row['team_2_team_name'])
                 if key in fixture_lookup and not pd.isna(row['mid_c']):
                     midc_to_mid[int(row['mid_c'])] = fixture_lookup[key]
 
@@ -200,7 +207,8 @@ class MatchTransformer:
         
         # Filter by year
         df = df[df['year'] >= self.settings.MIN_YEAR_FILTER]
-        
+        print(f"Match rows after year filter: {len(df)} | unique rounds: {df['rid_c'].nunique()}")
+
         # Create MID mapping
         print("Creating MID mapping...")
         df = self.create_mid_mapping(df)  # Return the modified DataFrame
@@ -226,11 +234,11 @@ class MatchTransformer:
             print("Saving processed data...")
             mdf_path = self.settings.PROCESSED_VERSION_DIR / "mdf_processed.parquet"
             df.to_parquet(mdf_path, engine=self.settings.PARQUET_ENGINE)
-            
+
             # Save outcome data
             ydf_path = self.settings.PROCESSED_VERSION_DIR / "ydf.parquet"
             ydf.to_parquet(ydf_path, engine=self.settings.PARQUET_ENGINE)
-            
+
             # Save samples
             df.head(100).to_csv(
                 self.settings.PROCESSED_VERSION_DIR / "mdf_processed_sample.csv",
@@ -240,5 +248,7 @@ class MatchTransformer:
                 self.settings.PROCESSED_VERSION_DIR / "ydf_sample.csv",
                 index=False
             )
-        
+
+        print(f"Match transform complete: {len(df)} matches, {df['mid'].notna().sum()} with MID, years {df['year'].min()}–{df['year'].max()}")
+
         return df, ydf

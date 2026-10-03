@@ -83,19 +83,21 @@ def generate_ascii_lift_chart(y_true, y_prob, percentiles=10):
     lines = []
     lines.append("\n📊 CUMULATIVE ACCURACY LIFT CHART")
     lines.append("=" * 80)
-    lines.append("Top %  | Pr(Y)  | Accuracy | Volume  | Chart")
-    lines.append("-------|--------|----------|---------|" + "-" * 35)
+    lines.append("Top %  | Pr(Y)  | Actual | Lift | Volume  | Chart")
+    lines.append("-------|--------|--------|------|---------|" + "-" * 35)
     
     # Calculate chart scale
     max_acc = max(accuracy)
     min_acc = min(accuracy)
     chart_width = 30
+    baseline_acc = y_true.mean() * 100  # home win rate
     
     for i in range(percentiles):
         percentile = (i + 1) * (100 // percentiles)
         acc = accuracy[i]
         vol = volumes[i]
         avg_prob = avg_probs[i]
+        lift = acc / baseline_acc if baseline_acc > 0 else 1.0
         
         # Create bar chart
         bar_length = int((acc - 50) / (max_acc - 50) * chart_width) if max_acc > 50 else 0
@@ -110,23 +112,23 @@ def generate_ascii_lift_chart(y_true, y_prob, percentiles=10):
         else:
             acc_str = f"🔴 {acc:5.1f}%"
         
-        lines.append(f"{percentile:4d}%  | {avg_prob:5.1f}% | {acc_str} | {vol:7,} | {bar}")
+        lines.append(f"{percentile:4d}%  | {avg_prob:5.1f}% | {acc_str} | {lift:5.2f}x | {vol:7,} | {bar}")
     
     # Print baseline reference
-    baseline_acc = y_true.mean() * 100  # home win rate
-    lines.append("-------|--------|----------|---------|" + "-" * 35)
+    lines.append("-------|--------|--------|------|---------|" + "-" * 35)
     lines.append(f"Baseline (home wins): {baseline_acc:.1f}%")
     lines.append(f"Overall model accuracy: {accuracy[-1]:.1f}%")
+    lines.append("Lift = actual accuracy / naive home-win baseline")
     
     # Calculate lift
     if percentiles >= 3:
-        top_10_lift = accuracy[0] - baseline_acc
-        top_30_lift = accuracy[2] - baseline_acc if percentiles >= 3 else 0
+        top_10_lift = accuracy[0] / baseline_acc if baseline_acc > 0 else 1.0
+        top_30_lift = accuracy[2] / baseline_acc if baseline_acc > 0 else 1.0
         
         lines.append(f"\nLift Analysis:")
-        lines.append(f"Top 10% lift: {top_10_lift:+.1f} percentage points")
+        lines.append(f"Top 10% lift: {top_10_lift:.2f}x over baseline")
         if percentiles >= 3:
-            lines.append(f"Top 30% lift: {top_30_lift:+.1f} percentage points")
+            lines.append(f"Top 30% lift: {top_30_lift:.2f}x over baseline")
     
     return "\n".join(lines)
 

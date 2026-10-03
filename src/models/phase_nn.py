@@ -54,7 +54,7 @@ class PhaseNN(nn.Module):
         dropout: dropout rate
     """
 
-    PHASE_NAMES = ['accumulation', 'territory', 'chance', 'conversion', 'momentum']
+    PHASE_NAMES = ['contest', 'territory', 'chance', 'finish', 'context']
 
     def __init__(
         self,
@@ -65,7 +65,13 @@ class PhaseNN(nn.Module):
         fusion_dim: int = 16,
     ):
         super().__init__()
-        self.phase_feature_indices = phase_feature_indices
+        normalized = {}
+        for phase, indices in phase_feature_indices.items():
+            normalized[phase] = indices
+            legacy = {'accumulation': 'contest', 'conversion': 'finish', 'momentum': 'context'}.get(phase)
+            if legacy is not None:
+                normalized[legacy] = indices
+        self.phase_feature_indices = {phase: normalized[phase] for phase in self.PHASE_NAMES if phase in normalized}
         n_phases = len(self.PHASE_NAMES)
 
         # One sub-network per phase

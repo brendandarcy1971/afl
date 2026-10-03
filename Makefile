@@ -1,10 +1,14 @@
-.PHONY: help setup scrape scrape-fw update process merge-fw train train-fast train-phase train-phase-fast predict-phase predict-phase-season clean test all report report-phase retrain-phase tune-phase site predict blog lineups breakdown predict-round predict-deep predict-compare deploy push results rankings
+.PHONY: help setup scrape scrape-fw update process merge-fw train train-fast train-phase train-phase-fast predict-phase predict-phase-season clean test all report report-phase retrain-phase tune-phase site predict blog lineups breakdown predict-round predict-deep predict-compare deploy push results rankings ssh-bitnami
 
-ROUND ?= $(shell python3 scripts/next_round_name.py)
+PYTHON ?= /workspace/.venv-1/bin/python
+ROUND ?= $(shell $(PYTHON) scripts/next_round_name.py)
+LIGHTSAIL_HOST ?= bitnami@13.55.191.244
+LIGHTSAIL_KEY ?= /workspace/afl/LightsailDefaultKey-ap-southeast-2.pem
 
 help:
 	@echo "AFL Data Analysis - Available commands:"
 	@echo "  make setup          - Install dependencies and create directories"
+	@echo "  make ssh-bitnami    - SSH into the Lightsail Bitnami WordPress instance"
 	@echo "  make scrape         - Scrape new data from AFL website"
 	@echo "  make process        - Process raw data into features"
 	@echo "  make train          - Full train: grid search + CV + report"
@@ -22,7 +26,8 @@ help:
 	@echo "  make validate       - Validate data processing only"
 	@echo "  make clean          - Clean processed data"
 	@echo "  make all            - Run complete pipeline"
-	@echo "  make report         - Generate detailed model report (logistic)"
+	@echo "  make report         - Generate detailed model report (logistic, report-only)"
+	@echo "  make report-only    - Alias for regenerate the logistic report from existing model"
 	@echo "  make report-phase   - Generate Phase NN model report"
 	@echo "  make retrain-phase  - Retrain Phase NN (no CV) + generate report"
 	@echo "  make breakdown ROUND='Opening Round' MATCH='Sydney vs Carlton' - Detailed match breakdown"
@@ -32,36 +37,37 @@ help:
 
 setup:
 	pip install -r requirements.txt
-	python -c "from config import Settings; Settings.ensure_directories()"
+	$(PYTHON) -c "from config import Settings; Settings.ensure_directories()"
 
 scrape:
-	python3 scripts/run_scraper.py --scrape_matches --scrape_players
+	$(PYTHON) scripts/run_scraper.py --scrape_matches --scrape_players
 
 process:
-	python scripts/process_data.py
+	@echo "Starting data processing with live stdout (unbuffered)..."
+	PYTHONUNBUFFERED=1 $(PYTHON) -u scripts/process_data.py
 
 merge-fw:
 	python3 scripts/merge_fw_raw.py --write
 
 train:
-	python3 scripts/utils/training_pipeline.py
+	$(PYTHON) scripts/utils/training_pipeline.py
 
 train-fast:
-	python3 scripts/utils/training_pipeline.py --no-grid-search --no-cv
+	$(PYTHON) scripts/utils/training_pipeline.py --no-grid-search --no-cv
 
 train-phase:
-	python3 pipelines/train_phase_nn.py
+	$(PYTHON) pipelines/train_phase_nn.py
 
 train-phase-fast:
-	python3 pipelines/train_phase_nn.py --no-cv
+	$(PYTHON) pipelines/train_phase_nn.py --no-cv
 
 predict-phase:
 	@echo "Generating Phase NN predictions for: $(ROUND)"
-	python3 scripts/generate_phase_web_data.py --round "$(ROUND)"
+	$(PYTHON) scripts/generate_phase_web_data.py --round "$(ROUND)"
 
 predict-phase-season:
 	@echo "Generating Phase NN predictions for full 2026 season..."
-	python3 scripts/generate_phase_web_data.py --season 2026
+	$(PYTHON) scripts/generate_phase_web_data.py --season 2026
 
 test:
 	python -m pytest tests/
@@ -132,21 +138,23 @@ validate:
 
 # Report generation (benchmark reports deprecated)
 report:
-	@echo "Generating detailed model report..."
-	python3 scripts/report.py --reports-only
+	@echo "Generating detailed model report from the existing trained model..."
+	$(PYTHON) scripts/report.py --reports-only
+
+report-only: report
 
 report-phase:
 	@echo "Generating Phase NN model report..."
-	python3 scripts/phase_model_report.py --save
+	$(PYTHON) scripts/phase_model_report.py --save
 
 retrain-phase:
 	@echo "Retraining Phase NN (no CV) and generating report..."
-	python3 pipelines/train_phase_nn.py --no-cv
-	python3 scripts/phase_model_report.py --save
+	$(PYTHON) pipelines/train_phase_nn.py --no-cv
+	$(PYTHON) scripts/phase_model_report.py --save
 
 tune-phase:
 	@echo "Hyperparameter search for Phase NN (Optuna, 50 trials)..."
-	python3 pipelines/tune_phase_optuna.py --trials 50
+	$(PYTHON) pipelines/tune_phase_optuna.py --trials 50
 
 # Prediction pipelines
 predict-round:
@@ -161,9 +169,13 @@ predict-compare:
 	@echo "🏈 Comparing Round 20 vs 21 predictions..."
 	./scripts/predict_round_summary.sh compare
 
-LIGHTSAIL_HOST = bitnami@13.55.191.244
-LIGHTSAIL_KEY  = ~/.ssh/lightsail.pem
+LIGHTSAIL_HOST ?= bitnami@13.55.191.244
+LIGHTSAIL_KEY ?= /workspace/afl/LightsailDefaultKey-ap-southeast-2.pem
 REMOTE_DIR     = /opt/bitnami/react-app
+
+ssh-bitnami:
+	@echo "Connecting to Bitnami via SSH..."
+	ssh -i "$(LIGHTSAIL_KEY)" "$(LIGHTSAIL_HOST)"
 
 deploy: predict
 	@echo "Building React app..."

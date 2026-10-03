@@ -36,16 +36,18 @@ class LineupTransformer:
     def load_raw_data(self, folder_path: Optional[Path] = None) -> pd.DataFrame:
         """Load and combine raw lineup CSV files."""
         folder_path = folder_path or self.settings.LINEUPS_DIR
-        
+
         ldf = pd.DataFrame()
-        
-        for filepath in folder_path.glob("team_lineups*.csv"):
+        csv_files = sorted(folder_path.glob("team_lineups*.csv"))
+
+        for filepath in csv_files:
             try:
                 df = pd.read_csv(filepath)
                 ldf = pd.concat([ldf, df], ignore_index=True)
             except Exception as e:
                 print(f"Skipping {filepath.name}: {e}")
-        
+
+        print(f"Loaded {len(csv_files)} lineup CSV files; combined rows: {len(ldf)}")
         return ldf
     
     def create_lid_mapping(self, df: pd.DataFrame) -> pd.DataFrame:
@@ -101,9 +103,11 @@ class LineupTransformer:
             print("Saving processed data...")
             ldf_path = self.settings.PROCESSED_VERSION_DIR / "ldf_processed.parquet"
             df.to_parquet(ldf_path, engine=self.settings.PARQUET_ENGINE)
-            
+
             # Save sample
             sample_path = self.settings.PROCESSED_VERSION_DIR / "ldf_processed_sample.csv"
             df.head(100).to_csv(sample_path, index=False)
-        
+
+        print(f"Lineup transform complete: {len(df)} rows, {df['team_name'].nunique()} teams, years {df['year'].min()}–{df['year'].max()}")
+
         return df

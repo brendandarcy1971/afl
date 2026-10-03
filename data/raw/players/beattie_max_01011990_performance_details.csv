@@ -1,0 +1,5 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
+Hawthorn,2026,1,Collingwood,23,D,,8,4,2,10,1,1,0,1,0,1,0,0,1,0,0,2,7,0,1,0,1,0,47.0,7,70.0,5,126,0,1,0,55
+Hawthorn,2026,2,West Coast,24,W,,11,2,4,15,2,2,0,1,1,5,0,5,1,0,0,7,8,0,1,1,0,2,67.0,8,53.3,8,342,4,1,0,81
+Hawthorn,2026,3,Fremantle,Qualifying Final,W,,1,0,1,2,0,0,0,4,0,1,0,1,0,1,0,1,2,0,0,0,0,0,57.0,2,100.0,1,44,1,0,2,22
+Hawthorn,2026,4,Brisbane Lions,Preliminary Final,L,,1,1,2,3,0,0,0,1,1,1,0,0,0,0,0,0,3,0,0,0,0,0,41.0,3,100.0,1,49,0,1,0,18

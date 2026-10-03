@@ -83,13 +83,24 @@ FEATURE_CONTINUOUS = [
     'net_r50_6',
 ]
 
-# Phase groupings for the Phase NN model
+# Phase groupings for the Phase NN model.
+# We use a TipJar-inspired domain decomposition: contest, territory, chance,
+# finishing, and context/form. These are intentionally aligned with AFL tactical
+# concepts rather than legacy project names.
 PHASE_FEATURES = {
-    'accumulation': ['net_disposal6', 'net_ed6', 'net_to6', 'net_cp6', 'net_cl6'],
-    'territory':    ['net_mg6', 'net_i50_6', 'net_r50_6'],
-    'chance':       ['net_si6', 'net_team_more_shots'],
-    'conversion':   ['net_team_shot_margin', 'net_team_margin', 'net_fantasy6'],
-    'momentum':     ['net_team_won', 'net_inexperience', 'away_team_travel', 'net_advantage_count'],
+    'contest':  ['net_disposal6', 'net_ed6', 'net_to6', 'net_cp6', 'net_cl6'],
+    'territory': ['net_mg6', 'net_i50_6', 'net_r50_6'],
+    'chance': ['net_si6', 'net_team_more_shots'],
+    'finish': ['net_team_shot_margin', 'net_team_margin', 'net_fantasy6'],
+    'context': ['net_team_won', 'net_inexperience', 'away_team_travel', 'net_advantage_count'],
+}
+
+# Backward-compatibility aliases for older notebooks/reports and any cached
+# metadata that still references the earlier names.
+LEGACY_PHASE_ALIASES = {
+    'accumulation': 'contest',
+    'conversion': 'finish',
+    'momentum': 'context',
 }
 
 # Z-score features (experimental)

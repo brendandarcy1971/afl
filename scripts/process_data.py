@@ -15,6 +15,12 @@ from scripts.utils.data_pipeline import DataPipeline
 
 def main():
     """Run the data processing pipeline."""
+    try:
+        sys.stdout.reconfigure(line_buffering=True)
+    except AttributeError:
+        pass
+
+    print("[process_data] Initialising pipeline...", flush=True)
     pipeline = DataPipeline()
 
     # Run all transformations

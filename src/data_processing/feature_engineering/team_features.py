@@ -269,20 +269,24 @@ class TeamFeatureEngineer:
                     window_away = xdf_sorted.loc[window_start:i-1, f'{metric}_away']
 
                     # Pool home and away values for league-wide statistics
-                    all_values = pd.concat([window_home, window_away])
+                    all_values = pd.to_numeric(
+                        pd.concat([window_home, window_away], ignore_index=True),
+                        errors='coerce'
+                    ).dropna()
 
-                    # Calculate mean and std from window
-                    if len(all_values) > 0:
+                    # Calculate mean and std from window once nulls are removed
+                    if len(all_values) >= 10:
                         mean_val = all_values.mean()
-                        std_val = all_values.std()
+                        std_val = all_values.std(ddof=0)
 
                         # Handle constant values (std=0) or too few samples
-                        if std_val > 0 and not pd.isna(std_val) and len(all_values) >= 10:
-                            home_val = xdf_sorted.loc[i, f'{metric}_home']
-                            away_val = xdf_sorted.loc[i, f'{metric}_away']
+                        if pd.notna(std_val) and std_val > 0:
+                            home_val = pd.to_numeric(xdf_sorted.loc[i, f'{metric}_home'], errors='coerce')
+                            away_val = pd.to_numeric(xdf_sorted.loc[i, f'{metric}_away'], errors='coerce')
 
-                            xdf_sorted.loc[i, f'z_home_{metric}'] = (home_val - mean_val) / std_val
-                            xdf_sorted.loc[i, f'z_away_{metric}'] = (away_val - mean_val) / std_val
+                            if pd.notna(home_val) and pd.notna(away_val):
+                                xdf_sorted.loc[i, f'z_home_{metric}'] = (home_val - mean_val) / std_val
+                                xdf_sorted.loc[i, f'z_away_{metric}'] = (away_val - mean_val) / std_val
 
         # Restore original order by mid
         xdf_result = xdf_sorted.sort_values('mid').reset_index(drop=True)
@@ -343,17 +347,20 @@ class TeamFeatureEngineer:
             window_away = xdf_window[f'{metric}_away']
 
             # Pool for league-wide statistics
-            all_values = pd.concat([window_home, window_away])
+            all_values = pd.to_numeric(
+                pd.concat([window_home, window_away], ignore_index=True),
+                errors='coerce'
+            ).dropna()
 
-            if len(all_values) > 0:
+            if len(all_values) >= 10:
                 mean_val = all_values.mean()
-                std_val = all_values.std()
+                std_val = all_values.std(ddof=0)
 
                 # Only calculate z-scores if we have enough data and variation
-                if std_val > 0 and not pd.isna(std_val) and len(all_values) >= 10:
+                if pd.notna(std_val) and std_val > 0:
                     # Apply z-score transformation to prediction values
-                    prediction_df[f'z_home_{metric}'] = (prediction_df[f'{metric}_home'] - mean_val) / std_val
-                    prediction_df[f'z_away_{metric}'] = (prediction_df[f'{metric}_away'] - mean_val) / std_val
+                    prediction_df[f'z_home_{metric}'] = (pd.to_numeric(prediction_df[f'{metric}_home'], errors='coerce') - mean_val) / std_val
+                    prediction_df[f'z_away_{metric}'] = (pd.to_numeric(prediction_df[f'{metric}_away'], errors='coerce') - mean_val) / std_val
 
                     print(f"  ✓ {metric}: mean={mean_val:.2f}, std={std_val:.2f} (from {len(all_values)} samples)")
 

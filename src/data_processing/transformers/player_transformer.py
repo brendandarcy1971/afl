@@ -45,26 +45,36 @@ class PlayerTransformer:
     def load_raw_data(self, folder_path: Optional[Path] = None) -> pd.DataFrame:
         """Load and combine raw player CSV files."""
         folder_path = folder_path or self.settings.PLAYERS_DIR
-        
+
         combined_df = pd.DataFrame()
-        
-        for filepath in folder_path.glob("*.csv"):
-            if not filepath.name.endswith('_performance_details.csv'):
-                continue
-                
+        csv_files = sorted(folder_path.glob("*.csv"))
+        performance_files = [f for f in csv_files if f.name.endswith('_performance_details.csv')]
+        total_files = len(performance_files)
+        matched_files = 0
+        next_report_pct = 5
+
+        for filepath in performance_files:
             try:
                 df = pd.read_csv(filepath)
-                
+
                 # Accept exact schema or extended schema (FW backfill adds extra cols)
                 if set(EXPECTED_COLUMNS).issubset(set(df.columns)):
                     # Extract player name from filename
                     player_name = '_'.join(filepath.stem.split('_')[:2])
                     df['player_name'] = player_name
-                    
+
                     combined_df = pd.concat([combined_df, df], ignore_index=True)
+
+                matched_files += 1
+                if total_files > 0:
+                    percent_done = int((matched_files / total_files) * 100)
+                    if percent_done >= next_report_pct:
+                        print(f"Processed {matched_files}/{total_files} CSVs ({percent_done}%); current combined rows: {len(combined_df):,}", flush=True)
+                        next_report_pct += 5
             except Exception as e:
                 print(f"Skipping {filepath.name}: {e}")
-        
+
+        print(f"Loaded {matched_files} player CSV files; combined rows: {len(combined_df):,}", flush=True)
         return combined_df
     
     def process_numeric_columns(self, df: pd.DataFrame) -> pd.DataFrame:
@@ -208,7 +218,8 @@ class PlayerTransformer:
         max_years = df.groupby('player_name')['year'].max()
         valid_players = max_years[max_years >= self.settings.MIN_YEAR_FILTER].index
         df = df[df['player_name'].isin(valid_players)]
-        
+        print(f"Player rows after year filter: {len(df)} | unique players: {df['player_name'].nunique()}")
+
         # Format player names
         df['player_name'] = df['player_name'].str.split('_').apply(
             lambda x: f"{x[1].capitalize()} {x[0].capitalize()}"
@@ -228,11 +239,13 @@ class PlayerTransformer:
             print("Saving processed data...")
             output_path = self.settings.PROCESSED_VERSION_DIR / "pldf_processed.parquet"
             df.to_parquet(output_path, engine=self.settings.PARQUET_ENGINE)
-            
+
             # Save sample CSV
             sample_path = self.settings.PROCESSED_VERSION_DIR / "pldf_processed_sample.csv"
             df.head(100).to_csv(sample_path, index=False)
-        
+
+        print(f"Player transform complete: {len(df)} rows, {df['player_name'].nunique()} players, years {df['year'].min()}–{df['year'].max()}")
+
         return df
     
     def transform_for_prediction(self, save: bool = False) -> pd.DataFrame:

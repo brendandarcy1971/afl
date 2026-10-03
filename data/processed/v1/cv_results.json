@@ -4,296 +4,408 @@
   "fold_results": [
     {
       "fold": 1,
-      "train_accuracy": 0.6575850043591979,
-      "train_log_loss": 0.6143128876741981,
-      "val_accuracy": 0.6829268292682927,
-      "val_log_loss": 0.5945906798592104,
-      "top_10_percent_accuracy": 92.10526315789474,
-      "top_30_percent_accuracy": 80.7017543859649,
-      "train_size": 4588,
-      "val_size": 1148
+      "train_accuracy": 0.49301143583227447,
+      "train_log_loss": 0.6985378923462652,
+      "val_accuracy": 0.5101522842639594,
+      "val_log_loss": 0.6922650344579627,
+      "top_10_percent_accuracy": 87.17948717948718,
+      "top_30_percent_accuracy": 45.2991452991453,
+      "train_size": 1574,
+      "val_size": 394
     },
     {
       "fold": 2,
-      "train_accuracy": 0.6620178688167356,
-      "train_log_loss": 0.6134988201338518,
-      "val_accuracy": 0.6669572798605057,
-      "val_log_loss": 0.6155551200394298,
-      "top_10_percent_accuracy": 88.59649122807018,
-      "top_30_percent_accuracy": 80.11695906432749,
-      "train_size": 4589,
-      "val_size": 1147
+      "train_accuracy": 0.5762388818297332,
+      "train_log_loss": 0.6764930430739421,
+      "val_accuracy": 0.5786802030456852,
+      "val_log_loss": 0.686548344142699,
+      "top_10_percent_accuracy": 74.35897435897436,
+      "top_30_percent_accuracy": 77.77777777777779,
+      "train_size": 1574,
+      "val_size": 394
     },
     {
       "fold": 3,
-      "train_accuracy": 0.6672477663979081,
-      "train_log_loss": 0.6097545695003472,
-      "val_accuracy": 0.6477768090671316,
-      "val_log_loss": 0.6201904380967223,
-      "top_10_percent_accuracy": 90.35087719298247,
-      "top_30_percent_accuracy": 78.94736842105263,
-      "train_size": 4589,
-      "val_size": 1147
+      "train_accuracy": 0.49809402795425667,
+      "train_log_loss": 0.6985073098539367,
+      "val_accuracy": 0.5177664974619289,
+      "val_log_loss": 0.6982242281574214,
+      "top_10_percent_accuracy": 71.7948717948718,
+      "top_30_percent_accuracy": 45.2991452991453,
+      "train_size": 1574,
+      "val_size": 394
     },
     {
       "fold": 4,
-      "train_accuracy": 0.6567879712355633,
-      "train_log_loss": 0.6174130959752433,
-      "val_accuracy": 0.6809067131647777,
-      "val_log_loss": 0.5890346039460365,
-      "top_10_percent_accuracy": 95.6140350877193,
-      "top_30_percent_accuracy": 84.50292397660819,
-      "train_size": 4589,
-      "val_size": 1147
+      "train_accuracy": 0.579047619047619,
+      "train_log_loss": 0.679472399317042,
+      "val_accuracy": 0.5674300254452926,
+      "val_log_loss": 0.6703038671814792,
+      "top_10_percent_accuracy": 94.87179487179486,
+      "top_30_percent_accuracy": 82.05128205128204,
+      "train_size": 1575,
+      "val_size": 393
     },
     {
       "fold": 5,
-      "train_accuracy": 0.6711701895837873,
-      "train_log_loss": 0.6051259350689976,
-      "val_accuracy": 0.6251089799476897,
-      "val_log_loss": 0.6415922850999681,
-      "top_10_percent_accuracy": 87.71929824561403,
-      "top_30_percent_accuracy": 77.19298245614034,
-      "train_size": 4589,
-      "val_size": 1147
+      "train_accuracy": 0.5707936507936507,
+      "train_log_loss": 0.6888762573034979,
+      "val_accuracy": 0.5903307888040712,
+      "val_log_loss": 0.6827788879514393,
+      "top_10_percent_accuracy": 94.87179487179486,
+      "top_30_percent_accuracy": 77.77777777777779,
+      "train_size": 1575,
+      "val_size": 393
     }
   ],
   "cv_statistics": {
     "train_accuracy": {
-      "mean": 0.6629617600786385,
-      "std": 0.0055437219729984515,
-      "min": 0.6567879712355633,
-      "max": 0.6711701895837873,
-      "median": 0.6620178688167356,
-      "confidence_interval_lower": 0.6568676745479267,
-      "confidence_interval_upper": 0.6707779472651993
+      "mean": 0.5434371230915068,
+      "std": 0.0392203738347071,
+      "min": 0.49301143583227447,
+      "max": 0.579047619047619,
+      "median": 0.5707936507936507,
+      "confidence_interval_lower": 0.4935196950444727,
+      "confidence_interval_upper": 0.5787667453258304
     },
     "train_log_loss": {
-      "mean": 0.6120210616705275,
-      "std": 0.004223506317241004,
-      "min": 0.6051259350689976,
-      "max": 0.6174130959752433,
-      "median": 0.6134988201338518,
-      "confidence_interval_lower": 0.6055887985121325,
-      "confidence_interval_upper": 0.6171030751451387
+      "mean": 0.6883773803789369,
+      "std": 0.00923727788565603,
+      "min": 0.6764930430739421,
+      "max": 0.6985378923462652,
+      "median": 0.6888762573034979,
+      "confidence_interval_lower": 0.6767909786982521,
+      "confidence_interval_upper": 0.6985348340970323
     },
     "val_accuracy": {
-      "mean": 0.6607353222616795,
-      "std": 0.021795504497205846,
-      "min": 0.6251089799476897,
-      "max": 0.6829268292682927,
-      "median": 0.6669572798605057,
-      "confidence_interval_lower": 0.6273757628596338,
-      "confidence_interval_upper": 0.6827248176579412
+      "mean": 0.5528719598041876,
+      "std": 0.032675773071165926,
+      "min": 0.5101522842639594,
+      "max": 0.5903307888040712,
+      "median": 0.5674300254452926,
+      "confidence_interval_lower": 0.5109137055837564,
+      "confidence_interval_upper": 0.5891657302282326
     },
     "val_log_loss": {
-      "mean": 0.6121926254082735,
-      "std": 0.018898326979334086,
-      "min": 0.5890346039460365,
-      "max": 0.6415922850999681,
-      "median": 0.6155551200394298,
-      "confidence_interval_lower": 0.5895902115373539,
-      "confidence_interval_upper": 0.6394521003996435
+      "mean": 0.6860240723782003,
+      "std": 0.009441656030507093,
+      "min": 0.6703038671814792,
+      "max": 0.6982242281574214,
+      "median": 0.686548344142699,
+      "confidence_interval_lower": 0.6715513692584751,
+      "confidence_interval_upper": 0.6976283087874755
     },
     "top_10_percent_accuracy": {
-      "mean": 90.87719298245614,
-      "std": 2.807017543859651,
-      "min": 87.71929824561403,
-      "max": 95.6140350877193,
-      "median": 90.35087719298247,
-      "confidence_interval_lower": 87.80701754385964,
-      "confidence_interval_upper": 95.26315789473685
+      "mean": 84.61538461538461,
+      "std": 9.864299518805812,
+      "min": 71.7948717948718,
+      "max": 94.87179487179486,
+      "median": 87.17948717948718,
+      "confidence_interval_lower": 72.05128205128206,
+      "confidence_interval_upper": 94.87179487179486
     },
     "top_30_percent_accuracy": {
-      "mean": 80.29239766081871,
-      "std": 2.422493003182222,
-      "min": 77.19298245614034,
-      "max": 84.50292397660819,
-      "median": 80.11695906432749,
-      "confidence_interval_lower": 77.36842105263158,
-      "confidence_interval_upper": 84.12280701754386
+      "mean": 65.64102564102565,
+      "std": 16.68221934872595,
+      "min": 45.2991452991453,
+      "max": 82.05128205128204,
+      "median": 77.77777777777779,
+      "confidence_interval_lower": 45.2991452991453,
+      "confidence_interval_upper": 81.62393162393161
     }
   },
   "feature_stability": {
     "feature_stats": {
       "feature_0": {
-        "mean_importance": 0.05894934553909557,
-        "std_importance": 0.003017883253174763,
-        "cv_coefficient": 0.05119451658803969,
-        "min_importance": 0.05343415544966558,
-        "max_importance": 0.06220945454071976
+        "mean_importance": 0.00794047450304537,
+        "std_importance": 0.002208225413696901,
+        "cv_coefficient": 0.278097409045297,
+        "min_importance": 0.005150324235198841,
+        "max_importance": 0.009956600895100502
       },
       "feature_1": {
-        "mean_importance": 0.06013820897659154,
-        "std_importance": 0.0031425500492288125,
-        "cv_coefficient": 0.052255464495566964,
-        "min_importance": 0.05600148323336863,
-        "max_importance": 0.0639736570991089
+        "mean_importance": 0.016048445346983246,
+        "std_importance": 0.004370861987893911,
+        "cv_coefficient": 0.2723542290954752,
+        "min_importance": 0.010510009995430834,
+        "max_importance": 0.020086302802642404
       },
       "feature_2": {
-        "mean_importance": 0.059157378714418916,
-        "std_importance": 0.002717266992767778,
-        "cv_coefficient": 0.0459328497513733,
-        "min_importance": 0.05594904961346937,
-        "max_importance": 0.06390230418579745
+        "mean_importance": 0.016029462345728204,
+        "std_importance": 0.004393520272713597,
+        "cv_coefficient": 0.27409030637109444,
+        "min_importance": 0.01048390611171049,
+        "max_importance": 0.020086302802642404
       },
       "feature_3": {
-        "mean_importance": 0.05428705302386074,
-        "std_importance": 0.001998625314770513,
-        "cv_coefficient": 0.03681587413136004,
-        "min_importance": 0.050718662023244335,
-        "max_importance": 0.056331548522374965
+        "mean_importance": 0.014754221755271042,
+        "std_importance": 0.006161964816427077,
+        "cv_coefficient": 0.41764078626929924,
+        "min_importance": 0.007034401106909913,
+        "max_importance": 0.02027160651637209
       },
       "feature_4": {
-        "mean_importance": 0.05597769509685765,
-        "std_importance": 0.0020801915213804496,
-        "cv_coefficient": 0.03716107842713079,
-        "min_importance": 0.05377849859492914,
-        "max_importance": 0.05994014893433214
+        "mean_importance": 0.02847244244066966,
+        "std_importance": 0.007627541328320747,
+        "cv_coefficient": 0.2678920615056354,
+        "min_importance": 0.017018717693294085,
+        "max_importance": 0.04053224226224356
       },
       "feature_5": {
-        "mean_importance": 0.06729675440349006,
-        "std_importance": 0.003142822747925704,
-        "cv_coefficient": 0.04670095565697325,
-        "min_importance": 0.06328370184350539,
-        "max_importance": 0.07291430744996753
+        "mean_importance": 0.03195079727292138,
+        "std_importance": 0.007492509529998162,
+        "cv_coefficient": 0.23450148810208216,
+        "min_importance": 0.023670419732824164,
+        "max_importance": 0.04381991855755117
       },
       "feature_6": {
-        "mean_importance": 0.06919426162711802,
-        "std_importance": 0.0015591940188824274,
-        "cv_coefficient": 0.022533574027156094,
-        "min_importance": 0.06758457672152102,
-        "max_importance": 0.07140204342342225
+        "mean_importance": 0.03367800594800407,
+        "std_importance": 0.011508531521787099,
+        "cv_coefficient": 0.34172247327775374,
+        "min_importance": 0.019367467999344398,
+        "max_importance": 0.05048441557387982
       },
       "feature_7": {
-        "mean_importance": 0.07170082882870528,
-        "std_importance": 0.002901049507686694,
-        "cv_coefficient": 0.04046047376343881,
-        "min_importance": 0.06834510781158239,
-        "max_importance": 0.07620116889586062
+        "mean_importance": 0.03316514425472678,
+        "std_importance": 0.0031088310185897116,
+        "cv_coefficient": 0.09373790101253193,
+        "min_importance": 0.029302679212842856,
+        "max_importance": 0.036948305138042786
       },
       "feature_8": {
-        "mean_importance": 0.06398283491645233,
-        "std_importance": 0.002200913014635191,
-        "cv_coefficient": 0.03439849162778198,
-        "min_importance": 0.061718906993563735,
-        "max_importance": 0.0676039457324712
+        "mean_importance": 0.00888410058294883,
+        "std_importance": 0.0015247121121010167,
+        "cv_coefficient": 0.1716225610800857,
+        "min_importance": 0.006137048170916197,
+        "max_importance": 0.010315388016398377
       },
       "feature_9": {
-        "mean_importance": 0.030954053179112772,
-        "std_importance": 0.004564250288189481,
-        "cv_coefficient": 0.14745242721635274,
-        "min_importance": 0.023248157279889967,
-        "max_importance": 0.037436826957392345
+        "mean_importance": 0.016072427347012832,
+        "std_importance": 0.00438122132973853,
+        "cv_coefficient": 0.27259238495133536,
+        "min_importance": 0.010549918645590019,
+        "max_importance": 0.020106302802642403
       },
       "feature_10": {
-        "mean_importance": 0.03537102248469967,
-        "std_importance": 0.002260871198334992,
-        "cv_coefficient": 0.06391874006246485,
-        "min_importance": 0.03198493085851911,
-        "max_importance": 0.03812212433305286
+        "mean_importance": 0.016076427077015083,
+        "std_importance": 0.004369399964328526,
+        "cv_coefficient": 0.27178924248638897,
+        "min_importance": 0.010549918645590019,
+        "max_importance": 0.020106302802642403
       },
       "feature_11": {
-        "mean_importance": 0.03580467489849346,
-        "std_importance": 0.004986065560137574,
-        "cv_coefficient": 0.13925738916349248,
-        "min_importance": 0.029488410486774815,
-        "max_importance": 0.043902566034015766
+        "mean_importance": 0.015850106413852736,
+        "std_importance": 0.0046883313141977065,
+        "cv_coefficient": 0.2957917860110391,
+        "min_importance": 0.009478368829906426,
+        "max_importance": 0.020106302802642403
       },
       "feature_12": {
-        "mean_importance": 0.03628079476216862,
-        "std_importance": 0.0030360610141780993,
-        "cv_coefficient": 0.08368231803388401,
-        "min_importance": 0.03287420699693453,
-        "max_importance": 0.04158677074486528
+        "mean_importance": 0.016017515885589896,
+        "std_importance": 0.0044409478687471625,
+        "cv_coefficient": 0.27725571635092766,
+        "min_importance": 0.010404004511508181,
+        "max_importance": 0.020086302802642404
       },
       "feature_13": {
-        "mean_importance": 0.031224492671600334,
-        "std_importance": 0.004471698314276616,
-        "cv_coefficient": 0.14321123955434648,
-        "min_importance": 0.024540972688510305,
-        "max_importance": 0.036234755465901616
+        "mean_importance": 0.016052444686992823,
+        "std_importance": 0.004398415609100334,
+        "cv_coefficient": 0.27400284925224205,
+        "min_importance": 0.010490153745151823,
+        "max_importance": 0.020086302802642404
       },
       "feature_14": {
-        "mean_importance": 0.03772626888089126,
-        "std_importance": 0.005285763588068516,
-        "cv_coefficient": 0.1401083046602305,
-        "min_importance": 0.0300431535040825,
-        "max_importance": 0.043879014516509364
+        "mean_importance": 0.016049459765697664,
+        "std_importance": 0.004445164507527384,
+        "cv_coefficient": 0.2769666110090088,
+        "min_importance": 0.010463917111641737,
+        "max_importance": 0.020126302802642403
       },
       "feature_15": {
-        "mean_importance": 0.044709804964237945,
-        "std_importance": 0.0020564326139268126,
-        "cv_coefficient": 0.045995114739869274,
-        "min_importance": 0.04084588863949058,
-        "max_importance": 0.0467281728910623
+        "mean_importance": 0.016072418747026085,
+        "std_importance": 0.004381127747065581,
+        "cv_coefficient": 0.2725867082462345,
+        "min_importance": 0.010549918645590019,
+        "max_importance": 0.020086302802642404
       },
       "feature_16": {
-        "mean_importance": 0.049442450988002866,
-        "std_importance": 0.0043956343110153374,
-        "cv_coefficient": 0.0889040533850461,
-        "min_importance": 0.04378116157087363,
-        "max_importance": 0.053354655034292396
+        "mean_importance": 0.015651707149796527,
+        "std_importance": 0.004942041308430348,
+        "cv_coefficient": 0.3157509420254838,
+        "min_importance": 0.009398433579706728,
+        "max_importance": 0.020126302802642403
       },
       "feature_17": {
-        "mean_importance": 0.0443596874161216,
-        "std_importance": 0.002934232599130948,
-        "cv_coefficient": 0.06614637666382485,
-        "min_importance": 0.03989054442399139,
-        "max_importance": 0.047445102276589456
+        "mean_importance": 0.016060427597012705,
+        "std_importance": 0.004415279360548475,
+        "cv_coefficient": 0.2749166736929261,
+        "min_importance": 0.010430054045359604,
+        "max_importance": 0.020106302802642403
       },
       "feature_18": {
-        "mean_importance": 0.05330986174082386,
-        "std_importance": 0.002640983954160883,
-        "cv_coefficient": 0.04954025133373088,
-        "min_importance": 0.051820824338615123,
-        "max_importance": 0.05858816299735705
+        "mean_importance": 0.015437705015415993,
+        "std_importance": 0.0053034121576475525,
+        "cv_coefficient": 0.34353630400360474,
+        "min_importance": 0.008959914445857949,
+        "max_importance": 0.02027161116634881
       },
       "feature_19": {
-        "mean_importance": 0.04376869382695871,
-        "std_importance": 0.004560853416593166,
-        "cv_coefficient": 0.1042035529825114,
-        "min_importance": 0.03857759324277377,
-        "max_importance": 0.050003552381351096
+        "mean_importance": 0.016064427267014247,
+        "std_importance": 0.004401587676162244,
+        "cv_coefficient": 0.2739959274988043,
+        "min_importance": 0.010470009995430836,
+        "max_importance": 0.020126302802642403
       },
       "feature_20": {
-        "mean_importance": 0.04752156493730694,
-        "std_importance": 0.003364238881860604,
-        "cv_coefficient": 0.07079394121846573,
-        "min_importance": 0.04281390545624345,
-        "max_importance": 0.052060273991011714
+        "mean_importance": 0.015643088419612323,
+        "std_importance": 0.005045085394479052,
+        "cv_coefficient": 0.32251210418926163,
+        "min_importance": 0.009028621168671971,
+        "max_importance": 0.020231730765991638
       },
       "feature_21": {
-        "mean_importance": 0.04518589390010175,
-        "std_importance": 0.003330534628068746,
-        "cv_coefficient": 0.07370739700449981,
-        "min_importance": 0.040272387242109464,
-        "max_importance": 0.049795385418906636
+        "mean_importance": 0.01474622837527173,
+        "std_importance": 0.006147878497985329,
+        "cv_coefficient": 0.4169119248555547,
+        "min_importance": 0.007074434206913349,
+        "max_importance": 0.02027160651637209
       },
       "feature_22": {
-        "mean_importance": 0.056618550214934026,
-        "std_importance": 0.0036380887874642694,
-        "cv_coefficient": 0.06425612749227644,
-        "min_importance": 0.052709548721216117,
-        "max_importance": 0.06277120127443492
+        "mean_importance": 0.01604846057692738,
+        "std_importance": 0.0044122138867695206,
+        "cv_coefficient": 0.27493066005469863,
+        "min_importance": 0.010450207645011757,
+        "max_importance": 0.020106302802642403
       },
       "feature_23": {
-        "mean_importance": 0.050693041271911654,
-        "std_importance": 0.0038016662327245575,
-        "cv_coefficient": 0.07499384787023275,
-        "min_importance": 0.04482563308393615,
-        "max_importance": 0.055980477672246155
+        "mean_importance": 0.01636939552782174,
+        "std_importance": 0.005158321127042654,
+        "cv_coefficient": 0.31511982753202394,
+        "min_importance": 0.010051587153664521,
+        "max_importance": 0.025360338727476627
+      },
+      "feature_24": {
+        "mean_importance": 0.023416600350997664,
+        "std_importance": 0.011951744894472144,
+        "cv_coefficient": 0.5103962430192526,
+        "min_importance": 0.008948420158157996,
+        "max_importance": 0.04069314688921998
+      },
+      "feature_25": {
+        "mean_importance": 0.024813657881804903,
+        "std_importance": 0.01977660095540922,
+        "cv_coefficient": 0.797004656464226,
+        "min_importance": 0.007205169220738292,
+        "max_importance": 0.05407350541289427
+      },
+      "feature_26": {
+        "mean_importance": 0.03631857596274892,
+        "std_importance": 0.022863278415749567,
+        "cv_coefficient": 0.6295202316370513,
+        "min_importance": 0.006495992146766521,
+        "max_importance": 0.05795282599935815
+      },
+      "feature_27": {
+        "mean_importance": 0.03384949058009209,
+        "std_importance": 0.004894840910671585,
+        "cv_coefficient": 0.14460604317306286,
+        "min_importance": 0.025724527187568735,
+        "max_importance": 0.040428705666929424
+      },
+      "feature_28": {
+        "mean_importance": 0.021333154139400935,
+        "std_importance": 0.012378805372531153,
+        "cv_coefficient": 0.5802613731479198,
+        "min_importance": 0.003087063367995853,
+        "max_importance": 0.03875305069383616
+      },
+      "feature_29": {
+        "mean_importance": 0.0351574383930673,
+        "std_importance": 0.008586925802606,
+        "cv_coefficient": 0.24424207708702259,
+        "min_importance": 0.024246316801342305,
+        "max_importance": 0.047316846103409936
+      },
+      "feature_30": {
+        "mean_importance": 0.02462118693346289,
+        "std_importance": 0.004717955680684718,
+        "cv_coefficient": 0.19162177982208978,
+        "min_importance": 0.017487915990896028,
+        "max_importance": 0.03136990871940319
+      },
+      "feature_31": {
+        "mean_importance": 0.016060417977034447,
+        "std_importance": 0.004406027322528286,
+        "cv_coefficient": 0.27434076132978585,
+        "min_importance": 0.010470117195172662,
+        "max_importance": 0.020086302802642404
+      },
+      "feature_32": {
+        "mean_importance": 0.015113618510228239,
+        "std_importance": 0.0057007822805543295,
+        "cv_coefficient": 0.377195060135783,
+        "min_importance": 0.007912288439028364,
+        "max_importance": 0.020251679366116594
+      },
+      "feature_33": {
+        "mean_importance": 0.01607241143702681,
+        "std_importance": 0.004407222395229928,
+        "cv_coefficient": 0.27421039991894136,
+        "min_importance": 0.010489918645590018,
+        "max_importance": 0.020126302802642403
+      },
+      "feature_34": {
+        "mean_importance": 0.015565142813854072,
+        "std_importance": 0.005156554092577376,
+        "cv_coefficient": 0.33128857994536504,
+        "min_importance": 0.009222647030615093,
+        "max_importance": 0.02025158251630897
+      },
+      "feature_35": {
+        "mean_importance": 0.016037867311446234,
+        "std_importance": 0.004499943961900047,
+        "cv_coefficient": 0.28058243945129724,
+        "min_importance": 0.010350423294492322,
+        "max_importance": 0.020171745215899883
+      },
+      "feature_36": {
+        "mean_importance": 0.016075233671848536,
+        "std_importance": 0.004526738641810884,
+        "cv_coefficient": 0.2815970645315437,
+        "min_importance": 0.010398259693823278,
+        "max_importance": 0.020231740615925108
+      },
+      "feature_37": {
+        "mean_importance": 0.016032505886796434,
+        "std_importance": 0.004439221753790682,
+        "cv_coefficient": 0.2768888255801433,
+        "min_importance": 0.010390220594939723,
+        "max_importance": 0.020106302802642403
+      },
+      "feature_38": {
+        "mean_importance": 0.01605006872183859,
+        "std_importance": 0.004510746886582714,
+        "cv_coefficient": 0.28104221462559387,
+        "min_importance": 0.010290584544090391,
+        "max_importance": 0.020191787815836904
+      },
+      "feature_39": {
+        "mean_importance": 0.010802538678434965,
+        "std_importance": 0.006576728936224833,
+        "cv_coefficient": 0.608813267984181,
+        "min_importance": 0.0032935254615674868,
+        "max_importance": 0.02069336170478687
       }
     },
     "overall_stability": {
-      "mean_cv_coefficient": 0.07181768166041873,
-      "stable_features": 24,
-      "unstable_features": 0
+      "mean_cv_coefficient": 0.3228482473943012,
+      "stable_features": 35,
+      "unstable_features": 5
     }
   },
-  "timestamp": "2026-03-02T20:06:50.999990",
+  "timestamp": "2026-10-03T10:09:15.793025",
   "prediction_summary": {
-    "total_predictions": 5736,
-    "overall_accuracy": 0.6607353222616795
+    "total_predictions": 1968,
+    "overall_accuracy": 0.5528719598041876
   }
 }
