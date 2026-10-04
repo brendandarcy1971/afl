@@ -123,8 +123,14 @@ def get_soup(url: str) -> BeautifulSoup:
     return BeautifulSoup(resp.text, "html.parser")
 
 
-def normalise_team(name: str) -> str:
+def normalise_team(name: str | None) -> str:
+    if name is None:
+        return ""
+    if not isinstance(name, str):
+        name = str(name)
     name = name.strip()
+    if not name:
+        return ""
     return FW_TEAM_MAP.get(name, name)
 
 
@@ -777,9 +783,13 @@ def backfill_season(year_from: int, year_to: int, players_dir: Path) -> None:
     if year_from not in FW_SEASON_ANCHORS:
         print(f"ERROR: No FW anchor known for year {year_from}. Add to FW_SEASON_ANCHORS.")
         return
-    if (year_to + 1) not in FW_SEASON_ANCHORS:
-        print(f"ERROR: No FW anchor known for year {year_to + 1} (needed as stop point).")
-        return
+
+    next_year_anchor = FW_SEASON_ANCHORS.get(year_to + 1)
+    if next_year_anchor is None:
+        # Latest-season backfills do not have a future anchor yet. Use a generous
+        # fallback window and let the script stop naturally on the first 404 page.
+        next_year_anchor = FW_SEASON_ANCHORS[year_to] + 1500
+        print(f"Warning: no FW anchor known for year {year_to + 1}; using fallback stop point {next_year_anchor}.")
 
     mdf = pd.read_parquet(mdf_path)
     games = mdf[
@@ -789,17 +799,24 @@ def backfill_season(year_from: int, year_to: int, players_dir: Path) -> None:
     # Build lookup: (team_a_norm, team_b_norm, date) -> game row
     game_lookup = {}
     for _, g in games.iterrows():
+        team_1 = g["team_1_team_name"]
+        team_2 = g["team_2_team_name"]
+        if pd.isna(team_1) or pd.isna(team_2):
+            continue
+        if str(team_1).strip() == "" or str(team_2).strip() == "":
+            continue
+
         d = g["date"]
         if hasattr(d, "date"):
             d = d.date()
-        key = (normalise_team(g["team_1_team_name"]), normalise_team(g["team_2_team_name"]), d)
+        key = (normalise_team(team_1), normalise_team(team_2), d)
         game_lookup[key] = g
         # Also add reversed key so team order doesn't matter
-        key_rev = (normalise_team(g["team_2_team_name"]), normalise_team(g["team_1_team_name"]), d)
+        key_rev = (normalise_team(team_2), normalise_team(team_1), d)
         game_lookup[key_rev] = g
 
     fw_mid_start = FW_SEASON_ANCHORS[year_from]
-    fw_mid_end = FW_SEASON_ANCHORS[year_to + 1]
+    fw_mid_end = next_year_anchor
     total_fw = fw_mid_end - fw_mid_start
     total_games = len(games)
 

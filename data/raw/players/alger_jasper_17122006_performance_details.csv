@@ -1,14 +1,13 @@
-team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
-Richmond,2025,1↑,Western Bulldogs,16,L,29.0,,,3,3,,,,1.0,,,,,,,,2.0,1,,,,,,37.0,,,,,,,,
-Richmond,2025,2,Adelaide,17,L,29.0,7.0,4.0,4,11,2.0,,,2.0,,3.0,,2.0,2.0,1.0,,5.0,6,,1.0,,,1.0,81.0,,,,,,,,
-Richmond,2025,3,Geelong,18,L,29.0,2.0,,1,3,,,,,,,,1.0,,,,1.0,3,,,1.0,,,59.0,,,,,,,,
-Richmond,2025,4↑,Collingwood,21,L,29.0,2.0,1.0,1,3,,1.0,,,,1.0,,,,,,,3,,1.0,,,,11.0,,,,,,,,
-Richmond,2026,5,Fremantle,4,L,29.0,1.0,1.0,2,3,,1.0,,,,,1.0,1.0,,1.0,,2.0,1,,1.0,2.0,,,31.0,,,,,,,,
-Richmond,2026,6,Essendon,12,W,29.0,4.0,2.0,6,10,,1.0,,4.0,,1.0,,3.0,2.0,1.0,,6.0,3,1.0,1.0,1.0,,1.0,72.0,,,,,,,,
-Richmond,2026,7,Sydney,13,L,29.0,5.0,4.0,1,6,3.0,,,4.0,,2.0,,2.0,,2.0,,3.0,4,1.0,2.0,1.0,,,71.0,,,,,,,,
-Richmond,2026,8,Brisbane Lions,15,L,29.0,8.0,6.0,2,10,4.0,1.0,,1.0,,,,1.0,,,,4.0,6,2.0,5.0,1.0,,,75.0,,,,,,,,
-Richmond,2026,9,North Melbourne,16,L,29.0,6.0,3.0,3,9,1.0,2.0,,,,1.0,,2.0,2.0,2.0,,3.0,7,,2.0,,,,75.0,,,,,,,,
-Richmond,2026,10,Collingwood,17,L,29.0,5.0,4.0,4,9,2.0,,,,,1.0,,,1.0,,,3.0,6,,2.0,2.0,,,71.0,,,,,,,,
-Richmond,2026,11,Carlton,18,L,29.0,2.0,,7,9,1.0,,,3.0,,1.0,,4.0,2.0,1.0,,4.0,6,,,,,,78.0,,,,,,,,
-Richmond,2026,8,Essendon,11,W,,4.0,2.0,6,10,0.0,1.0,0.0,4.0,0.0,1.0,0.0,3.0,2.0,1.0,0.0,6.0,3,1.0,1.0,1.0,0.0,1.0,72.0,6.0,60.0,2.0,147.0,5.0,3.0,1.0,50.0
-Richmond,2026,9,Brisbane Lions,14,L,,8.0,6.0,2,10,4.0,1.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,4.0,6,2.0,5.0,1.0,0.0,0.0,75.0,7.0,70.0,7.0,185.0,2.0,0.0,1.0,81.0
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played
+Richmond,2025,1↑,Western Bulldogs,16,L,29,,,3,3,,,,1,,,,,,,,2,1,,,,,,37
+Richmond,2025,2,Adelaide,17,L,29,7,4,4,11,2,,,2,,3,,2,2,1,,5,6,,1,,,1,81
+Richmond,2025,3,Geelong,18,L,29,2,,1,3,,,,,,,,1,,,,1,3,,,1,,,59
+Richmond,2025,4↑,Collingwood,21,L,29,2,1,1,3,,1,,,,1,,,,,,,3,,1,,,,11
+Richmond,2026,5,Fremantle,4,L,29,1,1,2,3,,1,,,,,1,1,,1,,2,1,,1,2,,,31
+Richmond,2026,6,Essendon,12,W,29,4,2,6,10,,1,,4,,1,,3,2,1,,6,3,1,1,1,,1,72
+Richmond,2026,7,Sydney,13,L,29,5,4,1,6,3,,,4,,2,,2,,2,,3,4,1,2,1,,,71
+Richmond,2026,8,Brisbane Lions,15,L,29,8,6,2,10,4,1,,1,,,,1,,,,4,6,2,5,1,,,75
+Richmond,2026,9,North Melbourne,16,L,29,6,3,3,9,1,2,,,,1,,2,2,2,,3,7,,2,,,,75
+Richmond,2026,10,Collingwood,17,L,29,5,4,4,9,2,,,,,1,,,1,,,3,6,,2,2,,,71
+Richmond,2026,11,Carlton,18,L,29,2,,7,9,1,,,3,,1,,4,2,1,,4,6,,,,,,78
+Richmond,2026,12,Melbourne,19,L,29,2,1,7,9,2,,,,,,2,1,,1,,5,4,,1,3,,2,76

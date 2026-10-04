@@ -1,57 +1,57 @@
-team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
-Greater Western Sydney,2022,1,West Coast,10,W,10.0,9,5.0,4.0,13,1.0,,,1.0,,,1.0,3.0,1.0,1.0,,4.0,9,,1.0,1.0,,,87.0,,,,,,,,
-Greater Western Sydney,2022,2,Brisbane Lions,11,L,10.0,10,4.0,2.0,12,,,,5.0,3.0,1.0,,2.0,1.0,1.0,,3.0,10,,,3.0,,,74.0,,,,,,,,
-Greater Western Sydney,2022,3,North Melbourne,13,W,10.0,10,7.0,2.0,12,,,,4.0,,4.0,,3.0,1.0,,,3.0,9,,1.0,1.0,,1.0,74.0,,,,,,,,
-Greater Western Sydney,2022,4,Western Bulldogs,14,L,10.0,10,4.0,4.0,14,,,,4.0,1.0,6.0,,1.0,1.0,,,3.0,11,,,1.0,,1.0,76.0,,,,,,,,
-Greater Western Sydney,2022,5,Collingwood,15,L,10.0,9,3.0,5.0,14,,,,5.0,,2.0,1.0,1.0,4.0,1.0,,6.0,9,,,1.0,,,81.0,,,,,,,,
-Greater Western Sydney,2022,6,Hawthorn,16,W,10.0,12,1.0,3.0,15,2.0,,,3.0,2.0,1.0,2.0,4.0,1.0,1.0,,9.0,4,,,2.0,,,73.0,,,,,,,,
-Greater Western Sydney,2022,7,Port Adelaide,17,L,10.0,6,2.0,1.0,7,,,,2.0,3.0,2.0,,,,,,,6,,,2.0,,,73.0,,,,,,,,
-Greater Western Sydney,2022,8,Brisbane Lions,18,L,10.0,7,4.0,8.0,15,,,,2.0,2.0,2.0,2.0,2.0,1.0,2.0,,9.0,7,,,3.0,,,82.0,,,,,,,,
-Greater Western Sydney,2022,9,Carlton,19,L,10.0,6,5.0,2.0,8,1.0,,,6.0,,2.0,,4.0,,1.0,,5.0,5,1.0,,2.0,,,80.0,,,,,,,,
-Greater Western Sydney,2022,10,Sydney,20,L,10.0,8,1.0,2.0,10,,,,3.0,,,2.0,1.0,1.0,,,6.0,4,,,1.0,,,79.0,,,,,,,,
-Greater Western Sydney,2023,11,Adelaide,1,W,10.0,5,3.0,7.0,12,,,,2.0,3.0,2.0,,1.0,1.0,1.0,,2.0,12,,,,,,88.0,,,,,,,,
-Greater Western Sydney,2023,12↓,West Coast,2,L,10.0,1,,2.0,3,,,,1.0,1.0,,1.0,1.0,,,,,3,,,1.0,,,29.0,,,,,,,,
-Greater Western Sydney,2023,13,Adelaide,18,W,10.0,5,3.0,4.0,9,,,,5.0,,2.0,2.0,4.0,1.0,2.0,,4.0,5,1.0,,,,,86.0,,,,,,,,
-Greater Western Sydney,2023,14↑,Port Adelaide,22,L,10.0,2,1.0,,2,,,,1.0,,,,,,,,,2,,,,,,26.0,,,,,,,,
-Greater Western Sydney,2024,15,Collingwood,1,W,10.0,6,2.0,5.0,11,,1.0,,2.0,1.0,3.0,3.0,2.0,,,,4.0,7,,,1.0,,1.0,78.0,,,,,,,,
-Greater Western Sydney,2024,16,North Melbourne,2,W,10.0,10,5.0,4.0,14,,1.0,,,2.0,2.0,,3.0,,,,3.0,11,,1.0,1.0,,,77.0,,,,,,,,
-Greater Western Sydney,2024,17,West Coast,3,W,10.0,9,5.0,9.0,18,,,,2.0,3.0,1.0,1.0,1.0,1.0,1.0,,4.0,14,,,1.0,1.0,,89.0,,,,,,,,
-Greater Western Sydney,2024,18,Gold Coast,5,W,10.0,9,5.0,6.0,15,,,,3.0,,4.0,1.0,3.0,1.0,,,2.0,13,,,1.0,,1.0,80.0,,,,,,,,
-Greater Western Sydney,2024,19,St Kilda,6,W,10.0,10,3.0,10.0,20,,,,,3.0,2.0,,1.0,1.0,,,6.0,14,,,,,,76.0,,,,,,,,
-Greater Western Sydney,2024,20,Carlton,7,L,10.0,11,6.0,2.0,13,,,,1.0,,2.0,,3.0,,1.0,,3.0,10,,,1.0,,1.0,87.0,,,,,,,,
-Greater Western Sydney,2024,21,Brisbane Lions,8,W,10.0,6,5.0,6.0,12,,,,,2.0,2.0,,1.0,,,,3.0,10,,,3.0,,,95.0,,,,,,,,
-Greater Western Sydney,2024,22,Sydney,9,L,10.0,10,2.0,4.0,14,,,,3.0,1.0,2.0,1.0,4.0,,1.0,,8.0,9,,,2.0,,,82.0,,,,,,,,
-Greater Western Sydney,2024,23,Western Bulldogs,11,L,10.0,7,,3.0,10,,,,4.0,2.0,1.0,,1.0,1.0,1.0,,5.0,6,,,1.0,,,84.0,,,,,,,,
-Greater Western Sydney,2024,24,Geelong,12,W,10.0,6,2.0,5.0,11,,,,3.0,,5.0,3.0,2.0,3.0,,,4.0,8,,,1.0,,,83.0,,,,,,,,
-Greater Western Sydney,2024,25,Hawthorn,14,L,10.0,10,3.0,5.0,15,,,,3.0,3.0,3.0,,4.0,2.0,,,5.0,10,,,,,,75.0,,,,,,,,
-Greater Western Sydney,2025,26↑,Collingwood,1,W,10.0,9,,7.0,16,,,,1.0,1.0,4.0,3.0,3.0,1.0,,,9.0,7,,,2.0,,,61.0,,,,,,,,
-Greater Western Sydney,2025,27,Melbourne,2,W,10.0,9,1.0,7.0,16,1.0,1.0,,4.0,1.0,1.0,3.0,4.0,2.0,2.0,,5.0,11,,,2.0,,,81.0,,,,,,,,
-Greater Western Sydney,2025,28↑,Hawthorn,4,L,10.0,4,1.0,1.0,5,,,,1.0,3.0,,1.0,1.0,,,,2.0,2,,,1.0,,,22.0,,,,,,,,
-Greater Western Sydney,2025,29,West Coast,5,W,10.0,8,3.0,9.0,17,,,,1.0,3.0,1.0,1.0,2.0,,1.0,,2.0,15,,,1.0,,,82.0,,,,,,,,
-Greater Western Sydney,2025,30,St Kilda,6,W,10.0,14,6.0,6.0,20,1.0,,,5.0,6.0,4.0,1.0,3.0,2.0,1.0,,6.0,14,,1.0,,,,80.0,,,,,,,,
-Greater Western Sydney,2025,31,Adelaide,7,L,10.0,10,3.0,8.0,18,,,,3.0,5.0,,,3.0,4.0,,,9.0,11,,,3.0,,,84.0,,,,,,,,
-Greater Western Sydney,2025,32,Western Bulldogs,8,L,10.0,10,4.0,10.0,20,,,,1.0,2.0,,1.0,1.0,,1.0,,7.0,12,,,1.0,,,73.0,,,,,,,,
-Greater Western Sydney,2025,33,Sydney,9,L,10.0,11,5.0,6.0,17,1.0,,,2.0,1.0,2.0,2.0,2.0,3.0,,,8.0,9,,,,,,86.0,,,,,,,,
-Greater Western Sydney,2025,34,Geelong,10,W,10.0,3,,6.0,9,,,,3.0,2.0,1.0,,1.0,,,,4.0,5,,,2.0,,,79.0,,,,,,,,
-Greater Western Sydney,2025,35,Fremantle,11,L,10.0,8,1.0,4.0,12,,,,6.0,5.0,1.0,,,1.0,,,2.0,8,,,1.0,,,83.0,,,,,,,,
-Greater Western Sydney,2025,36,Carlton,12,W,10.0,9,4.0,2.0,11,,,,2.0,4.0,2.0,,2.0,,2.0,,,11,,,1.0,,,78.0,,,,,,,,
-Greater Western Sydney,2025,37,Port Adelaide,14,L,10.0,10,2.0,4.0,14,,,,3.0,1.0,2.0,2.0,3.0,,,,6.0,8,,,1.0,,,80.0,,,,,,,,
-Greater Western Sydney,2025,38↑,Gold Coast,24,W,10.0,1,,,1,,,,,,1.0,,,,,,,1,,,,,,9.0,,,,,,,,
-Greater Western Sydney,2025,39↑,St Kilda,25,W,10.0,6,4.0,5.0,11,,,,1.0,1.0,,2.0,,1.0,,,2.0,10,,,2.0,,1.0,50.0,,,,,,,,
-Port Adelaide,2026,5,North Melbourne,1,L,,8,4.0,5.0,13,0.0,0.0,0.0,1.0,2.0,1.0,3.0,4.0,1.0,2.0,0.0,6.0,8,0.0,0.0,0.0,0.0,0.0,83.0,8.0,61.5,3.0,252.0,4.0,3.0,0.0,41.0
-Port Adelaide,2026,6,Essendon,2,W,,12,8.0,6.0,18,0.0,0.0,0.0,0.0,2.0,4.0,0.0,2.0,0.0,1.0,0.0,2.0,15,0.0,0.0,0.0,0.0,1.0,73.0,14.0,77.8,3.0,274.0,3.0,3.0,0.0,47.0
-Port Adelaide,2026,7,West Coast,3,L,,9,4.0,6.0,15,0.0,1.0,0.0,4.0,1.0,2.0,1.0,4.0,0.0,1.0,0.0,4.0,10,0.0,1.0,0.0,0.0,0.0,81.0,8.0,53.3,5.0,259.0,2.0,2.0,0.0,53.0
-Port Adelaide,2026,4,Richmond,4,W,,10,1.0,3.0,13,1.0,1.0,0.0,2.0,1.0,5.0,0.0,1.0,1.0,1.0,0.0,4.0,9,0.0,0.0,0.0,0.0,0.0,77.0,11.0,84.6,4.0,342.0,1.0,4.0,0.0,76.0
-Port Adelaide,2026,5,St Kilda,5,L,,6,2.0,3.0,9,0.0,0.0,0.0,7.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,8,0.0,1.0,1.0,0.0,0.0,80.0,4.0,44.4,1.0,237.0,4.0,1.0,3.0,38.0
-Port Adelaide,2026,6,Hawthorn,6,L,,9,6.0,2.0,11,0.0,0.0,0.0,3.0,1.0,3.0,0.0,0.0,1.0,0.0,0.0,1.0,10,0.0,0.0,1.0,0.0,1.0,62.0,9.0,81.8,2.0,288.0,1.0,0.0,1.0,61.0
-Port Adelaide,2026,7,Geelong,7,W,,8,2.0,4.0,12,0.0,0.0,0.0,4.0,0.0,2.0,0.0,4.0,0.0,2.0,0.0,1.0,10,0.0,0.0,1.0,0.0,0.0,91.0,10.0,83.3,1.0,215.0,2.0,2.0,0.0,34.0
-Port Adelaide,2026,9,Adelaide,8,L,,15,5.0,2.0,17,0.0,2.0,0.0,2.0,1.0,6.0,2.0,3.0,0.0,0.0,0.0,3.0,13,0.0,0.0,0.0,0.0,1.0,86.0,12.0,70.6,6.0,528.0,6.0,1.0,0.0,71.0
-Port Adelaide,2026,9,Western Bulldogs,9,L,,12,4.0,3.0,15,0.0,1.0,0.0,1.0,3.0,2.0,1.0,3.0,1.0,0.0,0.0,3.0,12,0.0,1.0,0.0,0.0,0.0,64.0,9.0,60.0,3.0,274.0,4.0,2.0,0.0,42.0
-Port Adelaide,2026,10,Carlton,11,L,,6,3.0,5.0,11,0.0,0.0,0.0,2.0,3.0,0.0,0.0,6.0,1.0,2.0,0.0,3.0,7,0.0,0.0,0.0,0.0,0.0,76.0,7.0,63.6,1.0,246.0,6.0,3.0,0.0,24.0
-Port Adelaide,2026,11,West Coast,13,W,,9,3.0,3.0,12,0.0,0.0,0.0,2.0,4.0,2.0,1.0,2.0,0.0,1.0,0.0,4.0,7,0.0,1.0,1.0,0.0,0.0,79.0,9.0,75.0,2.0,332.0,2.0,4.0,0.0,66.0
-Port Adelaide,2026,12,Adelaide,16,W,,6,1.0,3.0,9,0.0,0.0,0.0,2.0,2.0,1.0,2.0,4.0,0.0,2.0,0.0,3.0,5,0.0,0.0,3.0,0.0,0.0,79.0,5.0,55.6,1.0,176.0,2.0,2.0,1.0,31.0
-Port Adelaide,2026,13,St Kilda,18,L,,5,1.0,1.0,6,0.0,0.0,0.0,3.0,1.0,2.0,1.0,1.0,1.0,0.0,0.0,2.0,4,0.0,0.0,1.0,0.0,0.0,66.0,5.0,83.3,1.0,136.0,2.0,0.0,0.0,34.0
-Port Adelaide,2026,14,Fremantle,19,L,,7,2.0,2.0,9,0.0,0.0,0.0,1.0,2.0,1.0,0.0,2.0,0.0,0.0,0.0,0.0,9,0.0,0.0,0.0,0.0,0.0,49.0,6.0,66.7,1.0,212.0,3.0,0.0,0.0,24.0
-Port Adelaide,2026,15,Sydney,22,L,,11,6.0,6.0,17,0.0,0.0,0.0,0.0,1.0,4.0,0.0,2.0,0.0,0.0,0.0,2.0,15,1.0,0.0,1.0,0.0,2.0,77.0,12.0,70.6,7.0,387.0,4.0,1.0,0.0,56.0
-Port Adelaide,2026,16,Melbourne,23,L,,12,4.0,4.0,16,0.0,0.0,0.0,3.0,4.0,2.0,2.0,4.0,0.0,0.0,0.0,5.0,10,0.0,0.0,0.0,0.0,0.0,76.0,9.0,56.2,0.0,322.0,8.0,3.0,0.0,44.0
-Port Adelaide,2026,17,Essendon,24,W,,13,0.0,2.0,15,0.0,0.0,0.0,0.0,5.0,2.0,3.0,0.0,2.0,0.0,0.0,7.0,7,0.0,0.0,1.0,0.0,1.0,84.0,11.0,73.3,5.0,448.0,3.0,2.0,0.0,59.0
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played
+Greater Western Sydney,2022,1,West Coast,10,W,10,9,5,4,13,1,,,1,,,1,3,1,1,,4,9,,1,1,,,87
+Greater Western Sydney,2022,2,Brisbane Lions,11,L,10,10,4,2,12,,,,5,3,1,,2,1,1,,3,10,,,3,,,74
+Greater Western Sydney,2022,3,North Melbourne,13,W,10,10,7,2,12,,,,4,,4,,3,1,,,3,9,,1,1,,1,74
+Greater Western Sydney,2022,4,Western Bulldogs,14,L,10,10,4,4,14,,,,4,1,6,,1,1,,,3,11,,,1,,1,76
+Greater Western Sydney,2022,5,Collingwood,15,L,10,9,3,5,14,,,,5,,2,1,1,4,1,,6,9,,,1,,,81
+Greater Western Sydney,2022,6,Hawthorn,16,W,10,12,1,3,15,2,,,3,2,1,2,4,1,1,,9,4,,,2,,,73
+Greater Western Sydney,2022,7,Port Adelaide,17,L,10,6,2,1,7,,,,2,3,2,,,,,,,6,,,2,,,73
+Greater Western Sydney,2022,8,Brisbane Lions,18,L,10,7,4,8,15,,,,2,2,2,2,2,1,2,,9,7,,,3,,,82
+Greater Western Sydney,2022,9,Carlton,19,L,10,6,5,2,8,1,,,6,,2,,4,,1,,5,5,1,,2,,,80
+Greater Western Sydney,2022,10,Sydney,20,L,10,8,1,2,10,,,,3,,,2,1,1,,,6,4,,,1,,,79
+Greater Western Sydney,2023,11,Adelaide,1,W,10,5,3,7,12,,,,2,3,2,,1,1,1,,2,12,,,,,,88
+Greater Western Sydney,2023,12↓,West Coast,2,L,10,1,,2,3,,,,1,1,,1,1,,,,,3,,,1,,,29
+Greater Western Sydney,2023,13,Adelaide,18,W,10,5,3,4,9,,,,5,,2,2,4,1,2,,4,5,1,,,,,86
+Greater Western Sydney,2023,14↑,Port Adelaide,22,L,10,2,1,,2,,,,1,,,,,,,,,2,,,,,,26
+Greater Western Sydney,2024,15,Collingwood,1,W,10,6,2,5,11,,1,,2,1,3,3,2,,,,4,7,,,1,,1,78
+Greater Western Sydney,2024,16,North Melbourne,2,W,10,10,5,4,14,,1,,,2,2,,3,,,,3,11,,1,1,,,77
+Greater Western Sydney,2024,17,West Coast,3,W,10,9,5,9,18,,,,2,3,1,1,1,1,1,,4,14,,,1,1,,89
+Greater Western Sydney,2024,18,Gold Coast,5,W,10,9,5,6,15,,,,3,,4,1,3,1,,,2,13,,,1,,1,80
+Greater Western Sydney,2024,19,St Kilda,6,W,10,10,3,10,20,,,,,3,2,,1,1,,,6,14,,,,,,76
+Greater Western Sydney,2024,20,Carlton,7,L,10,11,6,2,13,,,,1,,2,,3,,1,,3,10,,,1,,1,87
+Greater Western Sydney,2024,21,Brisbane Lions,8,W,10,6,5,6,12,,,,,2,2,,1,,,,3,10,,,3,,,95
+Greater Western Sydney,2024,22,Sydney,9,L,10,10,2,4,14,,,,3,1,2,1,4,,1,,8,9,,,2,,,82
+Greater Western Sydney,2024,23,Western Bulldogs,11,L,10,7,,3,10,,,,4,2,1,,1,1,1,,5,6,,,1,,,84
+Greater Western Sydney,2024,24,Geelong,12,W,10,6,2,5,11,,,,3,,5,3,2,3,,,4,8,,,1,,,83
+Greater Western Sydney,2024,25,Hawthorn,14,L,10,10,3,5,15,,,,3,3,3,,4,2,,,5,10,,,,,,75
+Greater Western Sydney,2025,26↑,Collingwood,1,W,10,9,,7,16,,,,1,1,4,3,3,1,,,9,7,,,2,,,61
+Greater Western Sydney,2025,27,Melbourne,2,W,10,9,1,7,16,1,1,,4,1,1,3,4,2,2,,5,11,,,2,,,81
+Greater Western Sydney,2025,28↑,Hawthorn,4,L,10,4,1,1,5,,,,1,3,,1,1,,,,2,2,,,1,,,22
+Greater Western Sydney,2025,29,West Coast,5,W,10,8,3,9,17,,,,1,3,1,1,2,,1,,2,15,,,1,,,82
+Greater Western Sydney,2025,30,St Kilda,6,W,10,14,6,6,20,1,,,5,6,4,1,3,2,1,,6,14,,1,,,,80
+Greater Western Sydney,2025,31,Adelaide,7,L,10,10,3,8,18,,,,3,5,,,3,4,,,9,11,,,3,,,84
+Greater Western Sydney,2025,32,Western Bulldogs,8,L,10,10,4,10,20,,,,1,2,,1,1,,1,,7,12,,,1,,,73
+Greater Western Sydney,2025,33,Sydney,9,L,10,11,5,6,17,1,,,2,1,2,2,2,3,,,8,9,,,,,,86
+Greater Western Sydney,2025,34,Geelong,10,W,10,3,,6,9,,,,3,2,1,,1,,,,4,5,,,2,,,79
+Greater Western Sydney,2025,35,Fremantle,11,L,10,8,1,4,12,,,,6,5,1,,,1,,,2,8,,,1,,,83
+Greater Western Sydney,2025,36,Carlton,12,W,10,9,4,2,11,,,,2,4,2,,2,,2,,,11,,,1,,,78
+Greater Western Sydney,2025,37,Port Adelaide,14,L,10,10,2,4,14,,,,3,1,2,2,3,,,,6,8,,,1,,,80
+Greater Western Sydney,2025,38↑,Gold Coast,24,W,10,1,,,1,,,,,,1,,,,,,,1,,,,,,9
+Greater Western Sydney,2025,39↑,St Kilda,25,W,10,6,4,5,11,,,,1,1,,2,,1,,,2,10,,,2,,1,50
+Port Adelaide,2026,40,North Melbourne,2,L,15,8,4,5,13,,,,1,2,1,3,4,1,2,,6,8,,,,,,83
+Port Adelaide,2026,41,Essendon,3,W,15,12,8,6,18,,,,,2,4,,2,,1,,2,15,,,,,1,73
+Port Adelaide,2026,42,West Coast,4,L,15,9,4,6,15,,1,,4,1,2,1,4,,1,,4,10,,1,,,,81
+Port Adelaide,2026,43,Richmond,5,W,15,10,1,3,13,1,1,,2,1,5,,1,1,1,,4,9,,,,,,77
+Port Adelaide,2026,44,St Kilda,6,L,15,6,2,3,9,,,,7,,1,,1,,,,,8,,1,1,,,80
+Port Adelaide,2026,45,Hawthorn,7,L,15,9,6,2,11,,,,3,1,3,,,1,,,1,10,,,1,,1,62
+Port Adelaide,2026,46,Geelong,8,W,15,8,2,4,12,,,,4,,2,,4,,2,,1,10,,,1,,,91
+Port Adelaide,2026,47,Adelaide,9,L,15,15,5,2,17,,2,,2,1,6,2,3,,,,3,13,,,,,1,86
+Port Adelaide,2026,48,Western Bulldogs,10,L,15,12,4,3,15,,1,,1,3,2,1,3,1,,,3,12,,1,,,,64
+Port Adelaide,2026,49,Carlton,12,L,15,6,3,5,11,,,,2,3,,,6,1,2,,3,7,,,,,,76
+Port Adelaide,2026,50,West Coast,14,W,15,9,3,3,12,,,,2,4,2,1,2,,1,,4,7,,1,1,,,79
+Port Adelaide,2026,51,Adelaide,17,W,15,6,1,3,9,,,,2,2,1,2,4,,2,,3,5,,,3,,,79
+Port Adelaide,2026,52,St Kilda,19,L,15,5,1,1,6,,,,3,1,2,1,1,1,,,2,4,,,1,,,66
+Port Adelaide,2026,53,Fremantle,20,L,15,7,2,2,9,,,,1,2,1,,2,,,,,9,,,,,,49
+Port Adelaide,2026,54,Sydney,23,L,15,11,6,6,17,,,,,1,4,,2,,,,2,15,1,,1,,2,77
+Port Adelaide,2026,55,Melbourne,24,L,15,12,4,4,16,,,,3,4,2,2,4,,,,5,10,,,,,,76
+Port Adelaide,2026,56,Essendon,25,W,15,13,,2,15,,,,,5,2,3,,2,,,7,7,,,1,,1,84

@@ -1,0 +1,22 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played
+Richmond,2026,1,Carlton,2,L,24,13,7,6,19,,,,4,5,3,,3,2,,,5,13,,,1,1,,74
+Richmond,2026,2,Gold Coast,3,L,24,7,4,6,13,,,,2,2,1,,,,,,3,7,,,,,,73
+Richmond,2026,3,Fremantle,4,L,24,11,3,7,18,,,,3,2,1,1,2,,,,5,11,,,,1,,77
+Richmond,2026,4,Port Adelaide,5,L,24,11,5,8,19,,,,2,1,4,2,2,2,,,5,13,,,1,2,,70
+Richmond,2026,5,Greater Western Sydney,6,L,24,6,1,8,14,,,,5,1,1,,2,1,,,4,10,,,,1,,74
+Richmond,2026,6,North Melbourne,7,L,24,10,2,6,16,,,,2,3,2,,1,1,,,,14,,,,2,1,70
+Richmond,2026,7,Melbourne,8,L,24,9,2,12,21,,,,1,2,1,,2,,,,5,16,,,1,2,,81
+Richmond,2026,8,West Coast,9,W,24,6,2,3,9,,,,4,1,1,,3,1,1,,2,7,,,,1,,74
+Richmond,2026,9,St Kilda,11,L,24,8,5,9,17,,1,,5,1,4,,3,,,,,16,,,,1,1,82
+Richmond,2026,10,Essendon,12,W,24,9,3,4,13,,,,3,,3,1,5,1,2,,1,13,,,1,2,1,77
+Richmond,2026,11,Sydney,13,L,24,9,4,7,16,,,,,3,2,1,1,,,,3,14,,,1,1,,80
+Richmond,2026,12,Brisbane Lions,15,L,24,7,2,9,16,,,,3,,3,1,2,,,,4,9,,,,2,1,71
+Richmond,2026,13,North Melbourne,16,L,24,3,1,3,6,,,,2,,1,,,1,,,1,5,,,,1,,63
+Richmond,2026,14,Collingwood,17,L,24,8,3,5,13,1,1,,2,,2,,3,1,1,,1,12,,,,1,,83
+Richmond,2026,15,Melbourne,19,L,24,8,2,6,14,,1,,2,1,2,1,,2,,,4,9,,,1,1,,74
+Richmond,2026,16,Hawthorn,20,L,24,5,,10,15,,1,,2,1,3,1,1,1,1,,4,9,,,,,,82
+Richmond,2026,17,Western Bulldogs,21,L,24,7,3,4,11,,,,3,1,3,,2,2,,,2,9,,,,1,1,63
+Richmond,2026,18,West Coast,22,W,24,3,1,6,9,,,,3,,2,1,1,,1,,6,4,,,,,2,75
+Richmond,2026,19,Adelaide,23,L,24,8,1,3,11,,,,2,2,2,1,1,,,,3,7,,,2,,1,67
+Richmond,2026,20,St Kilda,24,L,24,3,4,8,11,1,,,4,,2,,2,,1,,5,6,,1,1,1,,72
+Richmond,2026,21,Geelong,25,L,24,8,1,7,15,,,,3,2,1,2,1,,,,5,9,,,1,1,,81

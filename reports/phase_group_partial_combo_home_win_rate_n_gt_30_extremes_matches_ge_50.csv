@@ -1,0 +1,50 @@
+k_groups,group_set,pattern,pattern_readable,matches,home_wins,home_win_rate_pct
+4,territory|chance|finish|context,AHAH,"territory=A, chance=H, finish=A, context=H",278,242,87.1
+4,contest|territory|finish|context,AAAH,"contest=A, territory=A, finish=A, context=H",191,166,86.9
+4,contest|chance|finish|context,AHAH,"contest=A, chance=H, finish=A, context=H",220,190,86.4
+4,contest|territory|finish|context,HAAH,"contest=H, territory=A, finish=A, context=H",97,82,84.5
+4,contest|territory|chance|finish,AAHA,"contest=A, territory=A, chance=H, finish=A",303,254,83.8
+4,contest|territory|chance|context,AAHH,"contest=A, territory=A, chance=H, context=H",208,173,83.2
+4,contest|territory|chance|context,HAHH,"contest=H, territory=A, chance=H, context=H",120,98,81.7
+4,contest|chance|finish|context,HHAH,"contest=H, chance=H, finish=A, context=H",129,104,80.6
+4,contest|territory|finish|context,AAAA,"contest=A, territory=A, finish=A, context=A",132,102,77.3
+4,contest|territory|chance|finish,HAHA,"contest=H, territory=A, chance=H, finish=A",291,217,74.6
+4,contest|chance|finish|context,AHAA,"contest=A, chance=H, finish=A, context=A",177,130,73.4
+4,territory|chance|finish|context,HHAH,"territory=H, chance=H, finish=A, context=H",71,52,73.2
+4,contest|territory|chance|context,AAHA,"contest=A, territory=A, chance=H, context=A",155,113,72.9
+4,territory|chance|finish|context,AHAA,"territory=A, chance=H, finish=A, context=A",316,229,72.5
+4,contest|territory|chance|finish,AHHA,"contest=A, territory=H, chance=H, finish=A",94,66,70.2
+4,contest|territory|chance|finish,HHAH,"contest=H, territory=H, chance=A, finish=H",397,112,28.2
+3,territory|finish|context,AAH,"territory=A, finish=A, context=H",288,248,86.1
+3,contest|finish|context,AAH,"contest=A, finish=A, context=H",231,198,85.7
+3,chance|finish|context,HAH,"chance=H, finish=A, context=H",349,294,84.2
+3,contest|chance|context,AHH,"contest=A, chance=H, context=H",251,209,83.3
+3,contest|territory|finish,AAA,"contest=A, territory=A, finish=A",323,268,83.0
+3,territory|chance|context,AHH,"territory=A, chance=H, context=H",328,271,82.6
+3,contest|territory|context,AAH,"contest=A, territory=A, context=H",227,187,82.4
+3,contest|chance|finish,AHA,"contest=A, chance=H, finish=A",397,320,80.6
+3,territory|chance|finish,AHA,"territory=A, chance=H, finish=A",594,471,79.3
+3,contest|territory|context,HAH,"contest=H, territory=A, context=H",130,103,79.2
+3,contest|finish|context,HAH,"contest=H, finish=A, context=H",133,105,78.9
+3,contest|territory|chance,AAH,"contest=A, territory=A, chance=H",363,286,78.8
+3,contest|chance|context,HHH,"contest=H, chance=H, context=H",167,129,77.2
+3,contest|territory|context,AHH,"contest=A, territory=H, context=H",56,43,76.8
+3,territory|chance|context,HHH,"territory=H, chance=H, context=H",90,67,74.4
+3,contest|territory|finish,HAA,"contest=H, territory=A, finish=A",311,230,74.0
+3,contest|territory|chance,AHH,"contest=A, territory=H, chance=H",125,91,72.8
+3,territory|finish|context,HAH,"territory=H, finish=A, context=H",76,55,72.4
+3,territory|finish|context,AAA,"territory=A, finish=A, context=A",346,250,72.3
+3,contest|finish|context,AAA,"contest=A, finish=A, context=A",204,146,71.6
+3,contest|chance|finish,HHA,"contest=H, chance=H, finish=A",463,329,71.1
+3,contest|chance|context,AHA,"contest=A, chance=H, context=A",237,168,70.9
+2,finish|context,AH,"finish=A, context=H",364,303,83.2
+2,contest|context,AH,"contest=A, context=H",283,230,81.3
+2,territory|context,AH,"territory=A, context=H",357,290,81.2
+2,chance|context,HH,"chance=H, context=H",418,338,80.9
+2,contest|finish,AA,"contest=A, finish=A",435,344,79.1
+2,territory|finish,AA,"territory=A, finish=A",634,498,78.5
+2,contest|chance,AH,"contest=A, chance=H",488,377,77.3
+2,contest|territory,AA,"contest=A, territory=A",429,327,76.2
+2,chance|finish,HA,"chance=H, finish=A",860,649,75.5
+2,contest|context,HH,"contest=H, context=H",185,137,74.1
+2,territory|chance,AH,"territory=A, chance=H",763,556,72.9

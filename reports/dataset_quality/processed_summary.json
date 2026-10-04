@@ -1,0 +1,1850 @@
+{
+  "project_root": "/workspace/afl",
+  "processed": {
+    "pldf_processed": {
+      "dataset": "pldf_processed",
+      "exists": true,
+      "rows": 154266,
+      "columns": 54,
+      "null_columns": 45,
+      "completeness": 74.97
+    },
+    "mdf_processed": {
+      "dataset": "mdf_processed",
+      "exists": true,
+      "rows": 2270,
+      "columns": 29,
+      "null_columns": 19,
+      "completeness": 97.63
+    },
+    "ydf": {
+      "dataset": "ydf",
+      "exists": true,
+      "rows": 2270,
+      "columns": 6,
+      "null_columns": 4,
+      "completeness": 99.97
+    },
+    "ldf_processed": {
+      "dataset": "ldf_processed",
+      "exists": true,
+      "rows": 436,
+      "columns": 10,
+      "null_columns": 0,
+      "completeness": 100.0
+    },
+    "xdf": {
+      "dataset": "xdf",
+      "exists": true,
+      "rows": 2270,
+      "columns": 79,
+      "null_columns": 33,
+      "completeness": 99.92
+    }
+  },
+  "issues": [
+    "player data has 50 duplicate rows on key player_id+year+round+team+opponent"
+  ],
+  "diagnostics": [
+    "xdf has 1/2270 rows with all core player-derived net features null (net_fantasy6, net_disposal6, net_mg6, net_si6, net_to6, net_ed6, net_cp6, net_cl6, net_i50_6, net_r50_6).",
+    "ldf_processed coverage years: 2026 to 2026 (unique years=1).",
+    "Lineup data currently exists for one season only; historical xdf rows can miss player-derived team aggregates when lineup records are absent."
+  ],
+  "column_tables": {
+    "pldf_processed": {
+      "dataset": "pldf_processed",
+      "rows": 154266,
+      "columns": 54,
+      "chunks": [
+        {
+          "index": 1,
+          "rows": [
+            {
+              "column": "team",
+              "dtype": "object",
+              "non_null": 154266,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 154266
+            },
+            {
+              "column": "year",
+              "dtype": "Int64",
+              "non_null": 154266,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 154266
+            },
+            {
+              "column": "games_played",
+              "dtype": "Int64",
+              "non_null": 154266,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 154266
+            },
+            {
+              "column": "opponent",
+              "dtype": "object",
+              "non_null": 154266,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 154266
+            },
+            {
+              "column": "round",
+              "dtype": "float64",
+              "non_null": 154251,
+              "non_compliant": 0,
+              "null": 15,
+              "zero": 34,
+              "rows": 154266
+            },
+            {
+              "column": "result",
+              "dtype": "object",
+              "non_null": 154266,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 154266
+            },
+            {
+              "column": "jersey_num",
+              "dtype": "Int64",
+              "non_null": 152597,
+              "non_compliant": 0,
+              "null": 1669,
+              "zero": 0,
+              "rows": 154266
+            },
+            {
+              "column": "kicks",
+              "dtype": "Int64",
+              "non_null": 152988,
+              "non_compliant": 0,
+              "null": 1278,
+              "zero": 11,
+              "rows": 154266
+            },
+            {
+              "column": "marks",
+              "dtype": "Int64",
+              "non_null": 146383,
+              "non_compliant": 0,
+              "null": 7883,
+              "zero": 109,
+              "rows": 154266
+            },
+            {
+              "column": "handballs",
+              "dtype": "Int64",
+              "non_null": 151184,
+              "non_compliant": 0,
+              "null": 3082,
+              "zero": 22,
+              "rows": 154266
+            },
+            {
+              "column": "disposals",
+              "dtype": "Int64",
+              "non_null": 153651,
+              "non_compliant": 0,
+              "null": 615,
+              "zero": 0,
+              "rows": 154266
+            },
+            {
+              "column": "goals",
+              "dtype": "Int64",
+              "non_null": 54699,
+              "non_compliant": 0,
+              "null": 99567,
+              "zero": 1183,
+              "rows": 154266
+            },
+            {
+              "column": "behinds",
+              "dtype": "Int64",
+              "non_null": 46550,
+              "non_compliant": 0,
+              "null": 107716,
+              "zero": 1243,
+              "rows": 154266
+            },
+            {
+              "column": "hit_outs",
+              "dtype": "Int64",
+              "non_null": 23084,
+              "non_compliant": 0,
+              "null": 131182,
+              "zero": 1524,
+              "rows": 154266
+            },
+            {
+              "column": "tackles",
+              "dtype": "Int64",
+              "non_null": 135102,
+              "non_compliant": 0,
+              "null": 19164,
+              "zero": 256,
+              "rows": 154266
+            },
+            {
+              "column": "rebound_50s",
+              "dtype": "Int64",
+              "non_null": 99247,
+              "non_compliant": 0,
+              "null": 55019,
+              "zero": 629,
+              "rows": 154266
+            },
+            {
+              "column": "inside_50s",
+              "dtype": "Int64",
+              "non_null": 127306,
+              "non_compliant": 0,
+              "null": 26960,
+              "zero": 312,
+              "rows": 154266
+            },
+            {
+              "column": "clearances",
+              "dtype": "Int64",
+              "non_null": 90410,
+              "non_compliant": 0,
+              "null": 63856,
+              "zero": 786,
+              "rows": 154266
+            },
+            {
+              "column": "clangers",
+              "dtype": "Int64",
+              "non_null": 134408,
+              "non_compliant": 0,
+              "null": 19858,
+              "zero": 185,
+              "rows": 154266
+            },
+            {
+              "column": "free_kicks_for",
+              "dtype": "Int64",
+              "non_null": 84146,
+              "non_compliant": 0,
+              "null": 70120,
+              "zero": 764,
+              "rows": 154266
+            },
+            {
+              "column": "free_kicks_against",
+              "dtype": "Int64",
+              "non_null": 83883,
+              "non_compliant": 0,
+              "null": 70383,
+              "zero": 841,
+              "rows": 154266
+            },
+            {
+              "column": "brownlow_votes",
+              "dtype": "Int64",
+              "non_null": 12010,
+              "non_compliant": 0,
+              "null": 142256,
+              "zero": 1669,
+              "rows": 154266
+            },
+            {
+              "column": "contested_possessions",
+              "dtype": "Int64",
+              "non_null": 151454,
+              "non_compliant": 0,
+              "null": 2812,
+              "zero": 36,
+              "rows": 154266
+            },
+            {
+              "column": "uncontested_possessions",
+              "dtype": "Int64",
+              "non_null": 152886,
+              "non_compliant": 0,
+              "null": 1380,
+              "zero": 5,
+              "rows": 154266
+            },
+            {
+              "column": "contested_marks",
+              "dtype": "Int64",
+              "non_null": 50656,
+              "non_compliant": 0,
+              "null": 103610,
+              "zero": 1302,
+              "rows": 154266
+            },
+            {
+              "column": "marks_inside_50",
+              "dtype": "Int64",
+              "non_null": 49216,
+              "non_compliant": 0,
+              "null": 105050,
+              "zero": 1208,
+              "rows": 154266
+            },
+            {
+              "column": "one_percenters",
+              "dtype": "Int64",
+              "non_null": 116348,
+              "non_compliant": 0,
+              "null": 37918,
+              "zero": 547,
+              "rows": 154266
+            },
+            {
+              "column": "bounces",
+              "dtype": "Int64",
+              "non_null": 33018,
+              "non_compliant": 0,
+              "null": 121248,
+              "zero": 1310,
+              "rows": 154266
+            },
+            {
+              "column": "goal_assist",
+              "dtype": "Int64",
+              "non_null": 47146,
+              "non_compliant": 0,
+              "null": 107120,
+              "zero": 1191,
+              "rows": 154266
+            },
+            {
+              "column": "percentage_of_game_played",
+              "dtype": "Int64",
+              "non_null": 153432,
+              "non_compliant": 0,
+              "null": 834,
+              "zero": 0,
+              "rows": 154266
+            },
+            {
+              "column": "player_id",
+              "dtype": "object",
+              "non_null": 154266,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 154266
+            },
+            {
+              "column": "player_name",
+              "dtype": "object",
+              "non_null": 154266,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 154266
+            },
+            {
+              "column": "effective_disposals",
+              "dtype": "float64",
+              "non_null": 87219,
+              "non_compliant": 0,
+              "null": 67047,
+              "zero": 120,
+              "rows": 154266
+            },
+            {
+              "column": "disposal_efficiency",
+              "dtype": "float64",
+              "non_null": 87219,
+              "non_compliant": 0,
+              "null": 67047,
+              "zero": 120,
+              "rows": 154266
+            },
+            {
+              "column": "score_involvements",
+              "dtype": "float64",
+              "non_null": 87219,
+              "non_compliant": 0,
+              "null": 67047,
+              "zero": 4377,
+              "rows": 154266
+            },
+            {
+              "column": "metres_gained",
+              "dtype": "float64",
+              "non_null": 87219,
+              "non_compliant": 0,
+              "null": 67047,
+              "zero": 138,
+              "rows": 154266
+            },
+            {
+              "column": "turnovers",
+              "dtype": "float64",
+              "non_null": 87219,
+              "non_compliant": 0,
+              "null": 67047,
+              "zero": 6191,
+              "rows": 154266
+            },
+            {
+              "column": "intercepts",
+              "dtype": "float64",
+              "non_null": 87219,
+              "non_compliant": 0,
+              "null": 67047,
+              "zero": 11973,
+              "rows": 154266
+            },
+            {
+              "column": "tackles_inside_50",
+              "dtype": "float64",
+              "non_null": 87219,
+              "non_compliant": 0,
+              "null": 67047,
+              "zero": 59200,
+              "rows": 154266
+            },
+            {
+              "column": "supercoach_score",
+              "dtype": "float64",
+              "non_null": 87219,
+              "non_compliant": 0,
+              "null": 67047,
+              "zero": 23,
+              "rows": 154266
+            },
+            {
+              "column": "rid_c",
+              "dtype": "Float64",
+              "non_null": 154251,
+              "non_compliant": 0,
+              "null": 15,
+              "zero": 0,
+              "rows": 154266
+            },
+            {
+              "column": "rid",
+              "dtype": "Int64",
+              "non_null": 154251,
+              "non_compliant": 0,
+              "null": 15,
+              "zero": 0,
+              "rows": 154266
+            },
+            {
+              "column": "fantasy_score",
+              "dtype": "float64",
+              "non_null": 154266,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 401,
+              "rows": 154266
+            },
+            {
+              "column": "inexperience",
+              "dtype": "Int64",
+              "non_null": 154266,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 96273,
+              "rows": 154266
+            },
+            {
+              "column": "fantasy6",
+              "dtype": "float64",
+              "non_null": 152550,
+              "non_compliant": 0,
+              "null": 1716,
+              "zero": 8,
+              "rows": 154266
+            },
+            {
+              "column": "disposal6",
+              "dtype": "float64",
+              "non_null": 152535,
+              "non_compliant": 0,
+              "null": 1731,
+              "zero": 0,
+              "rows": 154266
+            },
+            {
+              "column": "mg6",
+              "dtype": "float64",
+              "non_null": 97401,
+              "non_compliant": 0,
+              "null": 56865,
+              "zero": 6,
+              "rows": 154266
+            },
+            {
+              "column": "si6",
+              "dtype": "float64",
+              "non_null": 97401,
+              "non_compliant": 0,
+              "null": 56865,
+              "zero": 139,
+              "rows": 154266
+            },
+            {
+              "column": "to6",
+              "dtype": "float64",
+              "non_null": 97401,
+              "non_compliant": 0,
+              "null": 56865,
+              "zero": 253,
+              "rows": 154266
+            },
+            {
+              "column": "ed6",
+              "dtype": "float64",
+              "non_null": 97401,
+              "non_compliant": 0,
+              "null": 56865,
+              "zero": 5,
+              "rows": 154266
+            },
+            {
+              "column": "cp6",
+              "dtype": "float64",
+              "non_null": 152437,
+              "non_compliant": 0,
+              "null": 1829,
+              "zero": 3,
+              "rows": 154266
+            },
+            {
+              "column": "cl6",
+              "dtype": "float64",
+              "non_null": 148317,
+              "non_compliant": 0,
+              "null": 5949,
+              "zero": 194,
+              "rows": 154266
+            },
+            {
+              "column": "i50_6",
+              "dtype": "float64",
+              "non_null": 151818,
+              "non_compliant": 0,
+              "null": 2448,
+              "zero": 40,
+              "rows": 154266
+            },
+            {
+              "column": "r50_6",
+              "dtype": "float64",
+              "non_null": 147565,
+              "non_compliant": 0,
+              "null": 6701,
+              "zero": 199,
+              "rows": 154266
+            }
+          ],
+          "anomalies": "Anomalies: high null (>20%): goals, behinds, hit_outs, rebound_50s, clearances, free_kicks_for, free_kicks_against, brownlow_votes, contested_marks, marks_inside_50, one_percenters, bounces, goal_assist, effective_disposals, disposal_efficiency, score_involvements, metres_gained, turnovers, intercepts, tackles_inside_50, supercoach_score, mg6, si6, to6, ed6."
+        }
+      ]
+    },
+    "pldf_model_window": {
+      "dataset": "pldf_model_window",
+      "rows": 104122,
+      "columns": 54,
+      "chunks": [
+        {
+          "index": 1,
+          "rows": [
+            {
+              "column": "team",
+              "dtype": "object",
+              "non_null": 104122,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 104122
+            },
+            {
+              "column": "year",
+              "dtype": "Int64",
+              "non_null": 104122,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 104122
+            },
+            {
+              "column": "games_played",
+              "dtype": "Int64",
+              "non_null": 104122,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 104122
+            },
+            {
+              "column": "opponent",
+              "dtype": "object",
+              "non_null": 104122,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 104122
+            },
+            {
+              "column": "round",
+              "dtype": "float64",
+              "non_null": 104107,
+              "non_compliant": 0,
+              "null": 15,
+              "zero": 34,
+              "rows": 104122
+            },
+            {
+              "column": "result",
+              "dtype": "object",
+              "non_null": 104122,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 104122
+            },
+            {
+              "column": "jersey_num",
+              "dtype": "Int64",
+              "non_null": 102453,
+              "non_compliant": 0,
+              "null": 1669,
+              "zero": 0,
+              "rows": 104122
+            },
+            {
+              "column": "kicks",
+              "dtype": "Int64",
+              "non_null": 103159,
+              "non_compliant": 0,
+              "null": 963,
+              "zero": 11,
+              "rows": 104122
+            },
+            {
+              "column": "marks",
+              "dtype": "Int64",
+              "non_null": 98482,
+              "non_compliant": 0,
+              "null": 5640,
+              "zero": 109,
+              "rows": 104122
+            },
+            {
+              "column": "handballs",
+              "dtype": "Int64",
+              "non_null": 101800,
+              "non_compliant": 0,
+              "null": 2322,
+              "zero": 22,
+              "rows": 104122
+            },
+            {
+              "column": "disposals",
+              "dtype": "Int64",
+              "non_null": 103572,
+              "non_compliant": 0,
+              "null": 550,
+              "zero": 0,
+              "rows": 104122
+            },
+            {
+              "column": "goals",
+              "dtype": "Int64",
+              "non_null": 35679,
+              "non_compliant": 0,
+              "null": 68443,
+              "zero": 1183,
+              "rows": 104122
+            },
+            {
+              "column": "behinds",
+              "dtype": "Int64",
+              "non_null": 30602,
+              "non_compliant": 0,
+              "null": 73520,
+              "zero": 1243,
+              "rows": 104122
+            },
+            {
+              "column": "hit_outs",
+              "dtype": "Int64",
+              "non_null": 13492,
+              "non_compliant": 0,
+              "null": 90630,
+              "zero": 1524,
+              "rows": 104122
+            },
+            {
+              "column": "tackles",
+              "dtype": "Int64",
+              "non_null": 90438,
+              "non_compliant": 0,
+              "null": 13684,
+              "zero": 256,
+              "rows": 104122
+            },
+            {
+              "column": "rebound_50s",
+              "dtype": "Int64",
+              "non_null": 66612,
+              "non_compliant": 0,
+              "null": 37510,
+              "zero": 629,
+              "rows": 104122
+            },
+            {
+              "column": "inside_50s",
+              "dtype": "Int64",
+              "non_null": 85625,
+              "non_compliant": 0,
+              "null": 18497,
+              "zero": 312,
+              "rows": 104122
+            },
+            {
+              "column": "clearances",
+              "dtype": "Int64",
+              "non_null": 58909,
+              "non_compliant": 0,
+              "null": 45213,
+              "zero": 786,
+              "rows": 104122
+            },
+            {
+              "column": "clangers",
+              "dtype": "Int64",
+              "non_null": 92092,
+              "non_compliant": 0,
+              "null": 12030,
+              "zero": 185,
+              "rows": 104122
+            },
+            {
+              "column": "free_kicks_for",
+              "dtype": "Int64",
+              "non_null": 56839,
+              "non_compliant": 0,
+              "null": 47283,
+              "zero": 764,
+              "rows": 104122
+            },
+            {
+              "column": "free_kicks_against",
+              "dtype": "Int64",
+              "non_null": 56913,
+              "non_compliant": 0,
+              "null": 47209,
+              "zero": 841,
+              "rows": 104122
+            },
+            {
+              "column": "brownlow_votes",
+              "dtype": "Int64",
+              "non_null": 8177,
+              "non_compliant": 0,
+              "null": 95945,
+              "zero": 1669,
+              "rows": 104122
+            },
+            {
+              "column": "contested_possessions",
+              "dtype": "Int64",
+              "non_null": 102037,
+              "non_compliant": 0,
+              "null": 2085,
+              "zero": 36,
+              "rows": 104122
+            },
+            {
+              "column": "uncontested_possessions",
+              "dtype": "Int64",
+              "non_null": 103078,
+              "non_compliant": 0,
+              "null": 1044,
+              "zero": 5,
+              "rows": 104122
+            },
+            {
+              "column": "contested_marks",
+              "dtype": "Int64",
+              "non_null": 33559,
+              "non_compliant": 0,
+              "null": 70563,
+              "zero": 1302,
+              "rows": 104122
+            },
+            {
+              "column": "marks_inside_50",
+              "dtype": "Int64",
+              "non_null": 32842,
+              "non_compliant": 0,
+              "null": 71280,
+              "zero": 1208,
+              "rows": 104122
+            },
+            {
+              "column": "one_percenters",
+              "dtype": "Int64",
+              "non_null": 77591,
+              "non_compliant": 0,
+              "null": 26531,
+              "zero": 547,
+              "rows": 104122
+            },
+            {
+              "column": "bounces",
+              "dtype": "Int64",
+              "non_null": 18591,
+              "non_compliant": 0,
+              "null": 85531,
+              "zero": 1310,
+              "rows": 104122
+            },
+            {
+              "column": "goal_assist",
+              "dtype": "Int64",
+              "non_null": 31309,
+              "non_compliant": 0,
+              "null": 72813,
+              "zero": 1191,
+              "rows": 104122
+            },
+            {
+              "column": "percentage_of_game_played",
+              "dtype": "Int64",
+              "non_null": 103722,
+              "non_compliant": 0,
+              "null": 400,
+              "zero": 0,
+              "rows": 104122
+            },
+            {
+              "column": "player_id",
+              "dtype": "object",
+              "non_null": 104122,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 104122
+            },
+            {
+              "column": "player_name",
+              "dtype": "object",
+              "non_null": 104122,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 104122
+            },
+            {
+              "column": "effective_disposals",
+              "dtype": "float64",
+              "non_null": 87219,
+              "non_compliant": 0,
+              "null": 16903,
+              "zero": 120,
+              "rows": 104122
+            },
+            {
+              "column": "disposal_efficiency",
+              "dtype": "float64",
+              "non_null": 87219,
+              "non_compliant": 0,
+              "null": 16903,
+              "zero": 120,
+              "rows": 104122
+            },
+            {
+              "column": "score_involvements",
+              "dtype": "float64",
+              "non_null": 87219,
+              "non_compliant": 0,
+              "null": 16903,
+              "zero": 4377,
+              "rows": 104122
+            },
+            {
+              "column": "metres_gained",
+              "dtype": "float64",
+              "non_null": 87219,
+              "non_compliant": 0,
+              "null": 16903,
+              "zero": 138,
+              "rows": 104122
+            },
+            {
+              "column": "turnovers",
+              "dtype": "float64",
+              "non_null": 87219,
+              "non_compliant": 0,
+              "null": 16903,
+              "zero": 6191,
+              "rows": 104122
+            },
+            {
+              "column": "intercepts",
+              "dtype": "float64",
+              "non_null": 87219,
+              "non_compliant": 0,
+              "null": 16903,
+              "zero": 11973,
+              "rows": 104122
+            },
+            {
+              "column": "tackles_inside_50",
+              "dtype": "float64",
+              "non_null": 87219,
+              "non_compliant": 0,
+              "null": 16903,
+              "zero": 59200,
+              "rows": 104122
+            },
+            {
+              "column": "supercoach_score",
+              "dtype": "float64",
+              "non_null": 87219,
+              "non_compliant": 0,
+              "null": 16903,
+              "zero": 23,
+              "rows": 104122
+            },
+            {
+              "column": "rid_c",
+              "dtype": "Float64",
+              "non_null": 104107,
+              "non_compliant": 0,
+              "null": 15,
+              "zero": 0,
+              "rows": 104122
+            },
+            {
+              "column": "rid",
+              "dtype": "Int64",
+              "non_null": 104107,
+              "non_compliant": 0,
+              "null": 15,
+              "zero": 0,
+              "rows": 104122
+            },
+            {
+              "column": "fantasy_score",
+              "dtype": "float64",
+              "non_null": 104122,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 400,
+              "rows": 104122
+            },
+            {
+              "column": "inexperience",
+              "dtype": "Int64",
+              "non_null": 104122,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 68643,
+              "rows": 104122
+            },
+            {
+              "column": "fantasy6",
+              "dtype": "float64",
+              "non_null": 103018,
+              "non_compliant": 0,
+              "null": 1104,
+              "zero": 8,
+              "rows": 104122
+            },
+            {
+              "column": "disposal6",
+              "dtype": "float64",
+              "non_null": 103007,
+              "non_compliant": 0,
+              "null": 1115,
+              "zero": 0,
+              "rows": 104122
+            },
+            {
+              "column": "mg6",
+              "dtype": "float64",
+              "non_null": 97401,
+              "non_compliant": 0,
+              "null": 6721,
+              "zero": 6,
+              "rows": 104122
+            },
+            {
+              "column": "si6",
+              "dtype": "float64",
+              "non_null": 97401,
+              "non_compliant": 0,
+              "null": 6721,
+              "zero": 139,
+              "rows": 104122
+            },
+            {
+              "column": "to6",
+              "dtype": "float64",
+              "non_null": 97401,
+              "non_compliant": 0,
+              "null": 6721,
+              "zero": 253,
+              "rows": 104122
+            },
+            {
+              "column": "ed6",
+              "dtype": "float64",
+              "non_null": 97401,
+              "non_compliant": 0,
+              "null": 6721,
+              "zero": 5,
+              "rows": 104122
+            },
+            {
+              "column": "cp6",
+              "dtype": "float64",
+              "non_null": 102973,
+              "non_compliant": 0,
+              "null": 1149,
+              "zero": 3,
+              "rows": 104122
+            },
+            {
+              "column": "cl6",
+              "dtype": "float64",
+              "non_null": 99911,
+              "non_compliant": 0,
+              "null": 4211,
+              "zero": 194,
+              "rows": 104122
+            },
+            {
+              "column": "i50_6",
+              "dtype": "float64",
+              "non_null": 102620,
+              "non_compliant": 0,
+              "null": 1502,
+              "zero": 40,
+              "rows": 104122
+            },
+            {
+              "column": "r50_6",
+              "dtype": "float64",
+              "non_null": 99692,
+              "non_compliant": 0,
+              "null": 4430,
+              "zero": 199,
+              "rows": 104122
+            }
+          ],
+          "anomalies": "Anomalies: high null (>20%): goals, behinds, hit_outs, rebound_50s, clearances, free_kicks_for, free_kicks_against, brownlow_votes, contested_marks, marks_inside_50, one_percenters, bounces, goal_assist."
+        }
+      ]
+    },
+    "mdf_processed": {
+      "dataset": "mdf_processed",
+      "rows": 2270,
+      "columns": 29,
+      "chunks": [
+        {
+          "index": 1,
+          "rows": [
+            {
+              "column": "round_num",
+              "dtype": "Int64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "venue",
+              "dtype": "object",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "date",
+              "dtype": "datetime64[ns]",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "year",
+              "dtype": "Int64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "attendance",
+              "dtype": "Int64",
+              "non_null": 730,
+              "non_compliant": 0,
+              "null": 1540,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "team_1_team_name",
+              "dtype": "object",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "team_1_q1_goals",
+              "dtype": "Int64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 102,
+              "rows": 2270
+            },
+            {
+              "column": "team_1_q1_behinds",
+              "dtype": "Int64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 142,
+              "rows": 2270
+            },
+            {
+              "column": "team_1_q2_goals",
+              "dtype": "Int64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 9,
+              "rows": 2270
+            },
+            {
+              "column": "team_1_q2_behinds",
+              "dtype": "Int64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 11,
+              "rows": 2270
+            },
+            {
+              "column": "team_1_q3_goals",
+              "dtype": "Int64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "team_1_q3_behinds",
+              "dtype": "Int64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 2270
+            }
+          ],
+          "anomalies": "Anomalies: high null (>20%): attendance."
+        },
+        {
+          "index": 2,
+          "rows": [
+            {
+              "column": "team_1_final_goals",
+              "dtype": "Int64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "team_1_final_behinds",
+              "dtype": "Int64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "team_2_team_name",
+              "dtype": "object",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "team_2_q1_goals",
+              "dtype": "Int64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 140,
+              "rows": 2270
+            },
+            {
+              "column": "team_2_q1_behinds",
+              "dtype": "Int64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 203,
+              "rows": 2270
+            },
+            {
+              "column": "team_2_q2_goals",
+              "dtype": "Int64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 7,
+              "rows": 2270
+            },
+            {
+              "column": "team_2_q2_behinds",
+              "dtype": "Int64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 23,
+              "rows": 2270
+            },
+            {
+              "column": "team_2_q3_goals",
+              "dtype": "Int64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "team_2_q3_behinds",
+              "dtype": "Int64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "team_2_final_goals",
+              "dtype": "Int64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "team_2_final_behinds",
+              "dtype": "Int64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "rid_c",
+              "dtype": "int64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 2270
+            }
+          ],
+          "anomalies": "Anomalies: no major gaps detected in this table chunk."
+        },
+        {
+          "index": 3,
+          "rows": [
+            {
+              "column": "rid",
+              "dtype": "Int64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "game_num",
+              "dtype": "int64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "mid_c",
+              "dtype": "int64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "mid",
+              "dtype": "int64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "away_team_travel",
+              "dtype": "bool",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 575,
+              "rows": 2270
+            }
+          ],
+          "anomalies": "Anomalies: no major gaps detected in this table chunk."
+        }
+      ]
+    },
+    "mdf_model_window": {
+      "dataset": "mdf_model_window",
+      "rows": 1970,
+      "columns": 29,
+      "chunks": [
+        {
+          "index": 1,
+          "rows": [
+            {
+              "column": "round_num",
+              "dtype": "Int64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "venue",
+              "dtype": "object",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "date",
+              "dtype": "datetime64[ns]",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "year",
+              "dtype": "Int64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "attendance",
+              "dtype": "Int64",
+              "non_null": 642,
+              "non_compliant": 0,
+              "null": 1328,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "team_1_team_name",
+              "dtype": "object",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "team_1_q1_goals",
+              "dtype": "Int64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 94,
+              "rows": 1970
+            },
+            {
+              "column": "team_1_q1_behinds",
+              "dtype": "Int64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 128,
+              "rows": 1970
+            },
+            {
+              "column": "team_1_q2_goals",
+              "dtype": "Int64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 8,
+              "rows": 1970
+            },
+            {
+              "column": "team_1_q2_behinds",
+              "dtype": "Int64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 10,
+              "rows": 1970
+            },
+            {
+              "column": "team_1_q3_goals",
+              "dtype": "Int64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "team_1_q3_behinds",
+              "dtype": "Int64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "team_1_final_goals",
+              "dtype": "Int64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "team_1_final_behinds",
+              "dtype": "Int64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "team_2_team_name",
+              "dtype": "object",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "team_2_q1_goals",
+              "dtype": "Int64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 125,
+              "rows": 1970
+            },
+            {
+              "column": "team_2_q1_behinds",
+              "dtype": "Int64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 178,
+              "rows": 1970
+            },
+            {
+              "column": "team_2_q2_goals",
+              "dtype": "Int64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 5,
+              "rows": 1970
+            },
+            {
+              "column": "team_2_q2_behinds",
+              "dtype": "Int64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 20,
+              "rows": 1970
+            },
+            {
+              "column": "team_2_q3_goals",
+              "dtype": "Int64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "team_2_q3_behinds",
+              "dtype": "Int64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "team_2_final_goals",
+              "dtype": "Int64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "team_2_final_behinds",
+              "dtype": "Int64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "rid_c",
+              "dtype": "int64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "rid",
+              "dtype": "Int64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "game_num",
+              "dtype": "int64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "mid_c",
+              "dtype": "int64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "mid",
+              "dtype": "int64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "away_team_travel",
+              "dtype": "bool",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 488,
+              "rows": 1970
+            }
+          ],
+          "anomalies": "Anomalies: high null (>20%): attendance."
+        }
+      ]
+    },
+    "ydf": {
+      "dataset": "ydf",
+      "rows": 2270,
+      "columns": 6,
+      "chunks": [
+        {
+          "index": 1,
+          "rows": [
+            {
+              "column": "rid",
+              "dtype": "Int64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "mid",
+              "dtype": "int64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "home_team_won",
+              "dtype": "boolean",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 978,
+              "rows": 2270
+            },
+            {
+              "column": "home_team_margin",
+              "dtype": "Int64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 19,
+              "rows": 2270
+            },
+            {
+              "column": "home_team_more_shots",
+              "dtype": "boolean",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 1017,
+              "rows": 2270
+            },
+            {
+              "column": "home_team_shot_margin",
+              "dtype": "Int64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 105,
+              "rows": 2270
+            }
+          ],
+          "anomalies": "Anomalies: no major gaps detected in this table chunk."
+        }
+      ]
+    },
+    "ydf_model_window": {
+      "dataset": "ydf_model_window",
+      "rows": 1970,
+      "columns": 6,
+      "chunks": [
+        {
+          "index": 1,
+          "rows": [
+            {
+              "column": "rid",
+              "dtype": "Int64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "mid",
+              "dtype": "int64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "home_team_won",
+              "dtype": "boolean",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 856,
+              "rows": 1970
+            },
+            {
+              "column": "home_team_margin",
+              "dtype": "Int64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 19,
+              "rows": 1970
+            },
+            {
+              "column": "home_team_more_shots",
+              "dtype": "boolean",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 880,
+              "rows": 1970
+            },
+            {
+              "column": "home_team_shot_margin",
+              "dtype": "Int64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 93,
+              "rows": 1970
+            }
+          ],
+          "anomalies": "Anomalies: no major gaps detected in this table chunk."
+        }
+      ]
+    },
+    "ldf_processed": {
+      "dataset": "ldf_processed",
+      "rows": 436,
+      "columns": 10,
+      "chunks": [
+        {
+          "index": 1,
+          "rows": [
+            {
+              "column": "year",
+              "dtype": "int64",
+              "non_null": 436,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 436
+            },
+            {
+              "column": "date",
+              "dtype": "datetime64[ns]",
+              "non_null": 436,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 436
+            },
+            {
+              "column": "round_num",
+              "dtype": "int64",
+              "non_null": 436,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 436
+            },
+            {
+              "column": "team_name",
+              "dtype": "object",
+              "non_null": 436,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 436
+            },
+            {
+              "column": "players",
+              "dtype": "object",
+              "non_null": 436,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 436
+            },
+            {
+              "column": "rid_c",
+              "dtype": "int64",
+              "non_null": 436,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 436
+            },
+            {
+              "column": "rid",
+              "dtype": "Int64",
+              "non_null": 436,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 436
+            },
+            {
+              "column": "lineup_num",
+              "dtype": "int64",
+              "non_null": 436,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 436
+            },
+            {
+              "column": "lid_c",
+              "dtype": "int64",
+              "non_null": 436,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 436
+            },
+            {
+              "column": "lid",
+              "dtype": "int64",
+              "non_null": 436,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 436
+            }
+          ],
+          "anomalies": "Anomalies: no major gaps detected in this table chunk."
+        }
+      ]
+    }
+  }
+}

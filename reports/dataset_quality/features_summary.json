@@ -1,0 +1,1495 @@
+{
+  "project_root": "/workspace/afl",
+  "dataset": "xdf",
+  "exists": true,
+  "rows": 2270,
+  "columns": 79,
+  "issues": [],
+  "chunk_size": 50000,
+  "column_tables": {
+    "xdf": {
+      "dataset": "xdf",
+      "rows": 2270,
+      "columns": 79,
+      "chunks": [
+        {
+          "index": 1,
+          "rows": [
+            {
+              "column": "rid",
+              "dtype": "int64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "mid",
+              "dtype": "int64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "net_fantasy6",
+              "dtype": "float64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "net_disposal6",
+              "dtype": "float64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 2,
+              "rows": 2270
+            },
+            {
+              "column": "net_inexperience",
+              "dtype": "Float64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 8,
+              "rows": 2270
+            },
+            {
+              "column": "net_team_won",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 13,
+              "rows": 2270
+            },
+            {
+              "column": "net_team_margin",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 10,
+              "rows": 2270
+            },
+            {
+              "column": "net_team_more_shots",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 20,
+              "rows": 2270
+            },
+            {
+              "column": "net_team_shot_margin",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 10,
+              "rows": 2270
+            },
+            {
+              "column": "net_mg6",
+              "dtype": "float64",
+              "non_null": 2260,
+              "non_compliant": 0,
+              "null": 10,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "net_si6",
+              "dtype": "float64",
+              "non_null": 2260,
+              "non_compliant": 0,
+              "null": 10,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "net_to6",
+              "dtype": "float64",
+              "non_null": 2260,
+              "non_compliant": 0,
+              "null": 10,
+              "zero": 1,
+              "rows": 2270
+            }
+          ],
+          "anomalies": "Anomalies: no major gaps detected in this table chunk."
+        },
+        {
+          "index": 2,
+          "rows": [
+            {
+              "column": "net_ed6",
+              "dtype": "float64",
+              "non_null": 2260,
+              "non_compliant": 0,
+              "null": 10,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "net_cp6",
+              "dtype": "float64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "net_cl6",
+              "dtype": "float64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "net_i50_6",
+              "dtype": "float64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "net_r50_6",
+              "dtype": "float64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "net_advantage_count",
+              "dtype": "int64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 180,
+              "rows": 2270
+            },
+            {
+              "column": "fantasy6_home",
+              "dtype": "float64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "fantasy6_away",
+              "dtype": "float64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "disposal6_home",
+              "dtype": "float64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "disposal6_away",
+              "dtype": "float64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "inexperience_home",
+              "dtype": "Float64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "inexperience_away",
+              "dtype": "Float64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 2270
+            }
+          ],
+          "anomalies": "Anomalies: no major gaps detected in this table chunk."
+        },
+        {
+          "index": 3,
+          "rows": [
+            {
+              "column": "team_won_home",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 27,
+              "rows": 2270
+            },
+            {
+              "column": "team_won_away",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 18,
+              "rows": 2270
+            },
+            {
+              "column": "team_margin_home",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 10,
+              "rows": 2270
+            },
+            {
+              "column": "team_margin_away",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 10,
+              "rows": 2270
+            },
+            {
+              "column": "team_more_shots_home",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 31,
+              "rows": 2270
+            },
+            {
+              "column": "team_more_shots_away",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 29,
+              "rows": 2270
+            },
+            {
+              "column": "team_shot_margin_home",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 12,
+              "rows": 2270
+            },
+            {
+              "column": "team_shot_margin_away",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 12,
+              "rows": 2270
+            },
+            {
+              "column": "mg6_home",
+              "dtype": "float64",
+              "non_null": 2260,
+              "non_compliant": 0,
+              "null": 10,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "mg6_away",
+              "dtype": "float64",
+              "non_null": 2260,
+              "non_compliant": 0,
+              "null": 10,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "si6_home",
+              "dtype": "float64",
+              "non_null": 2260,
+              "non_compliant": 0,
+              "null": 10,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "si6_away",
+              "dtype": "float64",
+              "non_null": 2260,
+              "non_compliant": 0,
+              "null": 10,
+              "zero": 0,
+              "rows": 2270
+            }
+          ],
+          "anomalies": "Anomalies: no major gaps detected in this table chunk."
+        },
+        {
+          "index": 4,
+          "rows": [
+            {
+              "column": "to6_home",
+              "dtype": "float64",
+              "non_null": 2260,
+              "non_compliant": 0,
+              "null": 10,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "to6_away",
+              "dtype": "float64",
+              "non_null": 2260,
+              "non_compliant": 0,
+              "null": 10,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "ed6_home",
+              "dtype": "float64",
+              "non_null": 2260,
+              "non_compliant": 0,
+              "null": 10,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "ed6_away",
+              "dtype": "float64",
+              "non_null": 2260,
+              "non_compliant": 0,
+              "null": 10,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "cp6_home",
+              "dtype": "float64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "cp6_away",
+              "dtype": "float64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "cl6_home",
+              "dtype": "float64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "cl6_away",
+              "dtype": "float64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "i50_6_home",
+              "dtype": "float64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "i50_6_away",
+              "dtype": "float64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "r50_6_home",
+              "dtype": "float64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 2270
+            },
+            {
+              "column": "r50_6_away",
+              "dtype": "float64",
+              "non_null": 2269,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 2270
+            }
+          ],
+          "anomalies": "Anomalies: no major gaps detected in this table chunk."
+        },
+        {
+          "index": 5,
+          "rows": [
+            {
+              "column": "away_team_travel",
+              "dtype": "bool",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 575,
+              "rows": 2270
+            },
+            {
+              "column": "z_home_fantasy6",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 6,
+              "rows": 2270
+            },
+            {
+              "column": "z_away_fantasy6",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 6,
+              "rows": 2270
+            },
+            {
+              "column": "z_home_disposal6",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 6,
+              "rows": 2270
+            },
+            {
+              "column": "z_away_disposal6",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 6,
+              "rows": 2270
+            },
+            {
+              "column": "z_home_inexperience",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 6,
+              "rows": 2270
+            },
+            {
+              "column": "z_away_inexperience",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 6,
+              "rows": 2270
+            },
+            {
+              "column": "z_home_team_won",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 10,
+              "rows": 2270
+            },
+            {
+              "column": "z_away_team_won",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 10,
+              "rows": 2270
+            },
+            {
+              "column": "z_home_team_margin",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 10,
+              "rows": 2270
+            },
+            {
+              "column": "z_away_team_margin",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 10,
+              "rows": 2270
+            },
+            {
+              "column": "z_home_team_more_shots",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 10,
+              "rows": 2270
+            }
+          ],
+          "anomalies": "Anomalies: no major gaps detected in this table chunk."
+        },
+        {
+          "index": 6,
+          "rows": [
+            {
+              "column": "z_away_team_more_shots",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 10,
+              "rows": 2270
+            },
+            {
+              "column": "z_home_team_shot_margin",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 10,
+              "rows": 2270
+            },
+            {
+              "column": "z_away_team_shot_margin",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 10,
+              "rows": 2270
+            },
+            {
+              "column": "z_home_mg6",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 15,
+              "rows": 2270
+            },
+            {
+              "column": "z_away_mg6",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 15,
+              "rows": 2270
+            },
+            {
+              "column": "z_home_si6",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 15,
+              "rows": 2270
+            },
+            {
+              "column": "z_away_si6",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 15,
+              "rows": 2270
+            },
+            {
+              "column": "z_home_to6",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 15,
+              "rows": 2270
+            },
+            {
+              "column": "z_away_to6",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 15,
+              "rows": 2270
+            },
+            {
+              "column": "z_home_ed6",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 15,
+              "rows": 2270
+            },
+            {
+              "column": "z_away_ed6",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 15,
+              "rows": 2270
+            },
+            {
+              "column": "z_home_cp6",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 6,
+              "rows": 2270
+            }
+          ],
+          "anomalies": "Anomalies: no major gaps detected in this table chunk."
+        },
+        {
+          "index": 7,
+          "rows": [
+            {
+              "column": "z_away_cp6",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 6,
+              "rows": 2270
+            },
+            {
+              "column": "z_home_cl6",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 6,
+              "rows": 2270
+            },
+            {
+              "column": "z_away_cl6",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 6,
+              "rows": 2270
+            },
+            {
+              "column": "z_home_i50_6",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 6,
+              "rows": 2270
+            },
+            {
+              "column": "z_away_i50_6",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 6,
+              "rows": 2270
+            },
+            {
+              "column": "z_home_r50_6",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 6,
+              "rows": 2270
+            },
+            {
+              "column": "z_away_r50_6",
+              "dtype": "float64",
+              "non_null": 2270,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 6,
+              "rows": 2270
+            }
+          ],
+          "anomalies": "Anomalies: no major gaps detected in this table chunk."
+        }
+      ]
+    },
+    "xdf_model_window": {
+      "dataset": "xdf_model_window",
+      "rows": 1970,
+      "columns": 79,
+      "chunks": [
+        {
+          "index": 1,
+          "rows": [
+            {
+              "column": "rid",
+              "dtype": "int64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "mid",
+              "dtype": "int64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "net_fantasy6",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "net_disposal6",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 2,
+              "rows": 1970
+            },
+            {
+              "column": "net_inexperience",
+              "dtype": "Float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 7,
+              "rows": 1970
+            },
+            {
+              "column": "net_team_won",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "net_team_margin",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "net_team_more_shots",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 2,
+              "rows": 1970
+            },
+            {
+              "column": "net_team_shot_margin",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "net_mg6",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "net_si6",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "net_to6",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "net_ed6",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "net_cp6",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "net_cl6",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "net_i50_6",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "net_r50_6",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "net_advantage_count",
+              "dtype": "int64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 164,
+              "rows": 1970
+            },
+            {
+              "column": "fantasy6_home",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "fantasy6_away",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "disposal6_home",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "disposal6_away",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "inexperience_home",
+              "dtype": "Float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "inexperience_away",
+              "dtype": "Float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "team_won_home",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 2,
+              "rows": 1970
+            },
+            {
+              "column": "team_won_away",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "team_margin_home",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "team_margin_away",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "team_more_shots_home",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 6,
+              "rows": 1970
+            },
+            {
+              "column": "team_more_shots_away",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 6,
+              "rows": 1970
+            },
+            {
+              "column": "team_shot_margin_home",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "team_shot_margin_away",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "mg6_home",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "mg6_away",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "si6_home",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "si6_away",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "to6_home",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "to6_away",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "ed6_home",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "ed6_away",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "cp6_home",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "cp6_away",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "cl6_home",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "cl6_away",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "i50_6_home",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "i50_6_away",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "r50_6_home",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "r50_6_away",
+              "dtype": "float64",
+              "non_null": 1969,
+              "non_compliant": 0,
+              "null": 1,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "away_team_travel",
+              "dtype": "bool",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 488,
+              "rows": 1970
+            },
+            {
+              "column": "z_home_fantasy6",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "z_away_fantasy6",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "z_home_disposal6",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "z_away_disposal6",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "z_home_inexperience",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "z_away_inexperience",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "z_home_team_won",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "z_away_team_won",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "z_home_team_margin",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "z_away_team_margin",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "z_home_team_more_shots",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "z_away_team_more_shots",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "z_home_team_shot_margin",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "z_away_team_shot_margin",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 0,
+              "rows": 1970
+            },
+            {
+              "column": "z_home_mg6",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "z_away_mg6",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "z_home_si6",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "z_away_si6",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "z_home_to6",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "z_away_to6",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "z_home_ed6",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "z_away_ed6",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "z_home_cp6",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "z_away_cp6",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "z_home_cl6",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "z_away_cl6",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "z_home_i50_6",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "z_away_i50_6",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "z_home_r50_6",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            },
+            {
+              "column": "z_away_r50_6",
+              "dtype": "float64",
+              "non_null": 1970,
+              "non_compliant": 0,
+              "null": 0,
+              "zero": 1,
+              "rows": 1970
+            }
+          ],
+          "anomalies": "Anomalies: no major gaps detected in this table chunk."
+        }
+      ]
+    }
+  }
+}

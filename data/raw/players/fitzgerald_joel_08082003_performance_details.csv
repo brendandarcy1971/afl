@@ -1,0 +1,12 @@
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played
+Melbourne,2026,1,Essendon,15,W,47,13,3,13,26,,,,3,2,3,5,5,,1,,12,15,,,2,,,68
+Melbourne,2026,2,Adelaide,16,L,47,8,1,8,16,,,,1,2,2,3,1,1,,,7,10,,,1,,,54
+Melbourne,2026,3,Hawthorn,18,W,47,11,1,13,24,,1,,4,,2,2,6,,1,,6,14,,,,,1,59
+Melbourne,2026,4,Richmond,19,W,47,18,5,13,31,,,,4,2,6,5,4,1,2,,9,23,,,,,2,70
+Melbourne,2026,5,North Melbourne,20,W,47,4,2,5,9,,,,5,2,2,,4,,2,,1,9,,,,,,55
+Melbourne,2026,6,Geelong,21,L,47,5,1,14,19,,,,4,,2,2,2,,,,6,12,,,,,,58
+Melbourne,2026,7,Gold Coast,22,W,47,13,3,10,23,2,1,,6,,4,7,2,1,,1,14,11,,1,,,2,69
+Melbourne,2026,8,Fremantle,23,W,47,8,1,5,13,,,,7,1,4,3,3,1,1,,7,7,,,,,,60
+Melbourne,2026,9,Port Adelaide,24,W,47,7,,11,18,,,,9,,6,4,3,,2,,7,10,,,,,,66
+Melbourne,2026,10,Western Bulldogs,25,L,47,15,1,9,24,,,,6,,4,1,3,1,,,5,16,,,1,,1,55
+Melbourne,2026,11,Carlton,WF,L,47,5,,10,15,,,,4,1,2,4,2,1,,,8,6,,,1,,,59

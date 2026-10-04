@@ -1,11 +1,11 @@
-team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
-West Coast,2025,1↑,Greater Western Sydney,18,L,37.0,6,1,,6,,,,,,3.0,,2,,,,1,5,,,,,,35.0,,,,,,,,
-West Coast,2025,2↓,Port Adelaide,19,L,37.0,3,1,4.0,7,,,,,,,,1,,,,3,4,,,,,,50.0,,,,,,,,
-West Coast,2026,1,Sydney,4,L,,3,2,2.0,5,0.0,0.0,0.0,4.0,0.0,3.0,0.0,2,0.0,0.0,0.0,3,2,1.0,0.0,0.0,1.0,0.0,67.0,4.0,80.0,2.0,144.0,2.0,1.0,1.0,34.0
-West Coast,2026,2,St Kilda,7,L,,2,1,4.0,6,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,2,4,0.0,0.0,4.0,0.0,0.0,69.0,6.0,100.0,2.0,20.0,0.0,0.0,0.0,29.0
-West Coast,2026,4,Richmond,8,L,,3,0,5.0,8,1.0,0.0,0.0,2.0,0.0,2.0,0.0,3,0.0,1.0,0.0,5,6,0.0,0.0,1.0,0.0,0.0,76.0,5.0,62.5,1.0,52.0,3.0,2.0,2.0,39.0
-West Coast,2026,4,Melbourne,9,L,,3,2,6.0,9,1.0,0.0,0.0,2.0,0.0,2.0,1.0,3,1.0,2.0,0.0,5,4,0.0,1.0,1.0,0.0,0.0,78.0,6.0,66.7,2.0,119.0,4.0,1.0,0.0,41.0
-West Coast,2026,5,Greater Western Sydney,10,W,,7,6,4.0,11,0.0,1.0,0.0,3.0,1.0,1.0,1.0,2,0.0,2.0,0.0,5,8,0.0,1.0,0.0,0.0,2.0,75.0,9.0,81.8,6.0,141.0,2.0,1.0,0.0,67.0
-West Coast,2026,6,Collingwood,11,L,,6,2,6.0,12,2.0,0.0,0.0,1.0,0.0,4.0,1.0,2,1.0,1.0,0.0,4,9,0.0,1.0,1.0,0.0,0.0,66.0,10.0,83.3,2.0,108.0,2.0,0.0,0.0,56.0
-West Coast,2026,7,Essendon,12,W,,2,2,2.0,4,0.0,0.0,0.0,2.0,0.0,0.0,0.0,0,0.0,0.0,0.0,1,3,0.0,0.0,0.0,0.0,0.0,75.0,4.0,100.0,2.0,13.0,0.0,1.0,1.0,23.0
-West Coast,2026,8,Port Adelaide,13,L,,2,0,2.0,4,0.0,1.0,0.0,2.0,0.0,0.0,2.0,3,1.0,2.0,0.0,3,1,0.0,0.0,0.0,0.0,0.0,63.0,2.0,50.0,1.0,64.0,3.0,1.0,2.0,18.0
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played
+West Coast,2025,1↑,Greater Western Sydney,18,L,37,6,1,,6,,,,,,3,,2,,,,1,5,,,,,,35
+West Coast,2025,2↓,Port Adelaide,19,L,37,3,1,4,7,,,,,,,,1,,,,3,4,,,,,,50
+West Coast,2026,3,Sydney,5,L,37,3,2,2,5,,,,4,,3,,2,,,,3,2,1,,,1,,67
+West Coast,2026,4,St Kilda,8,L,37,2,1,4,6,,,,,,,,,,,,2,4,,,4,,,69
+West Coast,2026,5,Richmond,9,L,37,3,,5,8,1,,,2,,2,,3,,1,,5,6,,,1,,,76
+West Coast,2026,6,Melbourne,10,L,37,3,2,6,9,1,,,2,,2,1,3,1,2,,5,4,,1,1,,,78
+West Coast,2026,7,Greater Western Sydney,11,W,37,7,6,4,11,,1,,3,1,1,1,2,,2,,5,8,,1,,,2,75
+West Coast,2026,8,Collingwood,12,L,37,6,2,6,12,2,,,1,,4,1,2,1,1,,4,9,,1,1,,,66
+West Coast,2026,9,Essendon,13,W,37,2,2,2,4,,,,2,,,,,,,,1,3,,,,,,75
+West Coast,2026,10,Port Adelaide,14,L,37,2,,2,4,,1,,2,,,2,3,1,2,,3,1,,,,,,63

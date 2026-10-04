@@ -1,0 +1,41 @@
+[dataset-report] starting stage: raw
+[dataset-report] running raw data summary stage
+{
+  "stage": "raw",
+  "raw_player_rows": 711011,
+  "raw_match_rows": 17056,
+  "processed_player_rows": 0,
+  "processed_match_rows": 0,
+  "issues": 0
+}
+[dataset-report] starting stage: processed
+[dataset-report] running processed parquet summary stage
+{
+  "stage": "processed",
+  "raw_player_rows": 0,
+  "raw_match_rows": 0,
+  "processed_player_rows": 154266,
+  "processed_match_rows": 2270,
+  "issues": 1
+}
+[dataset-report] starting stage: features
+[dataset-report] running feature checks with chunk_size=50000
+{
+  "stage": "features",
+  "raw_player_rows": 0,
+  "raw_match_rows": 0,
+  "processed_player_rows": 0,
+  "processed_match_rows": 0,
+  "issues": 0
+}
+[dataset-report] starting stage: compile
+[dataset-report] compiling markdown report from cached stage summaries
+{
+  "stage": "compile",
+  "raw_player_rows": 711011,
+  "raw_match_rows": 17056,
+  "processed_player_rows": 154266,
+  "processed_match_rows": 2270,
+  "issues": 1
+}
+[dataset-report] complete: reports/dataset_quality_report.md

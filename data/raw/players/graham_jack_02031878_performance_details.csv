@@ -1,22 +1,9 @@
-team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
-Melbourne,1897,1,Carlton,5,W,,,,,,1.0,,,,,,,,,,,,,,,,,,,,,,,,,,
-Melbourne,1897,2,Collingwood,13,L,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-Melbourne,1898,3,South Melbourne,6,L,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-Melbourne,1898,4,Geelong,7,W,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-Melbourne,1898,5,St Kilda,8,W,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-Melbourne,1898,6,Essendon,12,L,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-Melbourne,1899,7,South Melbourne,14,L,,,,,,1.0,,,,,,,,,,,,,,,,,,,,,,,,,,
-Melbourne,1899,8,Carlton,17,L,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-West Coast,2026,5,Gold Coast,1,L,,10.0,4.0,9.0,19.0,0.0,0.0,0.0,8.0,1.0,3.0,4.0,3.0,2.0,1.0,0.0,9.0,9.0,0.0,0.0,0.0,0.0,1.0,78.0,12.0,63.2,5.0,203.0,2.0,2.0,0.0,83.0
-West Coast,2026,6,North Melbourne,2,W,,11.0,1.0,12.0,23.0,0.0,0.0,0.0,7.0,1.0,6.0,4.0,4.0,2.0,3.0,0.0,8.0,15.0,0.0,0.0,0.0,0.0,1.0,83.0,21.0,91.3,4.0,356.0,3.0,4.0,1.0,88.0
-West Coast,2026,7,Port Adelaide,3,W,,10.0,3.0,3.0,13.0,1.0,0.0,0.0,9.0,1.0,0.0,3.0,7.0,2.0,3.0,0.0,6.0,8.0,0.0,0.0,0.0,0.0,1.0,72.0,9.0,69.2,4.0,146.0,2.0,0.0,1.0,65.0
-West Coast,2026,4,Sydney,4,L,,12.0,3.0,7.0,19.0,0.0,0.0,0.0,3.0,2.0,5.0,2.0,8.0,2.0,5.0,0.0,7.0,15.0,0.0,0.0,0.0,0.0,0.0,68.0,12.0,63.2,3.0,294.0,6.0,1.0,0.0,53.0
-West Coast,2026,5,Geelong,5,L,,5.0,0.0,9.0,14.0,1.0,0.0,0.0,6.0,1.0,2.0,2.0,4.0,1.0,3.0,0.0,6.0,7.0,0.0,0.0,0.0,0.0,0.0,69.0,11.0,78.6,4.0,176.0,5.0,1.0,0.0,71.0
-West Coast,2026,6,Carlton,16,L,,13.0,3.0,10.0,23.0,0.0,0.0,0.0,3.0,2.0,4.0,4.0,2.0,0.0,0.0,0.0,6.0,17.0,0.0,0.0,0.0,0.0,0.0,72.0,19.0,82.6,7.0,368.0,3.0,2.0,1.0,80.0
-West Coast,2026,7,Adelaide,17,L,,4.0,1.0,8.0,12.0,0.0,0.0,0.0,6.0,1.0,1.0,3.0,3.0,1.0,2.0,0.0,7.0,6.0,0.0,0.0,0.0,0.0,1.0,74.0,8.0,66.7,2.0,83.0,2.0,1.0,0.0,57.0
-West Coast,2026,8,Western Bulldogs,18,L,,11.0,4.0,7.0,18.0,1.0,0.0,0.0,4.0,1.0,5.0,1.0,2.0,0.0,1.0,0.0,4.0,14.0,0.0,1.0,0.0,0.0,2.0,77.0,14.0,77.8,6.0,272.0,2.0,1.0,0.0,86.0
-West Coast,2026,9,Brisbane Lions,19,L,,11.0,4.0,2.0,13.0,0.0,0.0,0.0,3.0,3.0,1.0,2.0,0.0,3.0,0.0,0.0,7.0,6.0,0.0,0.0,1.0,0.0,0.0,78.0,8.0,61.5,4.0,220.0,2.0,2.0,2.0,70.0
-West Coast,2026,10,Richmond,21,L,,9.0,1.0,9.0,18.0,0.0,0.0,0.0,11.0,1.0,3.0,5.0,3.0,2.0,1.0,0.0,11.0,8.0,0.0,0.0,0.0,0.0,1.0,76.0,14.0,77.8,5.0,265.0,4.0,5.0,5.0,109.0
-West Coast,2026,11,Collingwood,22,L,,10.0,1.0,7.0,17.0,1.0,0.0,0.0,6.0,1.0,6.0,1.0,1.0,0.0,0.0,0.0,3.0,14.0,0.0,0.0,0.0,0.0,1.0,76.0,13.0,76.5,7.0,263.0,1.0,0.0,0.0,81.0
-West Coast,2026,12,Greater Western Sydney,23,L,,11.0,3.0,15.0,26.0,0.0,0.0,0.0,8.0,3.0,0.0,5.0,4.0,2.0,1.0,0.0,14.0,14.0,0.0,0.0,1.0,0.0,0.0,77.0,18.0,69.2,6.0,132.0,1.0,5.0,1.0,108.0
-West Coast,2026,13,Hawthorn,24,L,,11.0,1.0,10.0,21.0,0.0,0.0,0.0,7.0,3.0,1.0,2.0,7.0,1.0,3.0,0.0,6.0,16.0,0.0,0.0,1.0,0.0,1.0,76.0,13.0,61.9,8.0,271.0,5.0,2.0,0.0,61.0
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played
+Melbourne,1897,1,Carlton,5,W,,,,,,1,,,,,,,,,,,,,,,,,,
+Melbourne,1897,2,Collingwood,13,L,,,,,,,,,,,,,,,,,,,,,,,,
+Melbourne,1898,3,South Melbourne,6,L,,,,,,,,,,,,,,,,,,,,,,,,
+Melbourne,1898,4,Geelong,7,W,,,,,,,,,,,,,,,,,,,,,,,,
+Melbourne,1898,5,St Kilda,8,W,,,,,,,,,,,,,,,,,,,,,,,,
+Melbourne,1898,6,Essendon,12,L,,,,,,,,,,,,,,,,,,,,,,,,
+Melbourne,1899,7,South Melbourne,14,L,,,,,,1,,,,,,,,,,,,,,,,,,
+Melbourne,1899,8,Carlton,17,L,,,,,,,,,,,,,,,,,,,,,,,,

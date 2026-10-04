@@ -91,7 +91,8 @@ class TeamFeatureEngineer:
     
     def aggregate_lineup_features(self, ldf: pd.DataFrame, pldf: pd.DataFrame) -> pd.DataFrame:
         """Aggregate player features to team level."""
-        # Merge lineup with player features
+        # Build per-team aggregates from player match records (available across
+        # historical seasons), then optionally include lineup keys when present.
         agg_cols = ['fantasy6', 'disposal6', 'inexperience', 'mg6', 'si6', 'to6', 'ed6',
                     'cp6', 'cl6', 'i50_6', 'r50_6']
         agg_cols = [c for c in agg_cols if c in pldf.columns]
@@ -102,8 +103,19 @@ class TeamFeatureEngineer:
             .rename(columns={'team': 'team_name'})
         )
 
-        # Merge with lineup data
-        xldf = ldf.merge(agg_stats, on=['team_name', 'rid'], how='left')
+        # Keep complete historical coverage by defaulting to aggregated player keys.
+        # When lineup data exists, include its keys too so lineup-only rounds can
+        # still appear (e.g., upcoming prediction windows).
+        if ldf is not None and not ldf.empty and {'team_name', 'rid'}.issubset(ldf.columns):
+            lineup_keys = ldf[['team_name', 'rid']].drop_duplicates()
+            base_keys = pd.concat(
+                [agg_stats[['team_name', 'rid']], lineup_keys],
+                ignore_index=True
+            ).drop_duplicates()
+        else:
+            base_keys = agg_stats[['team_name', 'rid']].drop_duplicates()
+
+        xldf = base_keys.merge(agg_stats, on=['team_name', 'rid'], how='left')
 
         return xldf[['rid', 'team_name'] + agg_cols]
     

@@ -1,0 +1,10 @@
+[dataset-report] starting stage: compile
+[dataset-report] compiling markdown report from cached stage summaries
+{
+  "stage": "compile",
+  "raw_player_rows": 711011,
+  "raw_match_rows": 17056,
+  "processed_player_rows": 154266,
+  "processed_match_rows": 2270,
+  "issues": 0
+}

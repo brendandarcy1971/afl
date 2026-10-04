@@ -1,0 +1,10 @@
+[dataset-report] starting stage: processed
+[dataset-report] running processed parquet summary stage
+{
+  "stage": "processed",
+  "raw_player_rows": 0,
+  "raw_match_rows": 0,
+  "processed_player_rows": 154266,
+  "processed_match_rows": 2270,
+  "issues": 0
+}

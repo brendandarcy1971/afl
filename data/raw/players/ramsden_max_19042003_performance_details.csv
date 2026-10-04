@@ -1,12 +1,12 @@
-team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
-Hawthorn,2023,1,Western Bulldogs,7,L,38.0,1.0,2.0,5.0,6,,,9,,,,,3,,,,3,3,,1.0,1.0,,,73.0,,,,,,,,
-Hawthorn,2023,2↓,Melbourne,23,L,38.0,4.0,3.0,4.0,8,,1.0,5,,1.0,2.0,,3,1.0,1.0,,4,5,1.0,1.0,1.0,,,56.0,,,,,,,,
-Hawthorn,2024,3,Collingwood,5,L,38.0,4.0,5.0,5.0,9,1.0,,3,3.0,1.0,1.0,2.0,1,2.0,,,4,4,1.0,1.0,,,,83.0,,,,,,,,
-Hawthorn,2024,4,Gold Coast,6,L,38.0,3.0,2.0,3.0,6,,,7,2.0,,,,3,1.0,,,3,3,,,2.0,,,74.0,,,,,,,,
-Hawthorn,2024,5↑,Sydney,8,L,38.0,,,2.0,2,,,1,1.0,,1.0,,1,,1.0,,1,1,,,,,,39.0,,,,,,,,
-Hawthorn,2025,6,Western Bulldogs,14,W,38.0,5.0,4.0,4.0,9,,1.0,2,3.0,,1.0,1.0,1,,,,7,3,2.0,2.0,4.0,,1.0,80.0,,,,,,,,
-Hawthorn,2025,7,Adelaide,15,W,38.0,6.0,2.0,4.0,10,,1.0,2,3.0,1.0,1.0,2.0,2,2.0,,,7,3,1.0,,6.0,,,81.0,,,,,,,,
-Hawthorn,2025,8,North Melbourne,17,W,38.0,8.0,4.0,4.0,12,3.0,1.0,4,1.0,,3.0,2.0,1,3.0,,,7,5,2.0,3.0,2.0,,,80.0,,,,,,,,
-Hawthorn,2025,9↓,St Kilda,18,W,38.0,5.0,5.0,,5,1.0,,4,,,,,1,,,,3,2,3.0,2.0,,,1.0,52.0,,,,,,,,
-Hawthorn,2026,1,Fremantle,9,L,,3.0,4.0,4.0,7,0.0,1.0,0,0.0,0.0,1.0,1.0,3,1.0,1.0,0.0,5,2,2.0,0.0,4.0,0.0,0.0,81.0,5.0,71.4,3.0,72.0,3.0,0.0,0.0,35.0
-Hawthorn,2026,2,Melbourne,10,L,,3.0,2.0,9.0,12,1.0,0.0,0,1.0,0.0,0.0,0.0,1,0.0,0.0,0.0,5,7,0.0,1.0,0.0,0.0,0.0,77.0,9.0,75.0,4.0,22.0,0.0,3.0,0.0,46.0
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played
+Hawthorn,2023,1,Western Bulldogs,7,L,38,1,2,5,6,,,9,,,,,3,,,,3,3,,1,1,,,73
+Hawthorn,2023,2↓,Melbourne,23,L,38,4,3,4,8,,1,5,,1,2,,3,1,1,,4,5,1,1,1,,,56
+Hawthorn,2024,3,Collingwood,5,L,38,4,5,5,9,1,,3,3,1,1,2,1,2,,,4,4,1,1,,,,83
+Hawthorn,2024,4,Gold Coast,6,L,38,3,2,3,6,,,7,2,,,,3,1,,,3,3,,,2,,,74
+Hawthorn,2024,5↑,Sydney,8,L,38,,,2,2,,,1,1,,1,,1,,1,,1,1,,,,,,39
+Hawthorn,2025,6,Western Bulldogs,14,W,38,5,4,4,9,,1,2,3,,1,1,1,,,,7,3,2,2,4,,1,80
+Hawthorn,2025,7,Adelaide,15,W,38,6,2,4,10,,1,2,3,1,1,2,2,2,,,7,3,1,,6,,,81
+Hawthorn,2025,8,North Melbourne,17,W,38,8,4,4,12,3,1,4,1,,3,2,1,3,,,7,5,2,3,2,,,80
+Hawthorn,2025,9↓,St Kilda,18,W,38,5,5,,5,1,,4,,,,,1,,,,3,2,3,2,,,1,52
+Hawthorn,2026,10,Fremantle,10,L,38,3,4,4,7,,1,,,,1,1,3,1,1,,5,2,2,,4,,,81
+Hawthorn,2026,11,Melbourne,11,L,38,3,2,9,12,1,,,1,,,,1,,,,5,7,,1,,,,77

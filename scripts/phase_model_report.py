@@ -1,6 +1,6 @@
 """Generate a detailed training report for the Phase NN model.
 
-Matches the format of detailed_model_report_*.txt from the logistic model.
+Matches the format of detailed_model_report_*.md from the logistic model.
 
 Usage:
     python3 scripts/phase_model_report.py
@@ -31,6 +31,20 @@ PROJECT_ROOT = Path(__file__).parent.parent
 def bar(val, max_val=1.0, width=30):
     filled = int(round(val / max_val * width)) if max_val > 0 else 0
     return '█' * filled
+
+
+def pct_of_rows(count, total_rows):
+    if total_rows <= 0:
+        return 0.0
+    return 100.0 * float(count) / float(total_rows)
+
+
+def count_with_row_pct(count, total_rows):
+    return f"{int(count):,} [{pct_of_rows(count, total_rows):.1f}% of rows]"
+
+
+def table_shape_line(n_rows, n_cols):
+    return f"Rows: {int(n_rows):,} | Columns: {int(n_cols)}"
 
 
 def summarize_feature_importance(model, X_test, feature_cols, phase_indices, max_rows=256):
@@ -101,6 +115,63 @@ def summarize_phase_tuning_matrix(report_dir: Path, max_rows=5):
             f"{r['bce_lambda']:>6.1f}"
         )
     return lines
+
+
+def load_logistic_metrics() -> dict | None:
+    """Load saved logistic model metrics for side-by-side benchmarks."""
+    path = PROJECT_ROOT / 'data' / 'processed' / 'v1' / 'model_metrics.json'
+    if not path.exists():
+        return None
+    try:
+        return json.loads(path.read_text(encoding='utf-8'))
+    except Exception:
+        return None
+
+
+def bootstrap_classification_metrics(y_true, probs, n_boot=200, seed=42):
+    """Bootstrap holdout predictions to estimate metric stability."""
+    y_arr = np.asarray(y_true, dtype=int)
+    p_arr = np.asarray(probs, dtype=float)
+    n = len(y_arr)
+    if n == 0:
+        return {}
+
+    rng = np.random.default_rng(seed)
+    acc_samples = []
+    top30_samples = []
+    logloss_samples = []
+
+    for _ in range(n_boot):
+        idx = rng.integers(0, n, n)
+        y_b = y_arr[idx]
+        p_b = np.clip(p_arr[idx], 1e-9, 1 - 1e-9)
+        pred_b = (p_b >= 0.5).astype(int)
+        acc_samples.append(float(np.mean(pred_b == y_b)))
+
+        conf_b = np.maximum(p_b, 1 - p_b)
+        thr = np.percentile(conf_b, 70)
+        mask = conf_b >= thr
+        top30_samples.append(float(np.mean(pred_b[mask] == y_b[mask])) if np.any(mask) else np.nan)
+
+        ll = -np.mean(y_b * np.log(p_b) + (1 - y_b) * np.log(1 - p_b))
+        logloss_samples.append(float(ll))
+
+    def _summ(v):
+        vals = np.asarray(v, dtype=float)
+        vals = vals[~np.isnan(vals)]
+        return {
+            'mean': float(np.mean(vals)),
+            'std': float(np.std(vals, ddof=1)) if len(vals) > 1 else 0.0,
+            'p05': float(np.percentile(vals, 5)),
+            'p95': float(np.percentile(vals, 95)),
+        }
+
+    return {
+        'n_boot': n_boot,
+        'accuracy': _summ(acc_samples),
+        'top30_accuracy': _summ(top30_samples),
+        'log_loss': _summ(logloss_samples),
+    }
 
 
 def load_model_and_data():
@@ -211,6 +282,8 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
     w = lines.append
 
     generated_ts = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    w(f"Generated Timestamp: {generated_ts}")
+    w("")
     w("PHASE NN MODEL REPORT")
     w("=" * 80)
     w(f"Version: Phase NN v2")
@@ -225,16 +298,16 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
     year_min = rid_to_year.get(int(x_raw['rid'].min()), 0)
     year_max = rid_to_year.get(int(x_raw['rid'].max()), 0)
     w(f"Full Dataset:")
-    w(f"  Total Matches:          {total_matches:,}")
+    w(f"  Total Matches:          {count_with_row_pct(total_matches, total_matches)}")
     w(f"  Year Range:             {year_min}-{year_max}")
     w(f"")
     n_train, n_test = len(X_train), len(X_test)
     test_home_wins = int(y_test.sum())
     w(f"Train/Test Split:")
-    w(f"  Training set:           {n_train:,} matches ({100*n_train/(n_train+n_test):.1f}%)")
-    w(f"  Test set:               {n_test:,} matches ({100*n_test/(n_train+n_test):.1f}%)")
-    w(f"  Test home wins:         {test_home_wins:,} ({100*test_home_wins/n_test:.1f}%)")
-    w(f"  Test away wins:         {n_test - test_home_wins:,} ({100*(n_test-test_home_wins)/n_test:.1f}%)")
+    w(f"  Training set:           {count_with_row_pct(n_train, n_train + n_test)}")
+    w(f"  Test set:               {count_with_row_pct(n_test, n_train + n_test)}")
+    w(f"  Test home wins:         {count_with_row_pct(test_home_wins, n_test)}")
+    w(f"  Test away wins:         {count_with_row_pct(n_test - test_home_wins, n_test)}")
     w("")
 
     # ── Architecture ─────────────────────────────────────────────────────
@@ -310,6 +383,7 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
     # ── Lift chart ────────────────────────────────────────────────────────
     w("📊 CUMULATIVE ACCURACY LIFT CHART")
     w("=" * 65)
+    w(table_shape_line(10, 6))
     w(f"Top %  | Predicted  | Actual   | Lift | Volume  | Chart")
     w(f"-------|------------|----------|------|---------|" + "-" * 35)
     w("Lift = actual accuracy / naive home-win baseline")
@@ -342,7 +416,8 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
         lift = pred_acc / max(home_rate, 1e-9)
         label = "Final" if pct == 100 else f"  {pct}%"
         flag  = "🟢" if pred_acc >= home_rate else "🔴"
-        w(f" {label:>5}  |  {100*pred_conf:6.1f}%   | {flag} {100*pred_acc:5.1f}%  | {lift:5.2f}x |  {n:6,} | {bar(pred_acc, 1.0, 30)}")
+        volume_label = count_with_row_pct(n, n_test)
+        w(f" {label:>5}  |  {100*pred_conf:6.1f}%   | {flag} {100*pred_acc:5.1f}%  | {lift:5.2f}x | {volume_label:<24} | {bar(pred_acc, 1.0, 30)}")
 
     w(f"-------|------------|----------|------|---------|" + "-" * 35)
     w(f"Baseline (home wins): {100*home_rate:.1f}%")
@@ -374,10 +449,12 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
         bins.append((lo, hi, pred_mean, actual_mean, n, ratio))
 
     w(f"Calibration by Probability Bins (after isotonic calibration):")
+    w(table_shape_line(len(bins), 5))
     w(f"Bin Range    | Predicted | Actual | Count | Calibration")
     w(f"-------------------------------------------------------")
     for lo, hi, pred_mean, actual_mean, n, ratio in bins:
-        w(f"{lo:.1f}-{hi:.1f}    |     {pred_mean:.3f} |  {actual_mean:.3f} | {n:>5} |       {ratio:.3f}")
+        count_label = count_with_row_pct(n, n_test)
+        w(f"{lo:.1f}-{hi:.1f}    |     {pred_mean:.3f} |  {actual_mean:.3f} | {count_label:<24} |       {ratio:.3f}")
     w("")
     w(f"Overall Calibration Metrics:")
     w(f"  Mean Predicted Probability: {float(np.mean(cal_probs)):.4f}")
@@ -457,6 +534,8 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
     w("=" * 60)
     rows, _ = summarize_feature_importance(model, X_test, feature_cols, phase_indices)
     if rows:
+        n_top = min(15, len(rows))
+        w(table_shape_line(n_top, 3))
         w(f"{'Feature':<32} {'Abs grad':>10}  {'Phase'}")
         w(f"{'─'*60}")
         for name, importance, idx in rows[:15]:
@@ -471,6 +550,7 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
     # ── Phase feature breakdown ───────────────────────────────────────────
     w("PHASE FEATURE BREAKDOWN")
     w("=" * 60)
+    w(table_shape_line(len(PHASE_FEATURES) + 1, 3))
     w(f"{'Phase':<16} {'Features':>8}  Columns")
     w(f"{'─'*60}")
     total_feats = 0
@@ -489,6 +569,7 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
         X_t = torch.FloatTensor(X_test)
         phase_scores_dict = model.phase_scores_numpy(X_test)
 
+    w(table_shape_line(len(PhaseNN.PHASE_NAMES), 5))
     w(f"{'Phase':<16} {'Mean |score|':>12}  {'Std':>8}  {'Home adv%':>10}  Bar")
     w(f"{'─'*65}")
     for phase in PhaseNN.PHASE_NAMES:
@@ -509,6 +590,7 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
 
     errors = pred_margin - m_test_raw
     w(f"Predicted vs Actual Margin by Confidence Decile:")
+    w(table_shape_line(10, 5))
     w(f"{'Decile':<10} {'Pred margin':>12} {'Actual margin':>14} {'Error':>8} {'N':>6}")
     w(f"{'─'*55}")
     order_conf = np.argsort(-confidence)
@@ -518,7 +600,8 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
         pm  = float(np.mean(pred_margin[idx]))
         am  = float(np.mean(m_test_raw[idx]))
         err = float(np.mean(np.abs(errors[idx])))
-        w(f"  {d+1:>2} (top {(d+1)*10:>3}%)  {pm:>+10.1f}   {am:>+12.1f}   {err:>7.1f}   {len(idx):>5}")
+        decile_count = count_with_row_pct(len(idx), n_test)
+        w(f"  {d+1:>2} (top {(d+1)*10:>3}%)  {pm:>+10.1f}   {am:>+12.1f}   {err:>7.1f}   {decile_count}")
     w("")
     w(f"Overall margin stats:")
     w(f"  MAE:              {metrics['margin_mae']:.1f} pts")
@@ -528,24 +611,77 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
     w(f"  Mean actual:      {float(np.mean(m_test_raw)):+.1f} pts  (home advantage)")
     w("")
 
-    # ── Cross-validation status ──────────────────────────────────────────
+    # ── Cross-validation and stability summary ───────────────────────────
     w("📊 CROSS-VALIDATION RESULTS")
     w("=" * 60)
-    w("  This Phase NN report is based on a single train/test split.")
-    w("  No saved cross-validation summary was found for this checkpoint.")
-    w("  Use the training pipeline with CV enabled to generate a formal cross-validation table.")
-    w("  Feature stability analysis will be added automatically once CV metrics are saved.")
+    cv = metrics.get('cross_validation')
+    if isinstance(cv, dict) and cv:
+        k = cv.get('n_folds') or cv.get('folds') or 'N/A'
+        acc_mean = cv.get('test_accuracy_mean') or cv.get('mean_test_accuracy')
+        acc_std = cv.get('test_accuracy_std') or cv.get('std_test_accuracy')
+        ll_mean = cv.get('test_log_loss_mean') or cv.get('mean_test_log_loss')
+        ll_std = cv.get('test_log_loss_std') or cv.get('std_test_log_loss')
+        w(f"Saved CV summary detected (folds={k}).")
+        if acc_mean is not None:
+            std_txt = f" ± {acc_std:.4f}" if isinstance(acc_std, (int, float)) else ""
+            w(f"  Test accuracy: {float(acc_mean):.4f}{std_txt}")
+        if ll_mean is not None:
+            std_txt = f" ± {ll_std:.4f}" if isinstance(ll_std, (int, float)) else ""
+            w(f"  Test log loss: {float(ll_mean):.4f}{std_txt}")
+    else:
+        boot = bootstrap_classification_metrics(y_test, cal_probs, n_boot=200, seed=settings.RANDOM_STATE)
+        w("Saved fold-level CV metrics were not found for this checkpoint.")
+        w("Using holdout bootstrap (200 resamples) to provide a completeness stability summary:")
+        w(table_shape_line(3, 4))
+        w(f"{'Metric':<20} {'Mean':>8} {'Std':>8} {'90% interval':>20}")
+        w(f"{'-'*60}")
+        for label, key in [
+            ("Accuracy", 'accuracy'),
+            ("Top 30% accuracy", 'top30_accuracy'),
+            ("Log loss", 'log_loss'),
+        ]:
+            stats = boot[key]
+            w(
+                f"{label:<20} {stats['mean']:>8.4f} {stats['std']:>8.4f} "
+                f"[{stats['p05']:.4f}, {stats['p95']:.4f}]"
+            )
     w("")
 
     w("⚡ BENCHMARK SUMMARY")
     w("=" * 60)
-    w("No benchmark results are available for this Phase NN checkpoint.")
-    w("Run 'python3 pipelines/tune_phase_nn.py' or 'make tune-phase' to generate a search sweep and comparison table.")
+    logistic_metrics = load_logistic_metrics()
+    phase_test_acc_pct = float(metrics.get('test_accuracy', 0.0)) * 100.0
+    phase_top30 = float(metrics.get('top_30_percent_accuracy', 0.0))
+    baseline_home_pct = 100.0 * home_rate
+    baseline_random_pct = 50.0
+    baseline_away_pct = 100.0 * (1 - home_rate)
+    logistic_test_acc_pct = None
+    logistic_top30 = None
+    if logistic_metrics is not None:
+        logistic_test_acc_pct = 100.0 * float(logistic_metrics.get('test_accuracy', 0.0))
+        logistic_top30 = float(logistic_metrics.get('top_30_percent_accuracy', 0.0))
+
+    w(table_shape_line(5 if logistic_test_acc_pct is not None else 4, 3))
+    w(f"{'Model':<20} {'Test Acc':>10} {'Top 30% Acc':>14}")
+    w(f"{'-'*48}")
+    w(f"{'Phase NN':<20} {phase_test_acc_pct:>9.2f}% {phase_top30:>13.2f}%")
+    if logistic_test_acc_pct is not None and logistic_top30 is not None:
+        w(f"{'Logistic v1':<20} {logistic_test_acc_pct:>9.2f}% {logistic_top30:>13.2f}%")
+    w(f"{'Always Home':<20} {baseline_home_pct:>9.2f}% {'-':>14}")
+    w(f"{'Random':<20} {baseline_random_pct:>9.2f}% {'-':>14}")
+    w(f"{'Always Away':<20} {baseline_away_pct:>9.2f}% {'-':>14}")
+    if logistic_test_acc_pct is not None:
+        delta = phase_test_acc_pct - logistic_test_acc_pct
+        w("")
+        w(f"Phase NN vs Logistic (test acc): {delta:+.2f} percentage points")
+    w(f"Phase NN vs Always-Home baseline: {phase_test_acc_pct - baseline_home_pct:+.2f} percentage points")
     w("")
 
     w("🔧 HYPERPARAMETER TUNING RESULTS")
     w("=" * 60)
-    w("Historical tuning result from a separate sweep. This does NOT necessarily match the checkpoint currently loaded for this report.")
+    w("Current checkpoint hyperparameters and latest saved sweep summary:")
+    w(f"  hidden_dim={settings.PHASE_NN_HIDDEN_DIM}, n_layers={settings.PHASE_NN_N_LAYERS}, fusion_dim={settings.PHASE_NN_FUSION_DIM}, dropout={settings.PHASE_NN_DROPOUT}")
+    w(f"  lr={settings.PHASE_NN_LR}, weight_decay={settings.PHASE_NN_WEIGHT_DECAY}, bce_lambda={settings.PHASE_NN_BCE_LAMBDA}")
     tuning_report = find_latest_phase_tuning_report(PROJECT_ROOT / 'reports')
     if tuning_report:
         w(f"Saved tuning report: {tuning_report.name}")
@@ -598,13 +734,18 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
 
             if feature == 'away_team_travel':
                 stats = feature_df.groupby(feature)['home_team_won'].agg(['count', 'sum', 'mean']).round(3)
+                w(table_shape_line(sum(1 for value in [False, True] if value in stats.index), 4))
                 w(f"  {'Value':<15} | {'Count':>8} | {'Home Wins':>10} | {'Win Rate':>10}")
                 w(f"  {'-'*15}-+-{'-'*8}-+-{'-'*10}-+-{'-'*10}")
                 for value in [False, True]:
                     if value in stats.index:
                         row = stats.loc[value]
                         label = 'No Travel' if value is False else 'Travel'
-                        w(f"  {label:<15} | {int(row['count']):>8} | {int(row['sum']):>10} | {row['mean']:>9.1%}")
+                        row_count = int(row['count'])
+                        row_wins = int(row['sum'])
+                        count_label = count_with_row_pct(row_count, len(feature_df))
+                        wins_label = count_with_row_pct(row_wins, len(feature_df))
+                        w(f"  {label:<15} | {count_label:>24} | {wins_label:>24} | {row['mean']:>9.1%}")
                 w("")
                 continue
 
@@ -620,12 +761,17 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
             labels = ['Q1', 'Q2', 'Q3', 'Q4']
             binned = pd.cut(series, bins=edges, labels=labels, include_lowest=True)
             stats = feature_df.assign(_bin=binned).groupby('_bin', observed=True)['home_team_won'].agg(['count', 'sum', 'mean']).round(3)
+            w(table_shape_line(len(stats.index), 4))
             w(f"  {'Bin':<15} | {'Count':>8} | {'Home Wins':>10} | {'Win Rate':>10}")
             w(f"  {'-'*15}-+-{'-'*8}-+-{'-'*10}-+-{'-'*10}")
             for label in labels:
                 if label in stats.index:
                     row = stats.loc[label]
-                    w(f"  {label:<15} | {int(row['count']):>8} | {int(row['sum']):>10} | {row['mean']:>9.1%}")
+                    row_count = int(row['count'])
+                    row_wins = int(row['sum'])
+                    count_label = count_with_row_pct(row_count, len(feature_df))
+                    wins_label = count_with_row_pct(row_wins, len(feature_df))
+                    w(f"  {label:<15} | {count_label:>24} | {wins_label:>24} | {row['mean']:>9.1%}")
             w("")
 
         rows, _ = summarize_feature_importance(model, X_test, feature_cols, phase_indices)
@@ -708,8 +854,8 @@ def main():
     print(report)
 
     if args.save:
-        ts = datetime.now().strftime('%Y%m%d_%H%M%S')
-        out = PROJECT_ROOT / 'reports' / f'phase_model_report_{ts}.txt'
+        month_tag = datetime.now().strftime('%m-%y')
+        out = PROJECT_ROOT / 'reports' / f'phase_nn_report_({month_tag}).md'
         out.write_text(report)
         print(f"\nSaved to {out}")
 

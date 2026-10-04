@@ -20,14 +20,46 @@ class PlayerTransformer:
     def __init__(self):
         self.settings = Settings()
         self.rid_map = {}
+
+    def parse_player_identity(self, stem: str) -> tuple[str, str]:
+        """Return stable player_id and display player_name from filename stem."""
+        parts = stem.split('_')
+        if len(parts) >= 3:
+            last = parts[0]
+            first = parts[1]
+            dob = parts[2]
+            return f"{last}_{first}_{dob}", f"{first.capitalize()} {last.capitalize()}"
+        if len(parts) >= 2:
+            last = parts[0]
+            first = parts[1]
+            return f"{last}_{first}", f"{first.capitalize()} {last.capitalize()}"
+        return stem, stem.replace('_', ' ').title()
         
     def map_round_value(self, r):
         """Map round string values to numeric."""
         try:
             return int(r)
         except ValueError:
+            r_str = str(r).strip()
+
+            # Handle numeric-like strings such as "5.0" safely.
+            try:
+                r_num = float(r_str)
+                if pd.notna(r_num) and r_num.is_integer():
+                    return int(r_num)
+            except (TypeError, ValueError):
+                pass
+
             mapped = non_numeric_map.get(r, None)
-            return int(mapped) if mapped is not None else None
+            if mapped is not None:
+                return int(mapped)
+
+            # Keep consistent with MatchTransformer for "Round N" labels.
+            import re
+            m = re.match(r'^Round\s+(\d+)$', r_str, re.IGNORECASE)
+            if m:
+                return int(m.group(1))
+            return None
     
     def calculate_fantasy_score(self, row: pd.Series) -> float:
         """Calculate fantasy score for a player's game."""
@@ -59,8 +91,9 @@ class PlayerTransformer:
 
                 # Accept exact schema or extended schema (FW backfill adds extra cols)
                 if set(EXPECTED_COLUMNS).issubset(set(df.columns)):
-                    # Extract player name from filename
-                    player_name = '_'.join(filepath.stem.split('_')[:2])
+                    # Extract stable identity from filename (includes DOB token).
+                    player_id, player_name = self.parse_player_identity(filepath.stem)
+                    df['player_id'] = player_id
                     df['player_name'] = player_name
 
                     combined_df = pd.concat([combined_df, df], ignore_index=True)
@@ -109,6 +142,15 @@ class PlayerTransformer:
                     r_str = str(r)
                     if r_str.isdigit():
                         return int(r_str)
+
+                    # Handle numeric-like strings such as "5.0".
+                    try:
+                        r_num = float(r_str)
+                        if pd.notna(r_num) and r_num.is_integer():
+                            return int(r_num)
+                    except (TypeError, ValueError):
+                        pass
+
                     mapped = non_numeric_map.get(r_str)
                     return int(mapped) if mapped is not None else None
 
@@ -150,8 +192,9 @@ class PlayerTransformer:
         # Add inexperience metric
         df['inexperience'] = self.settings.MAX_GAMES_INEXPERIENCE - df['games_played'].clip(upper=self.settings.MAX_GAMES_INEXPERIENCE)
         
-        # Sort for rolling calculations
-        df = df.sort_values(['player_name', 'rid'])
+        # Sort for rolling calculations (stable per-person key).
+        group_key = 'player_id' if 'player_id' in df.columns else 'player_name'
+        df = df.sort_values([group_key, 'rid'])
         
         # Add rolling features with optional lag
         window = self.settings.ROLLING_WINDOW
@@ -159,11 +202,11 @@ class PlayerTransformer:
         if use_lag:
             # Traditional lagged features for historical modeling
             df['fantasy6'] = (
-                df.groupby('player_name')['fantasy_score']
+                df.groupby(group_key)['fantasy_score']
                 .transform(lambda s: s.shift(1).rolling(window, min_periods=1).sum())
             )
             df['disposal6'] = (
-                df.groupby('player_name')['disposals']
+                df.groupby(group_key)['disposals']
                 .transform(lambda s: s.shift(1).rolling(window, min_periods=1).sum())
             )
             for col, out in [('metres_gained', 'mg6'), ('score_involvements', 'si6'),
@@ -172,7 +215,7 @@ class PlayerTransformer:
                              ('inside_50s', 'i50_6'), ('rebound_50s', 'r50_6')]:
                 if col in df.columns:
                     df[out] = (
-                        df.groupby('player_name')[col]
+                        df.groupby(group_key)[col]
                         .transform(lambda s: s.shift(1).rolling(window, min_periods=1).mean())
                     )
                 else:
@@ -180,11 +223,11 @@ class PlayerTransformer:
         else:
             # Current features for prediction (includes most recent data)
             df['fantasy6'] = (
-                df.groupby('player_name')['fantasy_score']
+                df.groupby(group_key)['fantasy_score']
                 .transform(lambda s: s.rolling(window, min_periods=1).sum())
             )
             df['disposal6'] = (
-                df.groupby('player_name')['disposals']
+                df.groupby(group_key)['disposals']
                 .transform(lambda s: s.rolling(window, min_periods=1).sum())
             )
             for col, out in [('metres_gained', 'mg6'), ('score_involvements', 'si6'),
@@ -193,7 +236,7 @@ class PlayerTransformer:
                              ('inside_50s', 'i50_6'), ('rebound_50s', 'r50_6')]:
                 if col in df.columns:
                     df[out] = (
-                        df.groupby('player_name')[col]
+                        df.groupby(group_key)[col]
                         .transform(lambda s: s.rolling(window, min_periods=1).mean())
                     )
                 else:
@@ -215,15 +258,11 @@ class PlayerTransformer:
         df = self.process_numeric_columns(df)
         
         # Filter by year
-        max_years = df.groupby('player_name')['year'].max()
+        group_key = 'player_id' if 'player_id' in df.columns else 'player_name'
+        max_years = df.groupby(group_key)['year'].max()
         valid_players = max_years[max_years >= self.settings.MIN_YEAR_FILTER].index
-        df = df[df['player_name'].isin(valid_players)]
+        df = df[df[group_key].isin(valid_players)]
         print(f"Player rows after year filter: {len(df)} | unique players: {df['player_name'].nunique()}")
-
-        # Format player names
-        df['player_name'] = df['player_name'].str.split('_').apply(
-            lambda x: f"{x[1].capitalize()} {x[0].capitalize()}"
-        )
         
         # Create RID mapping
         print("Creating RID mapping...")
@@ -263,15 +302,16 @@ class PlayerTransformer:
         
         # Recalculate rolling features WITHOUT lag for prediction
         print("Recalculating rolling features without lag...")
-        df = df.sort_values(['player_name', 'rid'])
+        group_key = 'player_id' if 'player_id' in df.columns else 'player_name'
+        df = df.sort_values([group_key, 'rid'])
         
         window = self.settings.ROLLING_WINDOW
         df['fantasy6'] = (
-            df.groupby('player_name')['fantasy_score']
+            df.groupby(group_key)['fantasy_score']
             .transform(lambda s: s.rolling(window, min_periods=1).sum())
         )
         df['disposal6'] = (
-            df.groupby('player_name')['disposals']
+            df.groupby(group_key)['disposals']
             .transform(lambda s: s.rolling(window, min_periods=1).sum())
         )
         for col, out in [('metres_gained', 'mg6'), ('score_involvements', 'si6'),
@@ -280,7 +320,7 @@ class PlayerTransformer:
                          ('inside_50s', 'i50_6'), ('rebound_50s', 'r50_6')]:
             if col in df.columns:
                 df[out] = (
-                    df.groupby('player_name')[col]
+                    df.groupby(group_key)[col]
                     .transform(lambda s: s.rolling(window, min_periods=1).mean())
                 )
             else:

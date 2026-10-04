@@ -1,0 +1,10 @@
+[dataset-report] starting stage: features
+[dataset-report] running feature checks with chunk_size=50000
+{
+  "stage": "features",
+  "raw_player_rows": 0,
+  "raw_match_rows": 0,
+  "processed_player_rows": 0,
+  "processed_match_rows": 0,
+  "issues": 0
+}

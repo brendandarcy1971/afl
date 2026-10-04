@@ -1,15 +1,6 @@
-team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
-Fitzroy,1929,1,Footscray,1,L,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-Fitzroy,1929,2,North Melbourne,2,W,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-Fitzroy,1929,3,Collingwood,5,L,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-Fitzroy,1929,4,Carlton,6,L,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-Fitzroy,1929,5,Essendon,7,L,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-Greater Western Sydney,2026,1,Hawthorn,Opening Round,W,,10.0,6.0,2.0,12.0,0.0,0.0,0.0,2.0,3.0,0.0,0.0,2.0,0.0,0.0,0.0,1.0,11.0,1.0,0.0,6.0,0.0,0.0,78.0,,,,,,,,
-Greater Western Sydney,2026,6,Western Bulldogs,1,L,,10.0,9.0,6.0,16.0,0.0,0.0,0.0,1.0,2.0,0.0,0.0,2.0,1.0,2.0,0.0,7.0,11.0,2.0,0.0,6.0,0.0,0.0,90.0,14.0,87.5,4.0,197.0,3.0,8.0,0.0,79.0
-Greater Western Sydney,2026,7,St Kilda,2,L,,6.0,5.0,9.0,15.0,0.0,0.0,0.0,0.0,4.0,1.0,0.0,5.0,0.0,2.0,0.0,6.0,10.0,0.0,0.0,5.0,0.0,0.0,94.0,13.0,86.7,2.0,334.0,5.0,7.0,0.0,58.0
-Greater Western Sydney,2026,4,Richmond,5,W,,11.0,6.0,2.0,13.0,0.0,0.0,0.0,0.0,6.0,1.0,0.0,1.0,2.0,0.0,0.0,4.0,8.0,1.0,0.0,7.0,0.0,0.0,83.0,10.0,76.9,4.0,342.0,3.0,6.0,0.0,62.0
-Greater Western Sydney,2026,5,Sydney,6,L,,8.0,2.0,3.0,11.0,0.0,0.0,0.0,2.0,2.0,0.0,0.0,4.0,2.0,1.0,0.0,3.0,7.0,0.0,0.0,8.0,0.0,0.0,92.0,7.0,63.6,1.0,212.0,3.0,8.0,0.0,48.0
-Greater Western Sydney,2026,6,North Melbourne,7,W,,6.0,2.0,2.0,8.0,0.0,0.0,0.0,1.0,1.0,2.0,0.0,1.0,0.0,1.0,0.0,4.0,2.0,1.0,0.0,6.0,0.0,0.0,95.0,8.0,100.0,1.0,166.0,1.0,6.0,0.0,51.0
-Greater Western Sydney,2026,8,Gold Coast,8,L,,5.0,0.0,7.0,12.0,0.0,0.0,0.0,4.0,0.0,0.0,1.0,1.0,1.0,1.0,0.0,5.0,8.0,0.0,0.0,9.0,0.0,0.0,96.0,9.0,75.0,2.0,98.0,3.0,5.0,0.0,61.0
-Greater Western Sydney,2026,8,Essendon,9,W,,9.0,3.0,3.0,12.0,0.0,0.0,0.0,2.0,3.0,1.0,0.0,1.0,2.0,1.0,0.0,4.0,9.0,0.0,0.0,8.0,0.0,0.0,95.0,11.0,91.7,2.0,263.0,3.0,4.0,0.0,76.0
-Greater Western Sydney,2026,9,Brisbane Lions,11,W,,0.0,0.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,0.0,12.0,0.0,0.0,0.0,-6.0,0.0,1.0,0.0,6.0
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played
+Fitzroy,1929,1,Footscray,1,L,,,,,,,,,,,,,,,,,,,,,,,,
+Fitzroy,1929,2,North Melbourne,2,W,,,,,,,,,,,,,,,,,,,,,,,,
+Fitzroy,1929,3,Collingwood,5,L,,,,,,,,,,,,,,,,,,,,,,,,
+Fitzroy,1929,4,Carlton,6,L,,,,,,,,,,,,,,,,,,,,,,,,
+Fitzroy,1929,5,Essendon,7,L,,,,,,,,,,,,,,,,,,,,,,,,

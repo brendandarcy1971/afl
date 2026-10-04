@@ -1,20 +1,20 @@
-team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played,effective_disposals,disposal_efficiency,score_involvements,metres_gained,turnovers,intercepts,tackles_inside_50,supercoach_score
-St Kilda,2025,1,Richmond,4,W,5.0,6.0,2.0,12.0,18.0,,1.0,,3.0,1.0,3.0,3.0,1.0,2.0,,,11.0,8.0,,,,,,73.0,,,,,,,,
-St Kilda,2025,2,Port Adelaide,5,W,5.0,6.0,2.0,3.0,9.0,1.0,,,3.0,,3.0,,,,,,1.0,8.0,,,,,,72.0,,,,,,,,
-St Kilda,2025,3,Greater Western Sydney,6,L,5.0,3.0,1.0,5.0,8.0,,,,3.0,,1.0,,2.0,2.0,,,2.0,6.0,,,,,,68.0,,,,,,,,
-St Kilda,2025,4,Fremantle,9,W,5.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-St Kilda,2025,5↑,West Coast,11,L,5.0,2.0,1.0,4.0,6.0,,,,,,1.0,,,,,,3.0,4.0,,,1.0,,1.0,34.0,,,,,,,,
-St Kilda,2025,6,Gold Coast,12,L,5.0,10.0,3.0,9.0,19.0,,,,3.0,,1.0,,3.0,3.0,,,4.0,15.0,,,,,,69.0,,,,,,,,
-St Kilda,2025,7,Melbourne,13,W,5.0,10.0,7.0,3.0,13.0,1.0,,,1.0,5.0,1.0,1.0,1.0,,,,2.0,11.0,,,,,,71.0,,,,,,,,
-St Kilda,2025,8,Western Bulldogs,15,L,5.0,5.0,2.0,5.0,10.0,,,,2.0,1.0,1.0,1.0,,2.0,,,2.0,9.0,,,,,,64.0,,,,,,,,
-St Kilda,2025,9↑,Collingwood,16,L,5.0,1.0,1.0,1.0,2.0,,,,,1.0,,,3.0,,,,1.0,1.0,,,1.0,,,18.0,,,,,,,,
-St Kilda,2025,10,Fremantle,17,L,5.0,7.0,5.0,5.0,12.0,,,,4.0,2.0,1.0,,1.0,1.0,,,4.0,9.0,,,,,,55.0,,,,,,,,
-St Kilda,2025,11,Essendon,24,W,5.0,6.0,4.0,2.0,8.0,,,,4.0,3.0,,,,1.0,,,2.0,6.0,,,1.0,,,67.0,,,,,,,,
-St Kilda,2025,12,Greater Western Sydney,25,L,5.0,3.0,3.0,3.0,6.0,,,,3.0,,1.0,,,,,,2.0,4.0,,,1.0,,,58.0,,,,,,,,
-St Kilda,2026,1,Essendon,17,W,,4.0,4.0,10.0,14.0,0.0,0.0,0.0,2.0,2.0,0.0,0.0,1.0,1.0,1.0,0.0,3.0,11.0,0.0,0.0,2.0,0.0,0.0,57.0,13.0,92.9,5.0,96.0,0.0,2.0,0.0,47.0
-St Kilda,2026,2,Port Adelaide,18,W,,4.0,3.0,7.0,11.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,2.0,9.0,0.0,0.0,1.0,0.0,0.0,64.0,10.0,90.9,2.0,63.0,1.0,1.0,0.0,30.0
-St Kilda,2026,3,Geelong,19,L,,5.0,1.0,8.0,13.0,0.0,0.0,0.0,2.0,3.0,0.0,2.0,2.0,0.0,1.0,0.0,2.0,10.0,0.0,0.0,2.0,0.0,0.0,63.0,12.0,92.3,2.0,183.0,1.0,1.0,0.0,54.0
-St Kilda,2026,4,North Melbourne,20,W,,6.0,4.0,5.0,11.0,0.0,0.0,0.0,0.0,1.0,2.0,1.0,0.0,0.0,0.0,0.0,5.0,6.0,2.0,0.0,0.0,0.0,0.0,58.0,9.0,81.8,3.0,210.0,0.0,3.0,0.0,45.0
-St Kilda,2026,5,Sydney,21,L,,6.0,3.0,7.0,13.0,0.0,0.0,0.0,3.0,0.0,0.0,2.0,0.0,0.0,0.0,0.0,4.0,9.0,0.0,0.0,0.0,0.0,0.0,45.0,11.0,84.6,2.0,173.0,1.0,1.0,1.0,51.0
-St Kilda,2026,6,Richmond,23,W,,7.0,4.0,9.0,16.0,0.0,0.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,4.0,12.0,0.0,0.0,1.0,1.0,0.0,68.0,15.0,93.8,3.0,236.0,1.0,4.0,0.0,57.0
-St Kilda,2026,7,Gold Coast,24,L,,8.0,4.0,10.0,18.0,0.0,0.0,0.0,1.0,0.0,2.0,1.0,1.0,0.0,1.0,0.0,6.0,9.0,1.0,0.0,3.0,0.0,0.0,74.0,17.0,94.4,1.0,137.0,0.0,8.0,0.0,65.0
+team,year,games_played,opponent,round,result,jersey_num,kicks,marks,handballs,disposals,goals,behinds,hit_outs,tackles,rebound_50s,inside_50s,clearances,clangers,free_kicks_for,free_kicks_against,brownlow_votes,contested_possessions,uncontested_possessions,contested_marks,marks_inside_50,one_percenters,bounces,goal_assist,percentage_of_game_played
+St Kilda,2025,1,Richmond,4,W,5,6,2,12,18,,1,,3,1,3,3,1,2,,,11,8,,,,,,73
+St Kilda,2025,2,Port Adelaide,5,W,5,6,2,3,9,1,,,3,,3,,,,,,1,8,,,,,,72
+St Kilda,2025,3,Greater Western Sydney,6,L,5,3,1,5,8,,,,3,,1,,2,2,,,2,6,,,,,,68
+St Kilda,2025,4,Fremantle,9,W,5,,,,,,,,,,,,,,,,,,,,,,,
+St Kilda,2025,5↑,West Coast,11,L,5,2,1,4,6,,,,,,1,,,,,,3,4,,,1,,1,34
+St Kilda,2025,6,Gold Coast,12,L,5,10,3,9,19,,,,3,,1,,3,3,,,4,15,,,,,,69
+St Kilda,2025,7,Melbourne,13,W,5,10,7,3,13,1,,,1,5,1,1,1,,,,2,11,,,,,,71
+St Kilda,2025,8,Western Bulldogs,15,L,5,5,2,5,10,,,,2,1,1,1,,2,,,2,9,,,,,,64
+St Kilda,2025,9↑,Collingwood,16,L,5,1,1,1,2,,,,,1,,,3,,,,1,1,,,1,,,18
+St Kilda,2025,10,Fremantle,17,L,5,7,5,5,12,,,,4,2,1,,1,1,,,4,9,,,,,,55
+St Kilda,2025,11,Essendon,24,W,5,6,4,2,8,,,,4,3,,,,1,,,2,6,,,1,,,67
+St Kilda,2025,12,Greater Western Sydney,25,L,5,3,3,3,6,,,,3,,1,,,,,,2,4,,,1,,,58
+St Kilda,2026,13,Essendon,18,W,5,4,4,10,14,,,,2,2,,,1,1,1,,3,11,,,2,,,57
+St Kilda,2026,14,Port Adelaide,19,W,5,4,3,7,11,,,,1,,,,1,,,,2,9,,,1,,,64
+St Kilda,2026,15,Geelong,20,L,5,5,1,8,13,,,,2,3,,2,2,,1,,2,10,,,2,,,63
+St Kilda,2026,16,North Melbourne,21,W,5,6,4,5,11,,,,,1,2,1,,,,,5,6,2,,,,,58
+St Kilda,2026,17,Sydney,22,L,5,6,3,7,13,,,,3,,,2,,,,,4,9,,,,,,45
+St Kilda,2026,18,Richmond,24,W,5,7,4,9,16,,,,1,,1,,1,,1,,4,12,,,1,1,,68
+St Kilda,2026,19,Gold Coast,25,L,5,8,4,10,18,,,,1,,2,1,1,,1,,6,9,1,,3,,,74

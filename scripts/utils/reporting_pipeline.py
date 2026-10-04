@@ -34,9 +34,9 @@ class ReportingPipeline:
         self.reports_dir.mkdir(exist_ok=True)
 
         # Report paths
-        self.timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-        self.detailed_report_path = self.reports_dir / f'detailed_model_report_{self.timestamp}.txt'
-        self.benchmark_report_path = self.reports_dir / f'benchmark_report_{self.timestamp}.txt'
+        self.month_tag = datetime.now().strftime('(%m-%y)')
+        self.detailed_report_path = self.reports_dir / f'detailed_model_report_{self.month_tag}.md'
+        self.benchmark_report_path = self.reports_dir / f'benchmark_report_{self.month_tag}.md'
         self.csv_report_path = self.reports_dir / 'model_metrics.csv'
 
         # Data and model holders
@@ -1001,61 +1001,76 @@ class ReportingPipeline:
 
             # Try each feature individually
             results = []
+            skipped_features = []
 
             for feature in all_features:
                 if feature not in xdf.columns:
                     continue
 
-                # Extract single feature
-                X = xdf[[feature]].fillna(0).values
+                try:
+                    # Coerce to numeric so np.exp is never called on object dtype values.
+                    feature_series = pd.to_numeric(xdf[feature], errors='coerce').fillna(0.0)
+                    X = feature_series.to_numpy(dtype=np.float64).reshape(-1, 1)
+                    y_numeric = np.asarray(y, dtype=np.int64)
 
-                # Split using same random state as main model
-                X_train, X_test, y_train, y_test = train_test_split(
-                    X, y, test_size=self.settings.TEST_SIZE,
-                    random_state=self.settings.RANDOM_STATE, stratify=y
-                )
+                    # Split using same random state as main model
+                    X_train, X_test, y_train, y_test = train_test_split(
+                        X, y_numeric, test_size=self.settings.TEST_SIZE,
+                        random_state=self.settings.RANDOM_STATE, stratify=y_numeric
+                    )
 
-                # Train simple logistic regression (just intercept + one feature)
-                simple_model = LogisticModelL1(
-                    eta=self.settings.LEARNING_RATE,
-                    batch_size=self.settings.BATCH_SIZE,
-                    tau_max=self.settings.MAX_ITERATIONS,
-                    l1=self.settings.L1_REGULARIZATION,
-                    l2_intercept=self.settings.L2_INTERCEPT,
-                    random_state=self.settings.RANDOM_STATE,
-                    confidence_percentile=self.settings.CONFIDENCE_PERCENTILE
-                )
+                    # Train simple logistic regression (just intercept + one feature)
+                    simple_model = LogisticModelL1(
+                        eta=self.settings.LEARNING_RATE,
+                        batch_size=self.settings.BATCH_SIZE,
+                        tau_max=self.settings.MAX_ITERATIONS,
+                        l1=self.settings.L1_REGULARIZATION,
+                        l2_intercept=self.settings.L2_INTERCEPT,
+                        random_state=self.settings.RANDOM_STATE,
+                        confidence_percentile=self.settings.CONFIDENCE_PERCENTILE
+                    )
 
-                simple_model.fit(X_train, y_train)
+                    simple_model.fit(X_train, y_train)
 
-                # Evaluate on test set
-                y_pred = simple_model.predict(X_test)
-                y_proba = simple_model.predict_proba(X_test)
+                    # Evaluate on test set
+                    y_pred = simple_model.predict(X_test)
+                    y_proba = simple_model.predict_proba(X_test)
 
-                # Handle both 1D and 2D probability arrays
-                if y_proba.ndim == 1:
-                    y_proba_home = y_proba
-                else:
-                    y_proba_home = y_proba[:, 1]
+                    # Handle both 1D and 2D probability arrays
+                    if y_proba.ndim == 1:
+                        y_proba_home = y_proba
+                    else:
+                        y_proba_home = y_proba[:, 1]
 
-                # Calculate overall accuracy
-                accuracy = (y_pred == y_test).mean()
+                    # Calculate overall accuracy
+                    accuracy = (y_pred == y_test).mean()
 
-                # Calculate top 30% accuracy
-                confidence = np.maximum(y_proba_home, 1 - y_proba_home)
-                top_30_threshold = np.percentile(confidence, 70)
-                top_30_mask = confidence >= top_30_threshold
-                top_30_accuracy = (y_pred[top_30_mask] == y_test[top_30_mask]).mean()
+                    # Calculate top 30% accuracy
+                    confidence = np.maximum(y_proba_home, 1 - y_proba_home)
+                    top_30_threshold = np.percentile(confidence, 70)
+                    top_30_mask = confidence >= top_30_threshold
+                    top_30_accuracy = (y_pred[top_30_mask] == y_test[top_30_mask]).mean()
 
-                results.append({
-                    'feature': feature,
-                    'accuracy': accuracy,
-                    'top_30_accuracy': top_30_accuracy
-                })
+                    results.append({
+                        'feature': feature,
+                        'accuracy': accuracy,
+                        'top_30_accuracy': top_30_accuracy
+                    })
+                except Exception as feature_error:
+                    skipped_features.append((feature, str(feature_error)))
+                    continue
 
             # Find best model by overall accuracy (primary), then top 30% accuracy (secondary)
             if not results:
+                if skipped_features:
+                    sample = ", ".join(f"{name}: {err}" for name, err in skipped_features[:3])
+                    print(f"Warning: No simple baseline features trained successfully. Sample errors: {sample}")
                 return None
+
+            if skipped_features:
+                print(
+                    f"Warning: Skipped {len(skipped_features)} simple baseline feature(s) due to conversion/training errors."
+                )
 
             best_result = max(results, key=lambda x: (x['accuracy'], x['top_30_accuracy']))
 
