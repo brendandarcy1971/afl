@@ -67,17 +67,24 @@ class PhaseNN(nn.Module):
         super().__init__()
         normalized = {}
         for phase, indices in phase_feature_indices.items():
-            normalized[phase] = indices
-            legacy = {'accumulation': 'contest', 'conversion': 'finish', 'momentum': 'context'}.get(phase)
-            if legacy is not None:
-                normalized[legacy] = indices
-        self.phase_feature_indices = {phase: normalized[phase] for phase in self.PHASE_NAMES if phase in normalized}
+            canonical = {
+                'accumulation': 'contest',
+                'conversion': 'finish',
+                'momentum': 'context',
+                'pressure_transition': 'pressure_transition',
+            }.get(phase, phase)
+            normalized[canonical] = indices
+            if canonical in {'contest', 'finish', 'context'} and phase in {'accumulation', 'conversion', 'momentum'}:
+                normalized[canonical] = indices
+        ordered_keys = list(dict.fromkeys(normalized.keys()))
+        self.phase_feature_indices = {phase: normalized[phase] for phase in ordered_keys}
+        self.PHASE_NAMES = list(self.phase_feature_indices.keys())
         n_phases = len(self.PHASE_NAMES)
 
         # One sub-network per phase
         self.subnets = nn.ModuleDict({
             phase: PhaseSubNet(len(indices), hidden_dim, dropout, n_layers)
-            for phase, indices in phase_feature_indices.items()
+            for phase, indices in self.phase_feature_indices.items()
         })
 
         # Fusion head: MLP over phase scores → margin
@@ -104,7 +111,7 @@ class PhaseNN(nn.Module):
             indices = self.phase_feature_indices[phase]
             phase_x = x[:, indices]
             scores.append(self.subnets[phase](phase_x))
-        return torch.stack(scores, dim=1)  # (batch, 5)
+        return torch.stack(scores, dim=1)
 
     def forward(self, x: torch.Tensor):
         """Returns (win_prob, margin, sigma) all as (batch,) tensors."""

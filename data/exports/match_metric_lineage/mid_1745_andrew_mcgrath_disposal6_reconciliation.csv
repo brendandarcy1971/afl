@@ -1,0 +1,2 @@
+mid,rid,team,player_name,metric,rolling_window,history_rows_available,rows_used,reconstructed_from_history_sum,actual_rollup_in_pldf,difference,current_game_disposals,note
+1745,2974,Essendon,Andrew Mcgrath,disposal6,20,147,20,458.0,458.0,0.0,24.0,current game disposals is not part of disposal6 due to shift(1) lag

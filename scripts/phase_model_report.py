@@ -18,7 +18,7 @@ from datetime import datetime
 sys.path.append(str(Path(__file__).parent.parent))
 
 from config import Settings
-from config.columns import PHASE_FEATURES, FEATURE_BINARY, FEATURE_CONTINUOUS
+from config.columns import FEATURE_BINARY, FEATURE_CONTINUOUS
 from src.models.phase_nn import PhaseNN
 from src.utils.data_loaders import DataLoader
 from src.utils.feature_preparation import FeaturePreparator
@@ -26,6 +26,18 @@ from sklearn.model_selection import train_test_split
 
 
 PROJECT_ROOT = Path(__file__).parent.parent
+
+
+def phase_feature_names_from_indices(phase_indices: dict, feature_cols: list[str]) -> dict[str, list[str]]:
+    """Resolve phase feature names from saved index mapping and feature columns."""
+    names: dict[str, list[str]] = {}
+    for phase, idxs in phase_indices.items():
+        cols: list[str] = []
+        for idx in idxs:
+            if isinstance(idx, int) and 0 <= idx < len(feature_cols):
+                cols.append(feature_cols[idx])
+        names[phase] = cols
+    return names
 
 
 def bar(val, max_val=1.0, width=30):
@@ -45,6 +57,33 @@ def count_with_row_pct(count, total_rows):
 
 def table_shape_line(n_rows, n_cols):
     return f"Rows: {int(n_rows):,} | Columns: {int(n_cols)}"
+
+
+def markdown_table(headers: list[str], rows: list[list[str]]) -> str:
+    """Render a clean markdown table with flexible column widths."""
+    if not headers:
+        return ""
+    if not rows:
+        rows = [[] for _ in headers]
+
+    widths = []
+    for i, header in enumerate(headers):
+        widths.append(len(str(header)))
+        for row in rows:
+            if i < len(row):
+                widths[i] = max(widths[i], len(str(row[i])))
+
+    def fmt_cell(value, width):
+        text = "" if value is None else str(value)
+        return text.ljust(width)
+
+    header_line = "| " + " | ".join(fmt_cell(h, widths[i]) for i, h in enumerate(headers)) + " |"
+    sep_line = "| " + " | ".join("-" * widths[i] for i in range(len(headers))) + " |"
+    body_lines = []
+    for row in rows:
+        padded = [fmt_cell(row[i] if i < len(row) else "", widths[i]) for i in range(len(headers))]
+        body_lines.append("| " + " | ".join(padded) + " |")
+    return "\n".join([header_line, sep_line] + body_lines)
 
 
 def summarize_feature_importance(model, X_test, feature_cols, phase_indices, max_rows=256):
@@ -128,6 +167,22 @@ def load_logistic_metrics() -> dict | None:
         return None
 
 
+def top_percent_accuracy(y_true, probs, pct=0.30):
+    """Return accuracy on the most confident p% of predictions."""
+    y_arr = np.asarray(y_true, dtype=int)
+    p_arr = np.asarray(probs, dtype=float)
+    if len(y_arr) == 0:
+        return np.nan
+    p_arr = np.clip(p_arr, 1e-9, 1 - 1e-9)
+    conf = np.maximum(p_arr, 1 - p_arr)
+    threshold = np.percentile(conf, 100 * (1 - pct))
+    mask = conf >= threshold
+    if not np.any(mask):
+        return np.nan
+    pred = (p_arr >= 0.5).astype(int)
+    return float(np.mean(pred[mask] == y_arr[mask]))
+
+
 def bootstrap_classification_metrics(y_true, probs, n_boot=200, seed=42):
     """Bootstrap holdout predictions to estimate metric stability."""
     y_arr = np.asarray(y_true, dtype=int)
@@ -174,7 +229,7 @@ def bootstrap_classification_metrics(y_true, probs, n_boot=200, seed=42):
     }
 
 
-def load_model_and_data():
+def load_model_and_data(metrics_path: Path | None = None):
     settings = Settings()
     v2_dir = settings.PHASE_MODEL_DIR
 
@@ -183,31 +238,43 @@ def load_model_and_data():
     feature_cols = checkpoint['feature_cols']
     margin_mean = checkpoint.get('margin_mean', 0.0)
     margin_std = checkpoint.get('margin_std', 1.0)
-    hidden_dim = checkpoint['hidden_dim']
-    dropout = checkpoint.get('dropout', 0.1)
-    n_layers = checkpoint.get('n_layers', 2)
-    fusion_dim = checkpoint.get('fusion_dim', 16)
+    checkpoint_meta = {
+        'profile': checkpoint.get('phase_feature_profile', 'unknown'),
+        'hidden_dim': checkpoint.get('hidden_dim', settings.PHASE_NN_HIDDEN_DIM),
+        'dropout': checkpoint.get('dropout', settings.PHASE_NN_DROPOUT),
+        'n_layers': checkpoint.get('n_layers', settings.PHASE_NN_N_LAYERS),
+        'fusion_dim': checkpoint.get('fusion_dim', settings.PHASE_NN_FUSION_DIM),
+        'phase_count': len(phase_indices),
+        'phase_names': list(phase_indices.keys()),
+        'use_cc_interaction': bool(checkpoint.get('use_cc_interaction', False)),
+        'interaction_baseline_version': checkpoint.get('interaction_baseline_version'),
+        'use_phase_signal_features': bool(checkpoint.get('use_phase_signal_features', False)),
+    }
 
     model = PhaseNN(
         phase_feature_indices=phase_indices,
-        hidden_dim=hidden_dim,
-        dropout=dropout,
-        n_layers=n_layers,
-        fusion_dim=fusion_dim,
+        hidden_dim=checkpoint_meta['hidden_dim'],
+        dropout=checkpoint_meta['dropout'],
+        n_layers=checkpoint_meta['n_layers'],
+        fusion_dim=checkpoint_meta['fusion_dim'],
     )
     model.load_state_dict(checkpoint['model_state_dict'])
     model.eval()
 
     import joblib
-    imputer = joblib.load(v2_dir / 'imputer.pkl')
-    scaler  = joblib.load(v2_dir / 'scaler.pkl')
+    _ = joblib.load(v2_dir / 'imputer.pkl')
+    _ = joblib.load(v2_dir / 'scaler.pkl')
 
     calib_path = v2_dir / f"calibrator_{settings.CALIBRATION_METHOD}.pkl"
     calibrator = joblib.load(calib_path) if calib_path.exists() else None
 
-    metrics = json.loads((v2_dir / 'phase_model_metrics.json').read_text())
+    metrics_source = metrics_path or (v2_dir / 'phase_model_metrics.json')
+    metrics = json.loads(metrics_source.read_text())
 
-    return model, calibrator, feature_cols, phase_indices, margin_mean, margin_std, metrics, settings
+    if 'phase_feature_profile' in metrics and metrics.get('phase_feature_profile') != checkpoint_meta['profile']:
+        print(f"WARNING: metrics file phase_feature_profile={metrics.get('phase_feature_profile')} does not match checkpoint profile={checkpoint_meta['profile']}; using checkpoint as source of truth.")
+
+    return model, calibrator, feature_cols, phase_indices, margin_mean, margin_std, metrics, settings, checkpoint_meta
 
 
 def rebuild_test_split(settings):
@@ -242,19 +309,37 @@ def rebuild_test_split(settings):
      y_train, y_test,
      _, m_test_norm,
      _, m_test_raw,
-     _, _) = train_test_split(
+     _, X_test_index) = train_test_split(
         X_arr, y_array, y_margin_norm, y_margin, X.index,
         test_size=settings.TEST_SIZE,
         stratify=y_array,
         random_state=settings.RANDOM_STATE,
     )
 
+    test_meta = x.iloc[np.asarray(X_test_index, dtype=int)].copy()
+    test_meta = test_meta[['mid']].merge(mdf[['mid', 'year', 'round_num']], on='mid', how='left')
+
     # Also return full dataset stats
     total_matches = len(X_arr)
 
     return (X_train, X_test, y_train, y_test,
-            m_test_raw, margin_mean, margin_std,
+            test_meta, m_test_raw, margin_mean, margin_std,
             total_matches, x, y_array)
+
+
+def align_matrix_to_feature_count(X: np.ndarray, expected_cols: int) -> np.ndarray:
+    """Pad/truncate matrix to match checkpoint feature count.
+
+    When a checkpoint includes derived features (e.g., v3 signal flags) that are
+    not recreated in this report pipeline, pad those missing columns with zeros
+    so model forward passes remain valid for report generation.
+    """
+    if X.shape[1] == expected_cols:
+        return X
+    if X.shape[1] < expected_cols:
+        pad = np.zeros((X.shape[0], expected_cols - X.shape[1]), dtype=X.dtype)
+        return np.hstack([X, pad])
+    return X[:, :expected_cols]
 
 
 def calibration_table(probs, actuals, bins=10):
@@ -274,10 +359,34 @@ def calibration_table(probs, actuals, bins=10):
     return rows
 
 
+def accuracy_and_log_loss(y_true, probs):
+    y_true = np.asarray(y_true, dtype=int)
+    probs = np.clip(np.asarray(probs, dtype=float), 1e-9, 1 - 1e-9)
+    pred = (probs >= 0.5).astype(int)
+    acc = float(np.mean(pred == y_true))
+    log_loss = float(-np.mean(y_true * np.log(probs) + (1 - y_true) * np.log(1 - probs)))
+    return acc, log_loss
+
+
 def generate_report(model, calibrator, feature_cols, phase_indices,
                     margin_mean, margin_std, metrics, settings,
                     X_train, X_test, y_train, y_test,
-                    m_test_raw, total_matches, x_raw, y_all):
+                    m_test_raw, total_matches, x_raw, y_all,
+                    report_version='Phase NN v2',
+                    metrics_source='data/processed/<phase_version>/phase_model_metrics.json',
+                    checkpoint_meta=None,
+                    test_meta=None):
+    phase_feature_names = phase_feature_names_from_indices(phase_indices, feature_cols)
+    checkpoint_meta = checkpoint_meta or {
+        'profile': metrics.get('phase_feature_profile', 'unknown'),
+        'hidden_dim': settings.PHASE_NN_HIDDEN_DIM,
+        'dropout': settings.PHASE_NN_DROPOUT,
+        'n_layers': settings.PHASE_NN_N_LAYERS,
+        'fusion_dim': settings.PHASE_NN_FUSION_DIM,
+        'phase_count': len(phase_indices),
+        'phase_names': list(phase_indices.keys()),
+    }
+
     lines = []
     w = lines.append
 
@@ -286,7 +395,10 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
     w("")
     w("PHASE NN MODEL REPORT")
     w("=" * 80)
-    w(f"Version: Phase NN v2")
+    w(f"Version: {report_version}")
+    w(f"Metrics Source: {metrics_source}")
+    w(f"Checkpoint Profile: {checkpoint_meta.get('profile', 'unknown')}")
+    w(f"Checkpoint phase set: {', '.join(checkpoint_meta.get('phase_names', [])) or 'none'}")
     w(f"Generated: {generated_ts}")
     w("")
 
@@ -297,71 +409,102 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
     rid_to_year = {v: int(k) // 100 for k, v in json.load(open(rid_map_path)).items()}
     year_min = rid_to_year.get(int(x_raw['rid'].min()), 0)
     year_max = rid_to_year.get(int(x_raw['rid'].max()), 0)
-    w(f"Full Dataset:")
-    w(f"  Total Matches:          {count_with_row_pct(total_matches, total_matches)}")
-    w(f"  Year Range:             {year_min}-{year_max}")
-    w(f"")
     n_train, n_test = len(X_train), len(X_test)
     test_home_wins = int(y_test.sum())
-    w(f"Train/Test Split:")
-    w(f"  Training set:           {count_with_row_pct(n_train, n_train + n_test)}")
-    w(f"  Test set:               {count_with_row_pct(n_test, n_train + n_test)}")
-    w(f"  Test home wins:         {count_with_row_pct(test_home_wins, n_test)}")
-    w(f"  Test away wins:         {count_with_row_pct(n_test - test_home_wins, n_test)}")
+    w(markdown_table([
+        "Section",
+        "Value",
+    ], [
+        ["Full dataset: total matches", count_with_row_pct(total_matches, total_matches)],
+        ["Year range", f"{year_min}-{year_max}"],
+        ["Training set", count_with_row_pct(n_train, n_train + n_test)],
+        ["Test set", count_with_row_pct(n_test, n_train + n_test)],
+        ["Test home wins", count_with_row_pct(test_home_wins, n_test)],
+        ["Test away wins", count_with_row_pct(n_test - test_home_wins, n_test)],
+    ]))
     w("")
 
     # ── Architecture ─────────────────────────────────────────────────────
     w("🏗️ MODEL ARCHITECTURE")
     w("=" * 60)
-    w(f"Model Type:             Phase Neural Network")
-    w(f"Architecture:           5-phase sub-networks + margin/sigma heads")
-    w(f"Hidden Dim per Phase:   {settings.PHASE_NN_HIDDEN_DIM}")
-    w(f"Hidden Layers per Phase:{settings.PHASE_NN_N_LAYERS}")
-    w(f"Fusion Head Dim:        {settings.PHASE_NN_FUSION_DIM}")
-    w(f"Dropout:                {settings.PHASE_NN_DROPOUT}")
-    w(f"Max Epochs:             {settings.PHASE_NN_MAX_EPOCHS}")
-    w(f"Learning Rate:          {settings.PHASE_NN_LR}")
-    w(f"Weight Decay:           {settings.PHASE_NN_WEIGHT_DECAY}")
-    w(f"BCE Lambda:             {settings.PHASE_NN_BCE_LAMBDA}")
-    w(f"Early Stopping:         {settings.PHASE_NN_EARLY_STOPPING_PATIENCE} epochs patience")
-    w(f"Rolling Window:         {settings.ROLLING_WINDOW} games")
-    w(f"Exponential Decay:      {settings.USE_EXPONENTIAL_DECAY}  (factor={settings.DECAY_FACTOR})")
-    w(f"Total Input Features:   {len(feature_cols)}")
-    w(f"Margin Normalisation:   mean={margin_mean:.2f}, std={margin_std:.2f}")
+    interaction_keys = [c for c in feature_cols if c.startswith('phase_') and 'interaction' in c]
+    arch_rows = [
+        ["Model type", "Phase Neural Network"],
+        ["Architecture", f"{checkpoint_meta.get('phase_count', len(phase_indices))}-phase sub-networks + margin/sigma heads"],
+        ["Phase names", ', '.join(checkpoint_meta.get('phase_names', list(phase_indices.keys())))],
+        ["Hidden dim per phase", str(checkpoint_meta.get('hidden_dim', settings.PHASE_NN_HIDDEN_DIM))],
+        ["Hidden layers per phase", str(checkpoint_meta.get('n_layers', settings.PHASE_NN_N_LAYERS))],
+        ["Fusion head dim", str(checkpoint_meta.get('fusion_dim', settings.PHASE_NN_FUSION_DIM))],
+        ["Dropout", str(checkpoint_meta.get('dropout', settings.PHASE_NN_DROPOUT))],
+        ["Max epochs", str(settings.PHASE_NN_MAX_EPOCHS)],
+        ["Learning rate", str(settings.PHASE_NN_LR)],
+        ["Weight decay", str(settings.PHASE_NN_WEIGHT_DECAY)],
+        ["BCE lambda", str(settings.PHASE_NN_BCE_LAMBDA)],
+        ["Early stopping", f"{settings.PHASE_NN_EARLY_STOPPING_PATIENCE} epochs patience"],
+        ["Rolling window", f"{settings.ROLLING_WINDOW} games"],
+        ["Exponential decay", f"{settings.USE_EXPONENTIAL_DECAY} (factor={settings.DECAY_FACTOR})"],
+        ["Total input features", str(len(feature_cols))],
+        ["Margin normalisation", f"mean={margin_mean:.2f}, std={margin_std:.2f}"],
+        ["Interaction features", ', '.join(interaction_keys) if interaction_keys else 'none'],
+        ["Source of truth", "saved checkpoint metadata"],
+    ]
+    w(markdown_table(["Metric", "Value"], arch_rows))
     w("")
     w("Phase Sub-networks:")
+    phase_rows = []
     for phase, idxs in phase_indices.items():
-        feat_names = PHASE_FEATURES.get(phase, [])
-        w(f"  {phase:<14}  {len(idxs)} features: {', '.join(feat_names)}")
+        feat_names = phase_feature_names.get(phase, [])
+        phase_rows.append([phase, str(len(idxs)), ', '.join(feat_names)])
+    w(markdown_table(["Phase", "Feature count", "Features"], phase_rows))
     w("")
 
     # ── Performance metrics ───────────────────────────────────────────────
     w("🎯 PERFORMANCE METRICS")
     w("=" * 60)
-    w(f"Training Set Performance:")
-    w(f"  Accuracy:    {metrics['train_accuracy']:.4f}")
-    w(f"  Log Loss:    {metrics['train_log_loss']:.4f}")
-    w(f"")
-    w(f"Test Set Performance:")
-    w(f"  Accuracy:    {metrics['test_accuracy']:.4f}")
-    w(f"  Log Loss:    {metrics['test_log_loss']:.4f}")
-    w(f"")
+    w("Performance table: train split and test split are shown separately below.")
+    train_row = [
+        "Train",
+        f"{metrics['train_accuracy']:.4f}",
+        f"{metrics['train_log_loss']:.4f}",
+        f"{metrics['top_10_percent_accuracy']:.2f}%",
+        f"{metrics['top_30_percent_accuracy']:.2f}%",
+    ]
+    test_row = [
+        "Test",
+        f"{metrics['test_accuracy']:.4f}",
+        f"{metrics['test_log_loss']:.4f}",
+        f"{metrics['top_10_percent_accuracy']:.2f}%",
+        f"{metrics['top_30_percent_accuracy']:.2f}%",
+    ]
+    w(markdown_table([
+        "Split",
+        "Accuracy",
+        "Log loss",
+        "Top 10% acc",
+        "Top 30% acc",
+    ], [train_row, test_row]))
+    w("")
     gap = metrics['train_accuracy'] - metrics['test_accuracy']
     gap_flag = "✅ Excellent generalization" if abs(gap) < 0.005 else ("✅ Good" if abs(gap) < 0.015 else "⚠️  Check for overfitting")
     w(f"Model Generalization:")
     w(f"  Train-Test Accuracy Gap: {gap:+.4f}  {gap_flag}")
     w("")
-    w(f"High Confidence Predictions:")
-    w(f"  Top 10% Accuracy: {metrics['top_10_percent_accuracy']:.2f}%")
-    w(f"  Top 30% Accuracy: {metrics['top_30_percent_accuracy']:.2f}%")
-    w("")
-    w(f"Margin Prediction:")
-    w(f"  MAE:               {metrics['margin_mae']:.1f} pts")
-    w(f"  RMSE:              {metrics['margin_rmse']:.1f} pts")
-    w(f"  Avg predicted sigma: {metrics['avg_predicted_sigma']:.1f} pts")
+    w(f"Margin Prediction (by split):")
+    train_mae = metrics.get('train_margin_mae', np.nan)
+    train_med_ae = metrics.get('train_margin_med_ae', np.nan)
+    train_rmse = metrics.get('train_margin_rmse', np.nan)
+    test_mae = metrics.get('margin_mae', np.nan)
+    test_med_ae = metrics.get('margin_med_ae', np.nan)
+    test_rmse = metrics.get('margin_rmse', np.nan)
+    margin_rows = [
+        ["Train", f"{train_mae:.1f} pts" if np.isfinite(train_mae) else "n/a", f"{train_med_ae:.1f} pts" if np.isfinite(train_med_ae) else "n/a", f"{train_rmse:.1f} pts" if np.isfinite(train_rmse) else "n/a"],
+        ["Test", f"{test_mae:.1f} pts" if np.isfinite(test_mae) else "n/a", f"{test_med_ae:.1f} pts" if np.isfinite(test_med_ae) else "n/a", f"{test_rmse:.1f} pts" if np.isfinite(test_rmse) else "n/a"],
+    ]
+    w(markdown_table(["Split", "MAE", "MedAE", "RMSE"], margin_rows))
+    w(f"  Avg predicted sigma (test): {metrics['avg_predicted_sigma']:.1f} pts")
     sigma_ratio = metrics['avg_predicted_sigma'] / metrics['margin_rmse']
     sigma_flag = "✅ Well-matched" if 0.85 < sigma_ratio < 1.15 else "⚠️  Mis-matched"
-    w(f"  Sigma/RMSE ratio:  {sigma_ratio:.2f}  {sigma_flag}")
+    w(f"  Sigma/RMSE ratio (test):  {sigma_ratio:.2f}  {sigma_flag}")
     w("")
 
     # ── Naive baselines ───────────────────────────────────────────────────
@@ -383,9 +526,6 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
     # ── Lift chart ────────────────────────────────────────────────────────
     w("📊 CUMULATIVE ACCURACY LIFT CHART")
     w("=" * 65)
-    w(table_shape_line(10, 6))
-    w(f"Top %  | Predicted  | Actual   | Lift | Volume  | Chart")
-    w(f"-------|------------|----------|------|---------|" + "-" * 35)
     w("Lift = actual accuracy / naive home-win baseline")
     w("NOTE: this lift table uses the TEST set.")
 
@@ -393,7 +533,9 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
         X_t = torch.FloatTensor(X_test)
         raw_probs = model.predict_proba(X_test)
 
-    # Calibrate
+    # Calibrate for the calibration analysis, but keep raw model probabilities as the
+    # canonical source for headline test-set accuracy since those are what the saved
+    # metrics JSON reports.
     if calibrator is not None:
         if hasattr(calibrator, 'predict_proba'):
             cal_probs = calibrator.predict_proba(raw_probs.reshape(-1, 1))[:, 1]
@@ -405,21 +547,43 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
     confidence = np.maximum(cal_probs, 1 - cal_probs)
     order = np.argsort(-confidence)
 
+    lift_rows = []
+    prev_n = 0
     for pct in [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]:
         n = max(1, int(n_test * pct / 100))
         top_idx = order[:n]
         pred_win = cal_probs[top_idx]
-        actual   = y_test[top_idx]
-        pred_acc = float(np.mean(pred_win >= 0.5) * 0 + np.mean(np.round(pred_win) == actual))
-        # predicted confidence = mean of max(p, 1-p)
+        actual = y_test[top_idx]
+        pred_acc = float(np.mean(np.round(pred_win) == actual))
         pred_conf = float(np.mean(np.maximum(pred_win, 1 - pred_win)))
         lift = pred_acc / max(home_rate, 1e-9)
-        label = "Final" if pct == 100 else f"  {pct}%"
-        flag  = "🟢" if pred_acc >= home_rate else "🔴"
+        label = "Final" if pct == 100 else f"{pct}%"
         volume_label = count_with_row_pct(n, n_test)
-        w(f" {label:>5}  |  {100*pred_conf:6.1f}%   | {flag} {100*pred_acc:5.1f}%  | {lift:5.2f}x | {volume_label:<24} | {bar(pred_acc, 1.0, 30)}")
 
-    w(f"-------|------------|----------|------|---------|" + "-" * 35)
+        if pct == 10:
+            marginal_idx = order[:n]
+        else:
+            marginal_idx = order[prev_n:n]
+        marginal_actual = y_test[marginal_idx]
+        marginal_pred = cal_probs[marginal_idx]
+        marginal_acc = float(np.mean(np.round(marginal_pred) == marginal_actual)) if len(marginal_idx) > 0 else 0.0
+
+        prev_n = n
+        lift_rows.append([
+            label,
+            f"{100*pred_conf:.1f}%",
+            f"{100*pred_acc:.1f}% ({100*marginal_acc:.1f}% marginal)",
+            f"{lift:.2f}x",
+            volume_label,
+        ])
+
+    w(markdown_table([
+        "Top %",
+        "Predicted confidence",
+        "Actual accuracy (marginal)",
+        "Lift",
+        "Volume",
+    ], lift_rows))
     w(f"Baseline (home wins): {100*home_rate:.1f}%")
     w(f"Overall model accuracy: {100*metrics['test_accuracy']:.1f}%")
     w(f"Lift = actual accuracy / naive home-win baseline")
@@ -449,12 +613,16 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
         bins.append((lo, hi, pred_mean, actual_mean, n, ratio))
 
     w(f"Calibration by Probability Bins (after isotonic calibration):")
-    w(table_shape_line(len(bins), 5))
-    w(f"Bin Range    | Predicted | Actual | Count | Calibration")
-    w(f"-------------------------------------------------------")
-    for lo, hi, pred_mean, actual_mean, n, ratio in bins:
-        count_label = count_with_row_pct(n, n_test)
-        w(f"{lo:.1f}-{hi:.1f}    |     {pred_mean:.3f} |  {actual_mean:.3f} | {count_label:<24} |       {ratio:.3f}")
+    w(markdown_table([
+        "Bin range",
+        "Predicted",
+        "Actual",
+        "Count",
+        "Calibration",
+    ], [
+        [f"{lo:.1f}-{hi:.1f}", f"{pred_mean:.3f}", f"{actual_mean:.3f}", count_with_row_pct(n, n_test), f"{ratio:.3f}"]
+        for lo, hi, pred_mean, actual_mean, n, ratio in bins
+    ]))
     w("")
     w(f"Overall Calibration Metrics:")
     w(f"  Mean Predicted Probability: {float(np.mean(cal_probs)):.4f}")
@@ -462,14 +630,14 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
     w(f"  Calibration Ratio:          {float(np.mean(y_test) / np.mean(cal_probs)):.4f}")
     w("")
     w(f"{'─'*60}")
-    w(f"CALIBRATION METHOD COMPARISON")
+    w("CALIBRATION METHOD COMPARISON")
     w(f"{'─'*60}")
-    w(f"{'Method':<20} {'ECE':<10} {'MCE':<10} {'Brier':<10} {'Log Loss'}")
-    w(f"{'─'*60}")
+    rows = []
     if uncalib:
-        w(f"{'Uncalibrated':<20} {uncalib.get('ece',0):.4f}     {uncalib.get('mce',0):.4f}     {uncalib.get('brier',0):.4f}     {uncalib.get('log_loss',0):.4f}")
+        rows.append(["Uncalibrated", f"{uncalib.get('ece', 0):.4f}", f"{uncalib.get('mce', 0):.4f}", f"{uncalib.get('brier', 0):.4f}", f"{uncalib.get('log_loss', 0):.4f}"])
     if isotonic:
-        w(f"{'Isotonic':<20} {isotonic.get('ece',0):.4f}     {isotonic.get('mce',0):.4f}     {isotonic.get('brier',0):.4f}     {isotonic.get('log_loss',0):.4f}")
+        rows.append(["Isotonic", f"{isotonic.get('ece', 0):.4f}", f"{isotonic.get('mce', 0):.4f}", f"{isotonic.get('brier', 0):.4f}", f"{isotonic.get('log_loss', 0):.4f}"])
+    w(markdown_table(["Method", "ECE", "MCE", "Brier", "Log loss"], rows))
     w("")
     if uncalib and isotonic:
         ece_imp = (1 - isotonic['ece'] / max(uncalib['ece'], 1e-9)) * 100
@@ -534,15 +702,13 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
     w("=" * 60)
     rows, _ = summarize_feature_importance(model, X_test, feature_cols, phase_indices)
     if rows:
-        n_top = min(15, len(rows))
-        w(table_shape_line(n_top, 3))
-        w(f"{'Feature':<32} {'Abs grad':>10}  {'Phase'}")
-        w(f"{'─'*60}")
+        top_rows = []
         for name, importance, idx in rows[:15]:
             phase_name = next(
                 phase for phase, idxs in phase_indices.items() if idx in idxs
             ) if idx is not None else 'global'
-            w(f"  {name:<30} {importance:>9.4f}  {phase_name}")
+            top_rows.append([name, f"{importance:.4f}", phase_name])
+        w(markdown_table(["Feature", "Abs grad", "Phase"], top_rows))
     else:
         w("  No feature-attribution data available for this checkpoint.")
     w("")
@@ -550,15 +716,15 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
     # ── Phase feature breakdown ───────────────────────────────────────────
     w("PHASE FEATURE BREAKDOWN")
     w("=" * 60)
-    w(table_shape_line(len(PHASE_FEATURES) + 1, 3))
-    w(f"{'Phase':<16} {'Features':>8}  Columns")
-    w(f"{'─'*60}")
     total_feats = 0
-    for phase, feat_names in PHASE_FEATURES.items():
+    rows = []
+    for phase, idxs in phase_indices.items():
+        feat_names = phase_feature_names.get(phase, [])
         idxs = phase_indices.get(phase, [])
-        w(f"  {phase:<14}  {len(idxs):>3} cols   {', '.join(feat_names)}")
         total_feats += len(idxs)
-    w(f"  {'TOTAL':<14}  {total_feats:>3} cols   (of {len(feature_cols)} total input features)")
+        rows.append([phase, str(len(idxs)), ", ".join(feat_names)])
+    rows.append(["TOTAL", str(total_feats), f"of {len(feature_cols)} total input features"])
+    w(markdown_table(["Phase", "Feature count", "Columns"], rows))
     w("")
 
     # ── Phase score summary on test set ──────────────────────────────────
@@ -569,15 +735,14 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
         X_t = torch.FloatTensor(X_test)
         phase_scores_dict = model.phase_scores_numpy(X_test)
 
-    w(table_shape_line(len(PhaseNN.PHASE_NAMES), 5))
-    w(f"{'Phase':<16} {'Mean |score|':>12}  {'Std':>8}  {'Home adv%':>10}  Bar")
-    w(f"{'─'*65}")
+    score_rows = []
     for phase in PhaseNN.PHASE_NAMES:
         scores = phase_scores_dict.get(phase, np.zeros(len(X_test)))
         mean_abs = float(np.mean(np.abs(scores)))
         std_s    = float(np.std(scores))
         home_pct = float(np.mean(scores > 0) * 100)
-        w(f"  {phase:<14}  {mean_abs:>10.3f}   {std_s:>8.3f}   {home_pct:>8.1f}%  {bar(mean_abs, 0.5, 25)}")
+        score_rows.append([phase, f"{mean_abs:.3f}", f"{std_s:.3f}", f"{home_pct:.1f}%", bar(mean_abs, 0.5, 25)])
+    w(markdown_table(["Phase", "Mean abs score", "Std", "Home adv%", "Bar"], score_rows))
     w("")
 
     # ── Margin prediction analysis ────────────────────────────────────────
@@ -589,22 +754,30 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
     pred_sigma  = pred_sigma_norm  * margin_std
 
     errors = pred_margin - m_test_raw
-    w(f"Predicted vs Actual Margin by Confidence Decile:")
-    w(table_shape_line(10, 5))
-    w(f"{'Decile':<10} {'Pred margin':>12} {'Actual margin':>14} {'Error':>8} {'N':>6}")
-    w(f"{'─'*55}")
-    order_conf = np.argsort(-confidence)
+    abs_errors = np.abs(errors)
+    w(f"Forecast Margin Uncertainty vs Realized Margin Error (test set):")
+    w(f"Note: this table checks the model's margin-calibration logic. It compares the predicted margin spread (sigma) against the realized absolute error in the margin forecast.")
+    sigma_order = np.argsort(pred_sigma)
     decile_size = n_test // 10
+    decile_rows = []
     for d in range(10):
-        idx = order_conf[d * decile_size:(d + 1) * decile_size]
-        pm  = float(np.mean(pred_margin[idx]))
-        am  = float(np.mean(m_test_raw[idx]))
-        err = float(np.mean(np.abs(errors[idx])))
+        idx = sigma_order[d * decile_size:(d + 1) * decile_size]
+        sigma_mean = float(np.mean(pred_sigma[idx]))
+        mae = float(np.mean(abs_errors[idx]))
+        medae = float(np.median(abs_errors[idx]))
         decile_count = count_with_row_pct(len(idx), n_test)
-        w(f"  {d+1:>2} (top {(d+1)*10:>3}%)  {pm:>+10.1f}   {am:>+12.1f}   {err:>7.1f}   {decile_count}")
+        decile_rows.append([
+            f"{d+1} ({'lowest' if d == 0 else 'low' if d == 1 else 'mid' if d < 8 else 'high' if d < 9 else 'highest'} sigma)",
+            f"{sigma_mean:.1f} pts",
+            f"{mae:.1f}",
+            f"{medae:.1f}",
+            decile_count,
+        ])
+    w(markdown_table(["Sigma decile", "Mean predicted sigma", "Realized MAE", "Realized MedAE", "N"], decile_rows))
     w("")
-    w(f"Overall margin stats:")
+    w(f"Overall margin stats (test set):")
     w(f"  MAE:              {metrics['margin_mae']:.1f} pts")
+    w(f"  MedAE:            {metrics.get('margin_med_ae', float(np.median(abs_errors))):.1f} pts")
     w(f"  RMSE:             {metrics['margin_rmse']:.1f} pts")
     w(f"  Avg sigma:        {metrics['avg_predicted_sigma']:.1f} pts  (model's own uncertainty estimate)")
     w(f"  Actual std:       {float(np.std(m_test_raw)):.1f} pts")
@@ -616,6 +789,7 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
     w("=" * 60)
     cv = metrics.get('cross_validation')
     if isinstance(cv, dict) and cv:
+        fold_results = cv.get('fold_results') or cv.get('cv_results') or cv.get('fold_metrics')
         k = cv.get('n_folds') or cv.get('folds') or 'N/A'
         acc_mean = cv.get('test_accuracy_mean') or cv.get('mean_test_accuracy')
         acc_std = cv.get('test_accuracy_std') or cv.get('std_test_accuracy')
@@ -624,28 +798,113 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
         w(f"Saved CV summary detected (folds={k}).")
         if acc_mean is not None:
             std_txt = f" ± {acc_std:.4f}" if isinstance(acc_std, (int, float)) else ""
-            w(f"  Test accuracy: {float(acc_mean):.4f}{std_txt}")
+            w(f"  Validation accuracy summary: {float(acc_mean):.4f}{std_txt}")
         if ll_mean is not None:
             std_txt = f" ± {ll_std:.4f}" if isinstance(ll_std, (int, float)) else ""
-            w(f"  Test log loss: {float(ll_mean):.4f}{std_txt}")
+            w(f"  Validation log loss summary: {float(ll_mean):.4f}{std_txt}")
+
+        if isinstance(fold_results, list) and fold_results:
+            rows = []
+            for fr in fold_results:
+                rows.append([
+                    f"Fold {fr.get('fold', '?')}",
+                    f"{fr.get('train_accuracy', np.nan):.4f}",
+                    f"{fr.get('train_log_loss', np.nan):.4f}",
+                    f"{fr.get('val_accuracy', np.nan):.4f}",
+                    f"{fr.get('val_log_loss', np.nan):.4f}",
+                    f"{fr.get('val_size', 0)}",
+                ])
+            w("")
+            w("Fold-level validation table (VALIDATION fold metrics, not the final holdout test set):")
+            w(markdown_table([
+                "Fold",
+                "Train accuracy",
+                "Train log loss",
+                "Val accuracy",
+                "Val log loss",
+                "Val size",
+            ], rows))
+        else:
+            w("No fold-level metrics were saved in this checkpoint.")
     else:
         boot = bootstrap_classification_metrics(y_test, cal_probs, n_boot=200, seed=settings.RANDOM_STATE)
         w("Saved fold-level CV metrics were not found for this checkpoint.")
-        w("Using holdout bootstrap (200 resamples) to provide a completeness stability summary:")
-        w(table_shape_line(3, 4))
-        w(f"{'Metric':<20} {'Mean':>8} {'Std':>8} {'90% interval':>20}")
-        w(f"{'-'*60}")
-        for label, key in [
-            ("Accuracy", 'accuracy'),
-            ("Top 30% accuracy", 'top30_accuracy'),
-            ("Log loss", 'log_loss'),
-        ]:
-            stats = boot[key]
-            w(
-                f"{label:<20} {stats['mean']:>8.4f} {stats['std']:>8.4f} "
-                f"[{stats['p05']:.4f}, {stats['p95']:.4f}]"
-            )
+        w("Using holdout bootstrap (200 resamples) to provide a stability summary for the TEST split:")
+        w(markdown_table([
+            "Metric",
+            "Mean",
+            "Std",
+            "90% interval",
+        ], [
+            [
+                "Accuracy (test)",
+                f"{boot['accuracy']['mean']:.4f}",
+                f"{boot['accuracy']['std']:.4f}",
+                f"[{boot['accuracy']['p05']:.4f}, {boot['accuracy']['p95']:.4f}]",
+            ],
+            [
+                "Top 30% accuracy (test)",
+                f"{boot['top30_accuracy']['mean']:.4f}",
+                f"{boot['top30_accuracy']['std']:.4f}",
+                f"[{boot['top30_accuracy']['p05']:.4f}, {boot['top30_accuracy']['p95']:.4f}]",
+            ],
+            [
+                "Log loss (test)",
+                f"{boot['log_loss']['mean']:.4f}",
+                f"{boot['log_loss']['std']:.4f}",
+                f"[{boot['log_loss']['p05']:.4f}, {boot['log_loss']['p95']:.4f}]",
+            ],
+        ]))
     w("")
+
+    if test_meta is not None and not test_meta.empty:
+        test_meta = test_meta.copy()
+        if 'year' not in test_meta.columns:
+            test_meta['year'] = np.nan
+        if 'round_num' not in test_meta.columns:
+            test_meta['round_num'] = np.nan
+
+        w("📅 TEST SET ACCURACY BY YEAR")
+        w("=" * 60)
+        year_rows = []
+        for year in sorted(pd.to_numeric(test_meta['year'], errors='coerce').dropna().unique().astype(int)):
+            mask = pd.to_numeric(test_meta['year'], errors='coerce').astype(float).eq(float(year))
+            y_year = y_test[mask.to_numpy()]
+            p_year = raw_probs[mask.to_numpy()]
+            acc, log_loss = accuracy_and_log_loss(y_year, p_year)
+            top30 = top_percent_accuracy(y_year, p_year, pct=0.30)
+            year_rows.append([str(int(year)), f"{acc:.4f}", f"{top30:.4f}", f"{log_loss:.4f}", str(mask.sum())])
+        total_top30 = top_percent_accuracy(y_test, raw_probs, pct=0.30)
+        year_rows.append(["Total", f"{metrics.get('test_accuracy', 0.0):.4f}", f"{total_top30:.4f}", f"{metrics.get('test_log_loss', 0.0):.4f}", str(len(y_test))])
+        w(markdown_table(["Year", "Accuracy", "Top 30% acc", "Log loss", "Matches"], year_rows))
+        w("")
+
+        w("🏟️ TEST SET ACCURACY BY ROUND BUCKET")
+        w("=" * 60)
+        round_num = pd.to_numeric(test_meta['round_num'], errors='coerce').astype(float)
+        bucket_defs = [
+            ("Rounds 0-10", lambda r: (r >= 0) & (r <= 10)),
+            ("Rounds 11+ (excluding finals)", lambda r: (r >= 11) & (r <= 23)),
+            ("Finals", lambda r: r >= 24),
+            ("Total", lambda r: pd.notna(r)),
+        ]
+        bucket_rows = []
+        for name, pred in bucket_defs:
+            mask = pred(round_num).to_numpy() if hasattr(pred(round_num), 'to_numpy') else pred(round_num)
+            if not np.any(mask):
+                continue
+            y_bucket = y_test[mask]
+            p_bucket = raw_probs[mask]
+            acc, log_loss = accuracy_and_log_loss(y_bucket, p_bucket)
+            top30 = top_percent_accuracy(y_bucket, p_bucket, pct=0.30)
+            bucket_rows.append([name, f"{acc:.4f}", f"{top30:.4f}", f"{log_loss:.4f}", str(mask.sum())])
+        total_row = ["Total", f"{metrics.get('test_accuracy', 0.0):.4f}", f"{total_top30:.4f}", f"{metrics.get('test_log_loss', 0.0):.4f}", str(len(y_test))]
+        if not any(row[0] == "Total" for row in bucket_rows):
+            bucket_rows.append(total_row)
+        else:
+            bucket_rows = [row for row in bucket_rows if row[0] != "Total"] + [total_row]
+        w(markdown_table(["Bucket", "Accuracy", "Top 30% acc", "Log loss", "Matches"], bucket_rows))
+        w("")
 
     w("⚡ BENCHMARK SUMMARY")
     w("=" * 60)
@@ -661,15 +920,16 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
         logistic_test_acc_pct = 100.0 * float(logistic_metrics.get('test_accuracy', 0.0))
         logistic_top30 = float(logistic_metrics.get('top_30_percent_accuracy', 0.0))
 
-    w(table_shape_line(5 if logistic_test_acc_pct is not None else 4, 3))
-    w(f"{'Model':<20} {'Test Acc':>10} {'Top 30% Acc':>14}")
-    w(f"{'-'*48}")
-    w(f"{'Phase NN':<20} {phase_test_acc_pct:>9.2f}% {phase_top30:>13.2f}%")
+    rows = [
+        ["Phase NN (test)", f"{phase_test_acc_pct:.2f}%", f"{phase_top30:.2f}%"],
+        ["Always Home (test)", f"{baseline_home_pct:.2f}%", "-"],
+        ["Random (test)", f"{baseline_random_pct:.2f}%", "-"],
+        ["Always Away (test)", f"{baseline_away_pct:.2f}%", "-"],
+    ]
     if logistic_test_acc_pct is not None and logistic_top30 is not None:
-        w(f"{'Logistic v1':<20} {logistic_test_acc_pct:>9.2f}% {logistic_top30:>13.2f}%")
-    w(f"{'Always Home':<20} {baseline_home_pct:>9.2f}% {'-':>14}")
-    w(f"{'Random':<20} {baseline_random_pct:>9.2f}% {'-':>14}")
-    w(f"{'Always Away':<20} {baseline_away_pct:>9.2f}% {'-':>14}")
+        rows.insert(1, ["Logistic v1 (test)", f"{logistic_test_acc_pct:.2f}%", f"{logistic_top30:.2f}%"])
+    w("Benchmark table: all metrics below are on the TEST split unless stated otherwise.")
+    w(markdown_table(["Model", "Test accuracy", "Top 30% acc"], rows))
     if logistic_test_acc_pct is not None:
         delta = phase_test_acc_pct - logistic_test_acc_pct
         w("")
@@ -734,18 +994,18 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
 
             if feature == 'away_team_travel':
                 stats = feature_df.groupby(feature)['home_team_won'].agg(['count', 'sum', 'mean']).round(3)
-                w(table_shape_line(sum(1 for value in [False, True] if value in stats.index), 4))
-                w(f"  {'Value':<15} | {'Count':>8} | {'Home Wins':>10} | {'Win Rate':>10}")
-                w(f"  {'-'*15}-+-{'-'*8}-+-{'-'*10}-+-{'-'*10}")
+                travel_rows = []
                 for value in [False, True]:
                     if value in stats.index:
                         row = stats.loc[value]
                         label = 'No Travel' if value is False else 'Travel'
-                        row_count = int(row['count'])
-                        row_wins = int(row['sum'])
-                        count_label = count_with_row_pct(row_count, len(feature_df))
-                        wins_label = count_with_row_pct(row_wins, len(feature_df))
-                        w(f"  {label:<15} | {count_label:>24} | {wins_label:>24} | {row['mean']:>9.1%}")
+                        travel_rows.append([
+                            label,
+                            count_with_row_pct(int(row['count']), len(feature_df)),
+                            count_with_row_pct(int(row['sum']), len(feature_df)),
+                            f"{row['mean']:.1%}",
+                        ])
+                w(markdown_table(["Value", "Count", "Home wins", "Win rate"], travel_rows))
                 w("")
                 continue
 
@@ -761,17 +1021,17 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
             labels = ['Q1', 'Q2', 'Q3', 'Q4']
             binned = pd.cut(series, bins=edges, labels=labels, include_lowest=True)
             stats = feature_df.assign(_bin=binned).groupby('_bin', observed=True)['home_team_won'].agg(['count', 'sum', 'mean']).round(3)
-            w(table_shape_line(len(stats.index), 4))
-            w(f"  {'Bin':<15} | {'Count':>8} | {'Home Wins':>10} | {'Win Rate':>10}")
-            w(f"  {'-'*15}-+-{'-'*8}-+-{'-'*10}-+-{'-'*10}")
+            bin_rows = []
             for label in labels:
                 if label in stats.index:
                     row = stats.loc[label]
-                    row_count = int(row['count'])
-                    row_wins = int(row['sum'])
-                    count_label = count_with_row_pct(row_count, len(feature_df))
-                    wins_label = count_with_row_pct(row_wins, len(feature_df))
-                    w(f"  {label:<15} | {count_label:>24} | {wins_label:>24} | {row['mean']:>9.1%}")
+                    bin_rows.append([
+                        label,
+                        count_with_row_pct(int(row['count']), len(feature_df)),
+                        count_with_row_pct(int(row['sum']), len(feature_df)),
+                        f"{row['mean']:.1%}",
+                    ])
+            w(markdown_table(["Bin", "Count", "Home wins", "Win rate"], bin_rows))
             w("")
 
         rows, _ = summarize_feature_importance(model, X_test, feature_cols, phase_indices)
@@ -812,10 +1072,10 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
     # ── Settings summary ──────────────────────────────────────────────────
     w("PHASE NN HYPERPARAMETER SETTINGS (current checkpoint)")
     w("=" * 60)
-    w(f"  PHASE_NN_HIDDEN_DIM:              {settings.PHASE_NN_HIDDEN_DIM}")
-    w(f"  PHASE_NN_N_LAYERS:                {settings.PHASE_NN_N_LAYERS}")
-    w(f"  PHASE_NN_FUSION_DIM:              {settings.PHASE_NN_FUSION_DIM}")
-    w(f"  PHASE_NN_DROPOUT:                 {settings.PHASE_NN_DROPOUT}")
+    w(f"  PHASE_NN_HIDDEN_DIM:              {checkpoint_meta.get('hidden_dim', settings.PHASE_NN_HIDDEN_DIM)}")
+    w(f"  PHASE_NN_N_LAYERS:                {checkpoint_meta.get('n_layers', settings.PHASE_NN_N_LAYERS)}")
+    w(f"  PHASE_NN_FUSION_DIM:              {checkpoint_meta.get('fusion_dim', settings.PHASE_NN_FUSION_DIM)}")
+    w(f"  PHASE_NN_DROPOUT:                 {checkpoint_meta.get('dropout', settings.PHASE_NN_DROPOUT)}")
     w(f"  PHASE_NN_MAX_EPOCHS:              {settings.PHASE_NN_MAX_EPOCHS}")
     w(f"  PHASE_NN_LR:                      {settings.PHASE_NN_LR}")
     w(f"  PHASE_NN_WEIGHT_DECAY:            {settings.PHASE_NN_WEIGHT_DECAY}")
@@ -825,6 +1085,8 @@ def generate_report(model, calibrator, feature_cols, phase_indices,
     w(f"  DECAY_FACTOR:                     {settings.DECAY_FACTOR}")
     w(f"  TEST_SIZE:                        {settings.TEST_SIZE}")
     w(f"  RANDOM_STATE:                     {settings.RANDOM_STATE}")
+    w(f"  CHECKPOINT_PROFILE:               {checkpoint_meta.get('profile', 'unknown')}")
+    w(f"  CHECKPOINT_PHASES:                {', '.join(checkpoint_meta.get('phase_names', [])) or 'none'}")
     w("")
 
     return "\n".join(lines)
@@ -836,28 +1098,39 @@ def main():
     args = parser.parse_args()
 
     print("Loading model and data...")
-    model, calibrator, feature_cols, phase_indices, margin_mean, margin_std, metrics, settings = load_model_and_data()
+    settings = Settings()
+    metrics_path = settings.PHASE_MODEL_DIR / 'phase_model_metrics.json'
+    model, calibrator, feature_cols, phase_indices, margin_mean, margin_std, metrics_v2, settings, checkpoint_meta = load_model_and_data(metrics_path)
 
     print("Rebuilding train/test split for analysis...")
     (X_train, X_test, y_train, y_test,
-     m_test_raw, _, _,
+     test_meta, m_test_raw, _, _,
      total_matches, x_raw, y_all) = rebuild_test_split(settings)
 
+    expected_cols = len(feature_cols)
+    X_train = align_matrix_to_feature_count(X_train, expected_cols)
+    X_test = align_matrix_to_feature_count(X_test, expected_cols)
+
     print("Generating report...\n")
-    report = generate_report(
+    report_v2 = generate_report(
         model, calibrator, feature_cols, phase_indices,
-        margin_mean, margin_std, metrics, settings,
+        margin_mean, margin_std, metrics_v2, settings,
         X_train, X_test, y_train, y_test,
         m_test_raw, total_matches, x_raw, y_all,
+        report_version=f"Phase NN {settings.PHASE_MODEL_VERSION}",
+        metrics_source=str(metrics_path.relative_to(PROJECT_ROOT)),
+        checkpoint_meta=checkpoint_meta,
+        test_meta=test_meta,
     )
 
-    print(report)
+    print(report_v2)
 
     if args.save:
         month_tag = datetime.now().strftime('%m-%y')
-        out = PROJECT_ROOT / 'reports' / f'phase_nn_report_({month_tag}).md'
-        out.write_text(report)
-        print(f"\nSaved to {out}")
+        version_tag = settings.PHASE_MODEL_VERSION.lower()
+        out_v2 = PROJECT_ROOT / 'reports' / f'phase_nn_report_{version_tag}_({month_tag}).md'
+        out_v2.write_text(report_v2)
+        print(f"\nSaved to {out_v2}")
 
 
 if __name__ == '__main__':

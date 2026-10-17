@@ -1,0 +1,9 @@
+{
+  "phase_model_version": "v5",
+  "phase_feature_profile": "new",
+  "use_cc_interaction": true,
+  "interaction_baseline_version": "v4",
+  "use_phase_signal_features": false,
+  "phase_signal_scale": 0.5,
+  "phase_signal_min_matches": 30
+}

@@ -40,8 +40,11 @@ class Settings:
     MAX_ITERATIONS = 5000  # tau_max: maximum training iterations
     CONFIDENCE_PERCENTILE = 0.2  # percentage of most confident predictions to use for gradient
 
-    # Phase NN model paths (separate from logistic model v1 artifacts)
-    PHASE_MODEL_DIR = PROCESSED_DATA_DIR / "v2"
+    # Phase NN model artifact versioning (separate from logistic model v1 artifacts).
+    # The default checkpoint is now the hybrid v13 six-phase model, with the
+    # Elo-style team-strength stream embedded in the team_strength_context phase.
+    PHASE_MODEL_VERSION = os.getenv("PHASE_MODEL_VERSION", "v13")
+    PHASE_MODEL_DIR = PROCESSED_DATA_DIR / PHASE_MODEL_VERSION
 
     # Phase NN hyperparameters
     PHASE_NN_HIDDEN_DIM = 32
@@ -181,6 +184,7 @@ class Settings:
             cls.PLAYERS_DIR,
             cls.LINEUPS_DIR,
             cls.PROCESSED_VERSION_DIR,
+            cls.PHASE_MODEL_DIR,
         ]
         for directory in directories:
             directory.mkdir(parents=True, exist_ok=True)

@@ -77,6 +77,13 @@ class FeaturePreparator:
         if self.settings.USE_ZSCORE_FEATURES:
             continuous_cols += FEATURE_ZSCORE
 
+        # Ensure binary features exist in all pipelines.
+        x = x.copy()
+        if 'home_team_dummy' not in x.columns:
+            x['home_team_dummy'] = 1
+        if 'away_team_travel' not in x.columns:
+            x['away_team_travel'] = 0
+
         # Apply mean imputation to continuous features
         if fit:
             x_cont = x[continuous_cols]

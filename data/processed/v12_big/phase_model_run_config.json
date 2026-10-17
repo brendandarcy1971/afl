@@ -1,0 +1,9 @@
+{
+  "phase_model_version": "v12_big",
+  "phase_feature_profile": "context_momentum_meld",
+  "use_cc_interaction": false,
+  "interaction_baseline_version": null,
+  "use_phase_signal_features": false,
+  "phase_signal_scale": 0.5,
+  "phase_signal_min_matches": 30
+}

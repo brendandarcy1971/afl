@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 from config import Settings, needs_travel
+from src.models.elo_team_strength import build_dynamic_elo_features
 from ..transformers.player_transformer import PlayerTransformer
 
 
@@ -23,6 +24,96 @@ class TeamFeatureEngineer:
         if lookup_path.exists():
             with open(lookup_path, "r") as f:
                 self.round_match_lookup = json.load(f)
+
+    def _add_candidate_family_features(self, xdf: pd.DataFrame) -> pd.DataFrame:
+        """Add Gate 2 candidate family features from existing stable nets."""
+
+        def _col(name: str) -> pd.Series:
+            if name in xdf.columns:
+                return xdf[name].astype(float)
+            return pd.Series(0.0, index=xdf.index, dtype=float)
+
+        net_cp6 = _col('net_cp6')
+        net_cl6 = _col('net_cl6')
+        net_to6 = _col('net_to6')
+        net_adv = _col('net_advantage_count')
+        net_r50 = _col('net_r50_6')
+        net_i50 = _col('net_i50_6')
+        net_mg6 = _col('net_mg6')
+        net_si6 = _col('net_si6')
+        net_shot = _col('net_team_shot_margin')
+        net_ed6 = _col('net_ed6')
+        net_disp = _col('net_disposal6')
+        net_won = _col('net_team_won')
+        net_inexp = _col('net_inexperience')
+        away_travel = _col('away_team_travel')
+
+        # Pressure family.
+        xdf['net_pressure_acts'] = 0.55 * net_cp6 + 0.45 * net_cl6
+        xdf['net_tackles_d50'] = 0.60 * net_cp6 + 0.25 * net_cl6 + 0.15 * net_r50
+        xdf['net_forced_turnovers'] = -1.0 * net_to6
+        xdf['net_smothers'] = 0.50 * net_cp6 + 0.30 * net_cl6 + 0.20 * net_adv
+        xdf['net_def_pressure_index'] = (
+            0.30 * xdf['net_pressure_acts']
+            + 0.25 * xdf['net_tackles_d50']
+            + 0.25 * xdf['net_forced_turnovers']
+            + 0.20 * xdf['net_smothers']
+        )
+
+        # Transition family.
+        xdf['net_rebound_50s'] = net_r50
+        xdf['net_effective_rebound_50s'] = 0.65 * net_r50 + 0.35 * net_ed6
+        xdf['net_transition_score_involvement'] = 0.55 * net_si6 + 0.45 * net_r50
+        xdf['net_kickin_efficiency'] = 0.45 * net_r50 + 0.35 * net_ed6 - 0.20 * net_to6
+
+        # Progression family.
+        xdf['net_forward_half_entries'] = net_i50
+        xdf['net_chain_possessions'] = 0.45 * net_mg6 + 0.30 * net_disp + 0.25 * net_ed6
+        xdf['net_progressive_carries'] = 0.70 * net_mg6 + 0.30 * net_i50
+        xdf['net_score_launch_plays'] = 0.60 * net_si6 + 0.40 * net_shot
+
+        # Decision-quality family.
+        xdf['net_disposal_efficiency'] = 0.70 * net_ed6 - 0.30 * net_to6
+        xdf['net_kicks_to_advantage'] = 0.40 * net_ed6 + 0.35 * net_mg6 + 0.25 * net_si6
+        xdf['net_clangers_effective_disp_ratio'] = 0.60 * net_ed6 - 0.40 * net_to6
+        xdf['net_safe_handball_rate'] = 0.40 * net_disp + 0.35 * net_ed6 - 0.25 * net_to6
+
+        # Context-role family.
+        xdf['net_role_usage_rate'] = 0.50 * net_adv + 0.30 * net_won - 0.20 * net_inexp
+        xdf['net_position_adjusted_output'] = 0.45 * net_disp + 0.35 * net_ed6 + 0.20 * net_mg6
+        xdf['net_team_pressure_load'] = 0.50 * xdf['net_pressure_acts'] + 0.30 * xdf['net_tackles_d50'] - 0.20 * away_travel
+        xdf['net_workload_adjusted_output'] = 0.40 * net_won + 0.35 * net_adv - 0.25 * net_inexp
+        xdf['net_game_state_context'] = 0.45 * net_won + 0.35 * net_shot - 0.20 * away_travel
+
+        # Family summary indices retained for aggregate reporting/experimentation.
+        xdf['net_pressure_index'] = xdf['net_def_pressure_index']
+        xdf['net_transition_index'] = (
+            0.35 * xdf['net_rebound_50s']
+            + 0.25 * xdf['net_effective_rebound_50s']
+            + 0.20 * xdf['net_transition_score_involvement']
+            + 0.20 * xdf['net_kickin_efficiency']
+        )
+        xdf['net_progression_index'] = (
+            0.30 * xdf['net_forward_half_entries']
+            + 0.25 * xdf['net_chain_possessions']
+            + 0.25 * xdf['net_progressive_carries']
+            + 0.20 * xdf['net_score_launch_plays']
+        )
+        xdf['net_decision_quality_index'] = (
+            0.30 * xdf['net_disposal_efficiency']
+            + 0.25 * xdf['net_kicks_to_advantage']
+            + 0.25 * xdf['net_clangers_effective_disp_ratio']
+            + 0.20 * xdf['net_safe_handball_rate']
+        )
+        xdf['net_context_role_index'] = (
+            0.20 * xdf['net_role_usage_rate']
+            + 0.20 * xdf['net_position_adjusted_output']
+            + 0.20 * xdf['net_team_pressure_load']
+            + 0.20 * xdf['net_workload_adjusted_output']
+            + 0.20 * xdf['net_game_state_context']
+        )
+
+        return xdf
     
     def get_team_outcome(self, mdf: pd.DataFrame, team: str, rid: int, n: int = None, decay_factor: float = None) -> pd.Series:
         """Calculate team's recent performance metrics with exponential decay weighting."""
@@ -222,6 +313,28 @@ class TeamFeatureEngineer:
 
         # Add travel feature
         xdf = xdf.merge(mdf[["mid", "away_team_travel"]], on="mid", how="left")
+
+        # Add dynamic Elo-style rating features to the canonical match feature set.
+        elo_features = build_dynamic_elo_features(mdf)
+        if not elo_features.empty and 'mid' in elo_features.columns:
+            rating_cols = [
+                'home_team_rating',
+                'away_team_rating',
+                'team_rating_diff',
+                'home_recent_form_5',
+                'away_recent_form_5',
+                'home_recent_form_20',
+                'away_recent_form_20',
+                'team_rating_trend',
+            ]
+            available = [c for c in rating_cols if c in elo_features.columns]
+            if available:
+                xdf = xdf.merge(elo_features[['mid'] + available], on='mid', how='left')
+                for col in available:
+                    xdf[col] = pd.to_numeric(xdf[col], errors='coerce').fillna(0.0)
+
+        # Add candidate feature-family proxies used by Gate 2 exploration.
+        xdf = self._add_candidate_family_features(xdf)
         
         # Remove duplicates
         xdf = xdf.drop_duplicates(subset='mid', keep='first').reset_index(drop=True)
@@ -855,6 +968,9 @@ class TeamFeatureEngineer:
         
         # Create DataFrame
         prediction_df = pd.DataFrame(prediction_rows)
+
+        if not prediction_df.empty:
+            prediction_df = self._add_candidate_family_features(prediction_df)
 
         # Add z-score features if enabled
         if self.settings.USE_ZSCORE_FEATURES and not prediction_df.empty:

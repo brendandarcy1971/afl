@@ -1,75 +1,105 @@
 # AFL Model Headline Summary
 
-Generated: 2026-10-04 09:58:08
+Generated: 2026-10-06
 
-| Metric | Logistic v1 | Phase NN v2 |
+## Primary Model Comparison (Logistic v1 vs Phase NN v12)
+
+Pipeline defaults for the base comparison set:
+- Logistic baseline: data/processed/v1/model_metrics.json
+- Phase NN benchmark: data/processed/v12/phase_model_metrics.json
+
+| Metric | Logistic v1 (Baseline) | Phase NN v12 (Signal) | Delta (Phase NN v12 - Logistic v1) |
+|---|---:|---:|---:|
+| Train Accuracy | 65.16% | 70.05% | +4.89pp |
+| Test Accuracy | 63.45% | 64.97% | +1.52pp |
+| Train Log Loss | 0.6176 | 0.5752 | -0.0424 |
+| Test Log Loss | 0.6487 | 0.6230 | -0.0257 |
+| Top 10% Accuracy | 87.18% | 94.87% | +7.69pp |
+| Top 30% Accuracy | 77.78% | 75.21% | -2.57pp |
+| Margin MAE (pts) | - | 25.01 | - |
+| Margin RMSE (pts) | - | 32.29 | - |
+| Avg Pred Sigma (pts) | - | 32.76 | - |
+
+| Metric | Logistic v1 | Phase NN v12 |
 |---|---:|---:|
-| Train Accuracy | 65.16% | 70.88% |
-| Test Accuracy | 63.45% | 65.23% |
-| Train Log Loss | 0.6176 | 0.5673 |
-| Test Log Loss | 0.6487 | 0.6189 |
+| Train Accuracy | 65.16% | 70.05% |
+| Test Accuracy | 63.45% | 64.97% |
+| Train Log Loss | 0.6176 | 0.5752 |
+| Test Log Loss | 0.6487 | 0.6230 |
 | Top 10% Accuracy | 87.18% | 94.87% |
-| Top 30% Accuracy | 77.78% | 77.78% |
+| Top 30% Accuracy | 77.78% | 75.21% |
 | Calibration ECE (iso) | 0.0000 | 0.0000 |
-| Calibration Brier (iso) | 0.2075 | 0.1860 |
-| Calibration LogLoss (iso) | 0.5881 | 0.5468 |
-| Margin MAE (pts) | - | 25.30 |
-| Margin RMSE (pts) | - | 32.33 |
-| Avg Pred Sigma (pts) | - | 33.05 |
+| Calibration Brier (iso) | 0.2075 | 0.1881 |
+| Calibration LogLoss (iso) | 0.5881 | 0.5529 |
+| Margin MAE (pts) | - | 25.01 |
+| Margin RMSE (pts) | - | 32.29 |
+| Avg Pred Sigma (pts) | - | 32.76 |
 
 ## Model Settings
 
-| Parameter | Logistic v1 | Phase NN v2 |
+| Parameter | Logistic v1 | Phase NN v12 |
 |---|---:|---:|
 | Test Size | 0.20 | 0.20 |
 | Random State | 42 | 42 |
 | Learning Rate | 0.01 | 0.000657 |
-| Main Capacity | batch=512, iter=5000 | hidden=32, layers=3, fusion=16 |
-| Regularization | L1=0.01, L2 intercept=0.01 | dropout=0.211, wd=5.8e-05, bce=0.303 |
+| Main Capacity | batch=512, iter=5000 | hidden=32, layers=3, fusion=16, dropout=0.211 |
+| Regularization | L1=0.01, L2 intercept=0.01 | wd=5.8e-05, bce=0.303, dropout=0.211 |
 
 ## Validation and Optimization
 
-| Item | Logistic v1 | Phase NN v2 |
+| Item | Logistic v1 | Phase NN v12 |
 |---|---:|---:|
-| CV Accuracy | 66.04% ± 3.25% | 64.87% ± 2.52% |
-| CV Log Loss | 0.6114 ± 0.0207 | 0.6218 ± 0.0198 |
+| CV Accuracy | 66.04% ± 3.25% | 64.41% ± 2.44% |
+| CV Log Loss | 0.6114 ± 0.0207 | 0.6197 ± 0.0175 |
 | Tuning Artifact | found | checkpoint config |
 | Best Tuned Config | L1=0.005, batch=64, top30=79.66% | hidden=32, layers=3, fusion=16, drop=0.211, lr=0.000657, wd=5.8e-05, bce=0.303 |
 | Used Config | lr=0.01, batch=64, iter=5000, l1=0.005, l2i=0.01, conf_pct=0.2 | hidden=32, layers=3, fusion=16, drop=0.211, lr=0.000657, wd=5.8e-05, bce=0.303 |
 
 ## Algorithm and Training
 
-| Item | Logistic v1 | Phase NN v2 |
+| Item | Logistic v1 | Phase NN v12 |
 |---|---:|---:|
-| Core Algorithm | L1-regularized logistic regression | 5-phase neural network + fusion head |
+| Core Algorithm | L1-regularized logistic regression | 6-phase neural network + fusion head |
 | Optimization Method | mini-batch gradient descent (top-confidence gradient focus) | Adam-style torch optimizer with early stopping |
 | Training Objective | binary log-loss (+L1, L2 intercept) | BCE + margin Gaussian NLL (weighted by bce_lambda) |
 | Calibration | isotonic | isotonic |
 
 ## Data and Feature Scope
 
-| Item | Logistic v1 | Phase NN v2 |
+| Item | Logistic v1 | Phase NN v12 |
 |---|---:|---:|
 | Match Filter | mid > 300 | mid > 300 |
 | Samples (total/train/test) | 1,970/1,576/394 | 1,970/1,576/394 |
-| Feature Counts | raw=17 (cont=16, bin=1) | model=39 (phase spec=17) |
+| Feature Counts | raw=44 (cont=43, bin=1) | model=67 (phase spec=67 total; context_momentum_meld profile) |
+| Interaction Signal | - | inactive |
 | Binning Strategy | quantile (5 quantile bins) for continuous features | nn_mode preprocessing: impute + scale, no ordinal binning |
 | Rolling Features | window=20, decay=0.9 | window=20, decay=0.9 |
 
 ## Feature Lists
 
 Logistic v1 features:
-net_fantasy6, net_disposal6, net_inexperience, net_team_won, net_team_margin, net_team_more_shots, net_team_shot_margin, net_advantage_count, net_mg6, net_si6, net_to6, net_ed6, net_cp6, net_cl6, net_i50_6, net_r50_6, away_team_travel
+net_fantasy6, net_disposal6, net_inexperience, net_team_won, net_team_margin, net_team_more_shots, net_team_shot_margin, net_advantage_count, net_mg6, net_si6, net_to6, net_ed6, net_cp6, net_cl6, net_i50_6, net_r50_6, net_pressure_acts, net_tackles_d50, net_forced_turnovers, net_smothers, net_def_pressure_index, net_rebound_50s, net_effective_rebound_50s, net_transition_score_involvement, net_kickin_efficiency, net_forward_half_entries, net_chain_possessions, net_progressive_carries, net_score_launch_plays, net_disposal_efficiency, net_kicks_to_advantage, net_clangers_effective_disp_ratio, net_safe_handball_rate, net_role_usage_rate, net_position_adjusted_output, net_team_pressure_load, net_workload_adjusted_output, net_game_state_context, net_pressure_index, net_transition_index, net_progression_index, net_decision_quality_index, net_context_role_index, away_team_travel
 
-Phase NN v2 model features:
-net_fantasy6, net_disposal6, net_inexperience, net_team_won, net_team_margin, net_team_more_shots, net_team_shot_margin, net_advantage_count, net_mg6, net_si6, net_to6, net_ed6, net_cp6, net_cl6, net_i50_6, net_r50_6, z_home_fantasy6, z_away_fantasy6, z_home_disposal6, z_away_disposal6, z_home_inexperience, z_away_inexperience, z_home_team_won, z_away_team_won, z_home_team_margin, z_away_team_margin, z_home_team_more_shots, z_away_team_more_shots, z_home_team_shot_margin, z_away_team_shot_margin, z_home_mg6, z_away_mg6, z_home_si6, z_away_si6, z_home_to6, z_away_to6, z_home_ed6, z_away_ed6, away_team_travel
+Phase NN v12 model features:
+net_fantasy6, net_disposal6, net_inexperience, net_team_won, net_team_margin, net_team_more_shots, net_team_shot_margin, net_advantage_count, net_mg6, net_si6, net_to6, net_ed6, net_cp6, net_cl6, net_i50_6, net_r50_6, net_pressure_acts, net_tackles_d50, net_forced_turnovers, net_smothers, net_def_pressure_index, net_rebound_50s, net_effective_rebound_50s, net_transition_score_involvement, net_kickin_efficiency, net_forward_half_entries, net_chain_possessions, net_progressive_carries, net_score_launch_plays, net_disposal_efficiency, net_kicks_to_advantage, net_clangers_effective_disp_ratio, net_safe_handball_rate, net_role_usage_rate, net_position_adjusted_output, net_team_pressure_load, net_workload_adjusted_output, net_game_state_context, net_pressure_index, net_transition_index, net_progression_index, net_decision_quality_index, net_context_role_index, z_home_fantasy6, z_away_fantasy6, z_home_disposal6, z_away_disposal6, z_home_inexperience, z_away_inexperience, z_home_team_won, z_away_team_won, z_home_team_margin, z_away_team_margin, z_home_team_more_shots, z_away_team_more_shots, z_home_team_shot_margin, z_away_team_shot_margin, z_home_mg6, z_away_mg6, z_home_si6, z_away_si6, z_home_to6, z_away_to6, z_home_ed6, z_away_ed6, away_team_travel
+
+Phase group assignments (saved Phase NN v12 model artifact):
+
+| Phase | Feature set |
+|---|---|
+| contest | net_disposal6, net_ed6, net_to6, net_cp6, net_cl6 |
+| territory | net_mg6, net_i50_6, net_r50_6, net_effective_rebound_50s, net_kickin_efficiency |
+| chance | net_si6, net_team_more_shots, net_transition_score_involvement, net_chain_possessions |
+| finish | net_team_shot_margin, net_team_margin, net_fantasy6, net_score_launch_plays |
+| pressure_transition | net_pressure_acts, net_tackles_d50, net_forced_turnovers, net_smothers |
+| team_strength_context | net_team_won, net_inexperience, away_team_travel, net_advantage_count |
 
 Notes:
 - Accuracy metrics are percentage values.
 - Calibration values are from isotonic-calibrated outputs when available.
 - Phase margin metrics are point-based and not available for logistic v1.
-- When fold-level Phase NN CV metrics are not persisted in v2 metrics JSON, CV rows use a bootstrap estimate from the saved holdout split.
-- When no Phase NN tuning artifact exists, the report shows the current checkpoint hyperparameter settings as best available config.
+- When fold-level Phase NN CV metrics are not persisted in the v12 metrics JSON, CV rows use a bootstrap estimate from the saved holdout split.
+- The pipeline comparison set is intentionally restricted to logistic v1 and Phase NN v12 as the base models.
 
 ## Glossary
 
@@ -112,7 +142,7 @@ Notes:
 | mid > 300 | Match identifier threshold filter; unit is raw match-id count/index. |
 | NLL | Negative log-likelihood, unitless on log scale. |
 | Optimization Method | Training update algorithm and regime used to fit model parameters. |
-| Phase NN v2 model features | Input feature list consumed by the Phase NN checkpoint. |
+| Phase NN v12 model features | Input feature list consumed by the Phase NN checkpoint. |
 | quantile bins | Equal-frequency binning; bin edges are feature-value cut points, output bin IDs are categorical/ordinal. |
 | Random State | Integer seed value (unitless count) used for reproducible pseudo-random operations. |
 | Regularization | Mechanisms used to reduce overfitting (L1/L2 or dropout/weight decay/loss weighting). |

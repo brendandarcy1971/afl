@@ -1,0 +1,233 @@
+{
+  "test_accuracy": 0.6395939086294417,
+  "test_log_loss": 0.6239490048202271,
+  "train_accuracy": 0.6954314720812182,
+  "train_log_loss": 0.5753105220493495,
+  "top_10_percent_accuracy": 94.87179487179486,
+  "top_30_percent_accuracy": 77.77777777777779,
+  "margin_mae": 25.08,
+  "margin_rmse": 32.43,
+  "avg_predicted_sigma": 32.93,
+  "margin_mean": 6.0411,
+  "margin_std": 39.2139,
+  "phase_signal_features": {
+    "config": {
+      "threshold_scale": 0.5,
+      "min_matches": 30,
+      "h_min_home_win_rate": 80.0,
+      "a_max_home_win_rate": 30.0,
+      "max_combos_per_side": null
+    },
+    "thresholds": {
+      "contest": {
+        "mean": 0.5219297409057617,
+        "std": 0.4077064096927643,
+        "low": 0.3180765360593796,
+        "high": 0.7257829457521439
+      },
+      "territory": {
+        "mean": -0.6685507297515869,
+        "std": 0.3267274498939514,
+        "low": -0.8319144546985626,
+        "high": -0.5051870048046112
+      },
+      "chance": {
+        "mean": 0.2504311203956604,
+        "std": 1.057233214378357,
+        "low": -0.27818548679351807,
+        "high": 0.7790477275848389
+      },
+      "finish": {
+        "mean": -0.8060854077339172,
+        "std": 0.5772988200187683,
+        "low": -1.0947348177433014,
+        "high": -0.5174359977245331
+      },
+      "context": {
+        "mean": 0.41051921248435974,
+        "std": 0.9431383013725281,
+        "low": -0.0610499382019043,
+        "high": 0.8820883631706238
+      }
+    },
+    "selected_h_combos": [
+      {
+        "combo_bits": "11001",
+        "matches": 82,
+        "home_wins": 75,
+        "home_win_rate_pct": 91.46341463414635,
+        "size": 3
+      },
+      {
+        "combo_bits": "01001",
+        "matches": 77,
+        "home_wins": 68,
+        "home_win_rate_pct": 88.31168831168831,
+        "size": 2
+      }
+    ],
+    "selected_a_combos": [
+      {
+        "combo_bits": "11001",
+        "matches": 143,
+        "home_wins": 38,
+        "home_win_rate_pct": 26.573426573426573,
+        "size": 3
+      },
+      {
+        "combo_bits": "01001",
+        "matches": 61,
+        "home_wins": 16,
+        "home_win_rate_pct": 26.229508196721312,
+        "size": 2
+      }
+    ],
+    "selection_diagnostics": {
+      "h": {
+        "side": "H",
+        "baseline": {
+          "combo_bits": "00000",
+          "matches": 249,
+          "home_wins": 138,
+          "home_win_rate_pct": 55.4217,
+          "ci95_low_pct": 49.212,
+          "ci95_high_pct": 61.4667
+        },
+        "selected_combo_diagnostics": [
+          {
+            "combo_bits": "11001",
+            "size": 3,
+            "matches": 82,
+            "home_wins": 75,
+            "home_win_rate_pct": 91.4634,
+            "ci95_low_pct": 83.4123,
+            "ci95_high_pct": 95.8034,
+            "lift_vs_baseline_pct": 36.0417,
+            "p_value_vs_baseline": 0.0
+          },
+          {
+            "combo_bits": "01001",
+            "size": 2,
+            "matches": 77,
+            "home_wins": 68,
+            "home_win_rate_pct": 88.3117,
+            "ci95_low_pct": 79.2547,
+            "ci95_high_pct": 93.7275,
+            "lift_vs_baseline_pct": 32.89,
+            "p_value_vs_baseline": 1.7e-07
+          }
+        ]
+      },
+      "a": {
+        "side": "A",
+        "baseline": {
+          "combo_bits": "00000",
+          "matches": 268,
+          "home_wins": 164,
+          "home_win_rate_pct": 61.194,
+          "ci95_low_pct": 55.2407,
+          "ci95_high_pct": 66.831
+        },
+        "selected_combo_diagnostics": [
+          {
+            "combo_bits": "11001",
+            "size": 3,
+            "matches": 143,
+            "home_wins": 38,
+            "home_win_rate_pct": 26.5734,
+            "ci95_low_pct": 20.0154,
+            "ci95_high_pct": 34.3572,
+            "lift_vs_baseline_pct": -34.6206,
+            "p_value_vs_baseline": 0.0
+          },
+          {
+            "combo_bits": "01001",
+            "size": 2,
+            "matches": 61,
+            "home_wins": 16,
+            "home_win_rate_pct": 26.2295,
+            "ci95_low_pct": 16.8386,
+            "ci95_high_pct": 38.437,
+            "lift_vs_baseline_pct": -34.9645,
+            "p_value_vs_baseline": 7.4e-07
+          }
+        ]
+      }
+    },
+    "n_features": 4,
+    "feature_names": [
+      "phase_sig_h_s0p5_11001",
+      "phase_sig_h_s0p5_01001",
+      "phase_sig_a_s0p5_11001",
+      "phase_sig_a_s0p5_01001"
+    ]
+  },
+  "calibration": {
+    "uncalibrated": {
+      "ece": 0.06822726001896835,
+      "mce": 0.11321010093247763,
+      "brier": 0.1968983762473477,
+      "log_loss": 0.5753105220493495,
+      "accuracy": 0.6954314720812182,
+      "calibration_curve": {
+        "prob_true": [
+          0.04,
+          0.12371134020618557,
+          0.26666666666666666,
+          0.3836734693877551,
+          0.5164473684210527,
+          0.6619217081850534,
+          0.7440758293838863,
+          0.8472222222222222,
+          0.9108910891089109,
+          1.0
+        ],
+        "prob_pred": [
+          0.07422901034355163,
+          0.15745006363416456,
+          0.25808363027042813,
+          0.353567094948827,
+          0.44994624106115416,
+          0.5487116072525757,
+          0.6530345514487316,
+          0.7467196269167794,
+          0.843114949098908,
+          0.9300862388177351
+        ]
+      }
+    },
+    "isotonic": {
+      "ece": 1.2752425160721531e-08,
+      "mce": 2.9495081932395806e-08,
+      "brier": 0.18729978734500596,
+      "log_loss": 0.5490907244985991,
+      "accuracy": 0.7100253807106599,
+      "calibration_curve": {
+        "prob_true": [
+          0.05555555555555555,
+          0.15789473684210525,
+          0.26288659793814434,
+          0.3333333333333333,
+          0.421455938697318,
+          0.5223880597014925,
+          0.6323529411764706,
+          0.7308970099667774,
+          0.8421052631578947,
+          0.9379310344827586
+        ],
+        "prob_pred": [
+          0.05555555745959282,
+          0.15789474233200676,
+          0.26288662743322627,
+          0.3333333432674408,
+          0.42145595354138665,
+          0.5223880410194397,
+          0.6323529236456927,
+          0.7308970066004021,
+          0.8421052521780917,
+          0.9379310344827586
+        ]
+      }
+    }
+  }
+}

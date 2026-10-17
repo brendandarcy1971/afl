@@ -25,29 +25,24 @@ class DataPipeline:
         self.match_transformer = MatchTransformer()
         self.lineup_transformer = LineupTransformer()
         self.feature_engineer = TeamFeatureEngineer()
-    
-    def run_transformations(self):
-        """Run all data transformations in sequence."""
-        print("\n=== Starting Data Processing Pipeline ===\n", flush=True)
 
-        # 1. Transform player data
+    def run_base_transformations(self):
+        """Run player, match, lineup, and FW merge stages only."""
+        print("\n=== Starting Base Data Processing Pipeline ===\n", flush=True)
+
         print("Step 1: Processing player data...", flush=True)
         pldf = self.player_transformer.transform()
         print(f"✓ Processed {len(pldf)} player records", flush=True)
 
-        # 2. Transform match data
         print("\nStep 2: Processing match data...", flush=True)
         mdf, ydf = self.match_transformer.transform()
         print(f"✓ Processed {len(mdf)} matches", flush=True)
         print(f"✓ Generated {len(ydf)} outcome records", flush=True)
 
-        # 3. Transform lineup data
         print("\nStep 3: Processing lineup data...", flush=True)
         ldf = self.lineup_transformer.transform()
         print(f"✓ Processed {len(ldf)} lineup records", flush=True)
-        
-        # 3b. Merge FW raw stats into pldf (patches FW-exclusive columns in-place)
-        #     Must run after Steps 1+2 (mdf required for fw_mid→mid mapping)
+
         print("\nStep 3b: Merging FootyWire stats into player data...", flush=True)
         merge_script = PROJECT_ROOT / "scripts" / "merge_fw_raw.py"
         result = subprocess.run(
@@ -57,7 +52,6 @@ class DataPipeline:
         if result.returncode != 0:
             print("Warning: merge_fw_raw.py returned non-zero exit code — continuing anyway", flush=True)
         else:
-            # Recompute rolling features on the now-patched pldf so mg6/si6/to6/ed6 are populated
             print("\nStep 3c: Recomputing rolling features on patched player data...", flush=True)
             import pandas as pd
             pldf_patched = pd.read_parquet(
@@ -71,10 +65,31 @@ class DataPipeline:
             pldf = pldf_patched
             print(f"✓ Rolling features recomputed ({len(pldf)} rows)", flush=True)
 
-        # 4. Engineer features
-        print("\nStep 4: Engineering features...", flush=True)
+        return {
+            'pldf': pldf,
+            'mdf': mdf,
+            'ydf': ydf,
+            'ldf': ldf,
+        }
+
+    def run_feature_engineering(self):
+        """Regenerate xdf only from already-processed intermediate tables."""
+        print("\n=== Starting Feature-Only Processing ===\n", flush=True)
+        print("Step 4: Engineering features...", flush=True)
         xdf = self.feature_engineer.engineer_features()
         print(f"✓ Generated {len(xdf)} feature records", flush=True)
+        return {'xdf': xdf}
+    
+    def run_transformations(self):
+        """Run all data transformations in sequence."""
+        print("\n=== Starting Data Processing Pipeline ===\n", flush=True)
+        base_data = self.run_base_transformations()
+        feature_data = self.run_feature_engineering()
+        pldf = base_data['pldf']
+        mdf = base_data['mdf']
+        ydf = base_data['ydf']
+        ldf = base_data['ldf']
+        xdf = feature_data['xdf']
 
         print("\n=== Pipeline Complete ===", flush=True)
         print(f"\nProcessed data saved to: {self.settings.PROCESSED_VERSION_DIR}", flush=True)

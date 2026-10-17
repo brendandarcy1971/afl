@@ -1,0 +1,6 @@
+k_groups,combo_bits,contest,territory,chance,finish,context,matches,home_wins,home_win_rate_pct
+2,00101,A,A,H,A,H,183,160,87.4
+2,10001,H,A,A,A,H,2,0,0.0
+3,10101,H,A,H,A,H,95,82,86.3
+3,01101,A,H,H,A,H,37,30,81.1
+4,01111,A,H,H,H,H,6,6,100.0

@@ -1,4 +1,4 @@
-.PHONY: help setup scrape scrape-fw update process merge-fw train train-logistic train-fast train-phase train-phase-fast predict-phase predict-phase-season clean test all report report-phase report-headline retrain-phase tune-phase site predict blog lineups breakdown predict-round predict-deep predict-compare deploy push results rankings ssh-bitnami dataset-report dataset-report-raw dataset-report-processed dataset-report-features dataset-report-compile health-pi cleanup-stale preflight-pi process-safe train-safe update-safe all-safe
+.PHONY: help setup scrape scrape-fw update process process-base process-features merge-fw train train-logistic train-fast train-phase train-phase-fast train-phase-v12 train-phase-v2 train-phase-v3 train-phase-v4 train-phase-v5 predict-phase predict-phase-season clean test all report report-phase report-phase-v12 report-phase-v2 report-phase-v3 report-phase-v4 report-phase-v5 report-headline report-headline-all report-headline-v2-v3 report-headline-v2-v4 report-headline-v4-v5 retrain-phase retrain-phase-v4 retrain-phase-all-variants tune-phase run-phase-cc-experiment run-phase-feature-exploration site predict blog lineups breakdown predict-round predict-deep predict-compare deploy push results rankings ssh-bitnami dataset-report dataset-report-raw dataset-report-processed dataset-report-features dataset-report-compile health-pi cleanup-stale preflight-pi process-safe train-safe update-safe all-safe
 
 PYTHON ?= /workspace/.venv-1/bin/python
 ROUND ?= $(shell $(PYTHON) scripts/next_round_name.py)
@@ -14,6 +14,8 @@ help:
 	@echo "  make ssh-bitnami    - SSH into the Lightsail Bitnami WordPress instance"
 	@echo "  make scrape         - Scrape new data from AFL website"
 	@echo "  make process        - Process raw data into features"
+	@echo "  make process-base   - Run Steps 1-3c only (raw -> processed intermediates)"
+	@echo "  make process-features - Regenerate xdf only from processed intermediates"
 	@echo "  make train          - End-to-end train for logistic + Phase NN models"
 	@echo "  make train-fast     - Train only (skip grid search and CV)"
 	@echo "  make update         - Fetch all played results + next round lineups (updates raw CSVs only)"
@@ -42,9 +44,27 @@ help:
 	@echo "  make update-safe    - Cleanup stale jobs + Pi preflight + update scrape"
 	@echo "  make all-safe       - Cleanup stale jobs + Pi preflight + process + train-fast"
 	@echo "  make report-only    - Alias for regenerate the logistic report from existing model"
-	@echo "  make report-phase   - Generate Phase NN model report"
+	@echo "  make report-phase   - Generate Phase NN model report for the default baseline"
+	@echo "  make train-phase-v12 - Train Phase NN v12 (current default six-phase baseline)"
+	@echo "  make train-phase-v2 - Train Phase NN v2 (legacy features, no interaction)"
+	@echo "  make train-phase-v3 - Train Phase NN v3 (legacy features, interaction active)"
+	@echo "  make train-phase-v4 - Train Phase NN into data/processed/v4"
+	@echo "  make train-phase-v5 - Train Phase NN v5 (new routed features, interaction active)"
+	@echo "  make report-phase-v12 - Generate Phase NN v12 model report"
+	@echo "  make report-phase-v2 - Generate Phase NN v2 model report"
+	@echo "  make report-phase-v3 - Generate Phase NN v3 model report"
+	@echo "  make report-phase-v4 - Generate Phase NN v4 model report"
+	@echo "  make report-phase-v5 - Generate Phase NN v5 model report"
+	@echo "  make report-headline-v2-v3 - Headline compare v2 baseline vs v3 candidate"
+	@echo "  make report-headline-v2-v4 - Headline compare v2 baseline vs v4 candidate"
+	@echo "  make report-headline-v4-v5 - Headline compare v4 baseline vs v5 candidate"
+	@echo "  make report-headline-all - Single headline table for Logistic v1 + Phase v2/v3/v4/v5"
+	@echo "  make run-phase-cc-experiment - Run baseline vs chance/context interaction experiment and write comparison report"
+	@echo "  make run-phase-feature-exploration - Run Gate 2 feature family screening and add-on exploration report"
 	@echo "  make report-headline - Generate one-page model headline summary table"
 	@echo "  make retrain-phase  - Retrain Phase NN (no CV) + generate report"
+	@echo "  make retrain-phase-v4 - Retrain Phase NN v4 (no CV) + report + headline"
+	@echo "  make retrain-phase-all-variants - Retrain and report v2/v3/v4/v5 in isolated version dirs"
 	@echo "  make breakdown ROUND='Opening Round' MATCH='Sydney vs Carlton' - Detailed match breakdown"
 	@echo "  make results                 - Update all season results → deploy"
 	@echo "  make results RESULTS_ROUND='Opening Round' - Update one round → deploy"
@@ -60,6 +80,14 @@ scrape:
 process:
 	@echo "Starting data processing with live stdout (unbuffered)..."
 	PYTHONUNBUFFERED=1 $(PYTHON) -u scripts/process_data.py
+
+process-base:
+	@echo "Starting base data processing steps 1-3c..."
+	PYTHONUNBUFFERED=1 $(PYTHON) -u scripts/process_data.py --base-only
+
+process-features:
+	@echo "Regenerating feature matrix only (Step 4)..."
+	PYTHONUNBUFFERED=1 $(PYTHON) -u scripts/process_data.py --features-only
 
 health-pi:
 	@echo "=== System health ==="
@@ -119,6 +147,21 @@ train-phase:
 
 train-phase-fast:
 	$(PYTHON) pipelines/train_phase_nn.py --no-cv
+
+train-phase-v12:
+	PHASE_MODEL_VERSION=v12 $(PYTHON) pipelines/train_phase_nn.py --phase-feature-profile context_momentum_meld
+
+train-phase-v4:
+	PHASE_MODEL_VERSION=v4 $(PYTHON) pipelines/train_phase_nn.py --phase-feature-profile new
+
+train-phase-v2:
+	PHASE_MODEL_VERSION=v2 $(PYTHON) pipelines/train_phase_nn.py --phase-feature-profile legacy
+
+train-phase-v3:
+	PHASE_MODEL_VERSION=v3 $(PYTHON) pipelines/train_phase_nn.py --phase-feature-profile legacy --use-cc-interaction --interaction-baseline-version v2
+
+train-phase-v5:
+	PHASE_MODEL_VERSION=v5 $(PYTHON) pipelines/train_phase_nn.py --phase-feature-profile new --use-cc-interaction --interaction-baseline-version v4
 
 predict-phase:
 	@echo "Generating Phase NN predictions for: $(ROUND)"
@@ -235,17 +278,81 @@ dataset-report: dataset-report-raw dataset-report-processed dataset-report-featu
 report-only: report
 
 report-phase:
-	@echo "Generating Phase NN model report..."
+	@echo "Generating Phase NN model report for the default baseline..."
 	$(PYTHON) scripts/phase_model_report.py --save
+
+report-phase-v12:
+	@echo "Generating Phase NN v12 model report..."
+	PHASE_MODEL_VERSION=v12 $(PYTHON) scripts/phase_model_report.py --save
+
+report-phase-v2:
+	@echo "Generating Phase NN v2 model report..."
+	PHASE_MODEL_VERSION=v2 $(PYTHON) scripts/phase_model_report.py --save
+
+report-phase-v3:
+	@echo "Generating Phase NN v3 model report..."
+	PHASE_MODEL_VERSION=v3 $(PYTHON) scripts/phase_model_report.py --save
+
+report-phase-v4:
+	@echo "Generating Phase NN v4 model report..."
+	PHASE_MODEL_VERSION=v4 $(PYTHON) scripts/phase_model_report.py --save
+
+report-phase-v5:
+	@echo "Generating Phase NN v5 model report..."
+	PHASE_MODEL_VERSION=v5 $(PYTHON) scripts/phase_model_report.py --save
+
+run-phase-cc-experiment:
+	@echo "Running baseline vs chance/context interaction Phase NN experiment..."
+	$(PYTHON) scripts/phase_cc_interaction_experiment.py
+
+run-phase-feature-exploration:
+	@echo "Running Gate 2 phase feature exploration plan..."
+	$(PYTHON) scripts/phase_feature_exploration.py
 
 report-headline:
 	@echo "Generating one-page cross-model headline summary..."
-	$(PYTHON) scripts/generate_model_headline_report.py --output reports/model_headline_summary.md
+	$(PYTHON) scripts/generate_model_headline_report.py --output reports/model_headline_summary.md --baseline-version v2 --candidate-version v4
+
+report-headline-all:
+	@echo "Generating all-variants model headline summary..."
+	$(PYTHON) scripts/generate_model_headline_all_variants.py --output reports/model_headline_summary_all_phase_variants.md
+
+report-headline-v2-v3:
+	@echo "Generating headline report: v2 baseline vs v3 candidate..."
+	$(PYTHON) scripts/generate_model_headline_report.py --output reports/model_headline_summary_v2_vs_v3.md --baseline-version v2 --candidate-version v3
+
+report-headline-v2-v4:
+	@echo "Generating headline report: v2 baseline vs v4 candidate..."
+	$(PYTHON) scripts/generate_model_headline_report.py --output reports/model_headline_summary_v2_vs_v4.md --baseline-version v2 --candidate-version v4
+
+report-headline-v4-v5:
+	@echo "Generating headline report: v4 baseline vs v5 candidate..."
+	$(PYTHON) scripts/generate_model_headline_report.py --output reports/model_headline_summary_v4_vs_v5.md --baseline-version v4 --candidate-version v5
 
 retrain-phase:
 	@echo "Retraining Phase NN (no CV) and generating report..."
 	$(PYTHON) pipelines/train_phase_nn.py --no-cv
 	$(PYTHON) scripts/phase_model_report.py --save
+
+retrain-phase-v4:
+	@echo "Retraining Phase NN v4 (no CV), then generating report + headline..."
+	PHASE_MODEL_VERSION=v4 $(PYTHON) pipelines/train_phase_nn.py --no-cv --phase-feature-profile new
+	PHASE_MODEL_VERSION=v4 $(PYTHON) scripts/phase_model_report.py --save
+	$(PYTHON) scripts/generate_model_headline_report.py --output reports/model_headline_summary.md --baseline-version v2 --candidate-version v4
+
+retrain-phase-all-variants:
+	@echo "Retraining v2/v3/v4/v5 Phase NN variants in isolated dirs..."
+	PHASE_MODEL_VERSION=v2 $(PYTHON) pipelines/train_phase_nn.py --no-cv --phase-feature-profile legacy
+	PHASE_MODEL_VERSION=v3 $(PYTHON) pipelines/train_phase_nn.py --no-cv --phase-feature-profile legacy --use-cc-interaction --interaction-baseline-version v2
+	PHASE_MODEL_VERSION=v4 $(PYTHON) pipelines/train_phase_nn.py --no-cv --phase-feature-profile new
+	PHASE_MODEL_VERSION=v5 $(PYTHON) pipelines/train_phase_nn.py --no-cv --phase-feature-profile new --use-cc-interaction --interaction-baseline-version v4
+	PHASE_MODEL_VERSION=v2 $(PYTHON) scripts/phase_model_report.py --save
+	PHASE_MODEL_VERSION=v3 $(PYTHON) scripts/phase_model_report.py --save
+	PHASE_MODEL_VERSION=v4 $(PYTHON) scripts/phase_model_report.py --save
+	PHASE_MODEL_VERSION=v5 $(PYTHON) scripts/phase_model_report.py --save
+	$(PYTHON) scripts/generate_model_headline_report.py --output reports/model_headline_summary_v2_vs_v3.md --baseline-version v2 --candidate-version v3
+	$(PYTHON) scripts/generate_model_headline_report.py --output reports/model_headline_summary_v2_vs_v4.md --baseline-version v2 --candidate-version v4
+	$(PYTHON) scripts/generate_model_headline_report.py --output reports/model_headline_summary_v4_vs_v5.md --baseline-version v4 --candidate-version v5
 
 tune-phase:
 	@echo "Hyperparameter search for Phase NN (Optuna, 50 trials)..."

@@ -20,13 +20,12 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from config import Settings
-from config.columns import FEATURE_BINARY, FEATURE_CONTINUOUS, PHASE_FEATURES
+from config.columns import FEATURE_BINARY, FEATURE_CONTINUOUS
 from src.models.phase_nn import PhaseNN
 from src.utils.data_loaders import DataLoader
 from src.utils.feature_preparation import FeaturePreparator
 
 V1_METRICS = PROJECT_ROOT / "data" / "processed" / "v1" / "model_metrics.json"
-V2_METRICS = PROJECT_ROOT / "data" / "processed" / "v2" / "phase_model_metrics.json"
 V1_TUNING = PROJECT_ROOT / "data" / "processed" / "v1" / "hyperparameter_tuning_results.json"
 PHASE_TUNING_GLOB = "phase_nn_tuning_*.json"
 PHASE_TUNING_TXT_GLOB = "phase_nn_tuning_*.txt"
@@ -39,6 +38,27 @@ def load_json(path: Path) -> dict[str, Any]:
         return json.loads(path.read_text(encoding="utf-8"))
     except Exception:
         return {}
+
+
+def load_phase_metrics(version: str) -> tuple[dict[str, Any], str]:
+    metrics_path = PROJECT_ROOT / "data" / "processed" / version / "phase_model_metrics.json"
+    payload = load_json(metrics_path)
+    if not payload:
+        return {}, "not found"
+    return payload, str(metrics_path.relative_to(PROJECT_ROOT))
+
+
+def phase_model_label(source: str) -> str:
+    if source == "not found":
+        return "Phase NN"
+    for version in ("v2", "v3", "v4", "v5"):
+        needle = f"/data/processed/{version}/"
+        starts = f"data/processed/{version}/"
+        if needle in source or source.startswith(starts):
+            return f"Phase NN {version}"
+    if "/v4/" in source or source.startswith("data/processed/v4/"):
+        return "Phase NN v4"
+    return "Phase NN v3"
 
 
 def pct(v: Any) -> str:
@@ -140,18 +160,99 @@ def derive_sample_sizes(settings: Settings) -> tuple[str, str, str]:
 def derive_feature_counts(settings: Settings) -> tuple[str, str]:
     v1_raw = len(FEATURE_CONTINUOUS) + len(FEATURE_BINARY)
     v1_text = f"raw={v1_raw} (cont={len(FEATURE_CONTINUOUS)}, bin={len(FEATURE_BINARY)})"
+    return v1_text, "-"
 
-    phase_cols_path = settings.PHASE_MODEL_DIR / "feature_cols.json"
-    if not phase_cols_path.exists():
-        return v1_text, "-"
+
+def _load_feature_cols(path: Path) -> list[str]:
+    if not path.exists():
+        return []
     try:
-        feature_cols = json.loads(phase_cols_path.read_text(encoding="utf-8"))
-        if not isinstance(feature_cols, list):
-            return v1_text, "-"
-        phase_feat_total = sum(len(v) for v in PHASE_FEATURES.values())
-        return v1_text, f"model={len(feature_cols)} (phase spec={phase_feat_total})"
+        payload = json.loads(path.read_text(encoding="utf-8"))
     except Exception:
-        return v1_text, "-"
+        return []
+    if isinstance(payload, list):
+        return [str(c) for c in payload]
+    return []
+
+
+def _phase_feature_cols_for_source(metrics_source: str, fallback_dir: Path | None = None) -> list[str]:
+    """Resolve feature_cols.json for a metrics source path."""
+    rel_source = metrics_source.strip()
+    if rel_source and rel_source != "not found":
+        candidate = PROJECT_ROOT / rel_source
+        sibling = candidate.with_name("feature_cols.json")
+        cols = _load_feature_cols(sibling)
+        if cols:
+            return cols
+
+    if fallback_dir is not None:
+        cols = _load_feature_cols(fallback_dir / "feature_cols.json")
+        if cols:
+            return cols
+
+    return []
+
+
+def _model_feature_count_text(feature_cols: list[str], phase_groups: dict[str, list[str]] | None = None) -> str:
+    if not feature_cols:
+        return "-"
+    binary_count = sum(1 for c in feature_cols if c in FEATURE_BINARY)
+    continuous_count = len(feature_cols) - binary_count
+    phase_feat_total = sum(len(v) for v in (phase_groups or {}).values())
+    return (
+        f"model={len(feature_cols)} (cont={continuous_count}, bin={binary_count}, "
+        f"phase spec={phase_feat_total})"
+    )
+
+
+def _interaction_signal_features(feature_cols: list[str]) -> list[str]:
+    return [c for c in feature_cols if c.startswith("phase_") and "interaction" in c]
+
+
+def _phase_groups_for_source(metrics_source: str, fallback_dir: Path | None = None) -> dict[str, list[str]]:
+    if not metrics_source or metrics_source == "not found":
+        return {}
+
+    metrics_path = PROJECT_ROOT / metrics_source
+    phase_dir = metrics_path.parent
+    if fallback_dir is not None and not phase_dir.exists():
+        phase_dir = fallback_dir
+
+    feature_cols = _load_feature_cols(phase_dir / "feature_cols.json")
+    if not feature_cols:
+        return {}
+
+    idx_path = phase_dir / "phase_feature_indices.json"
+    if not idx_path.exists():
+        return {}
+
+    try:
+        phase_indices = json.loads(idx_path.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+    if not isinstance(phase_indices, dict):
+        return {}
+
+    phase_groups: dict[str, list[str]] = {}
+    for phase, indices in phase_indices.items():
+        if not isinstance(indices, list):
+            continue
+        cols: list[str] = []
+        for idx in indices:
+            if isinstance(idx, int) and 0 <= idx < len(feature_cols):
+                cols.append(feature_cols[idx])
+        phase_groups[str(phase)] = cols
+    return phase_groups
+
+
+def _interaction_status_text(feature_cols: list[str], metrics: dict[str, Any]) -> str:
+    metric_keys = [k for k in metrics.keys() if k.startswith("phase_") and "interaction" in k]
+    feature_keys = _interaction_signal_features(feature_cols)
+    if not metric_keys and not feature_keys:
+        return "inactive"
+    active_bits = ", ".join(list(dict.fromkeys(metric_keys + feature_keys)))
+    return f"active ({active_bits})"
 
 
 def list_features(settings: Settings) -> tuple[list[str], list[str]]:
@@ -205,10 +306,22 @@ def cv_summary(metrics: dict[str, Any]) -> tuple[str, str]:
     return acc_txt, ll_txt
 
 
-def phase_bootstrap_summary(metrics: dict[str, Any]) -> tuple[str, str]:
-    # Fallback: compute holdout bootstrap directly from saved v2 checkpoint and data.
+def phase_bootstrap_summary(metrics_source: str, settings: Settings) -> tuple[str, str]:
+    # Fallback: compute holdout bootstrap from a specific phase artifact directory.
     try:
-        settings = Settings()
+        if not metrics_source or metrics_source == "not found":
+            return "-", "-"
+        metrics_path = PROJECT_ROOT / metrics_source
+        phase_dir = metrics_path.parent
+        checkpoint_path = phase_dir / "phase_model.pt"
+        feature_cols_path = phase_dir / "feature_cols.json"
+        if not checkpoint_path.exists() or not feature_cols_path.exists():
+            return "-", "-"
+
+        feature_cols = _load_feature_cols(feature_cols_path)
+        if not feature_cols:
+            return "-", "-"
+
         data_loader = DataLoader(settings=settings)
         data = data_loader.load_processed_data(include=["xdf", "ydf"], verbose=False)
         xdf = data["xdf"]
@@ -222,6 +335,10 @@ def phase_bootstrap_summary(metrics: dict[str, Any]) -> tuple[str, str]:
 
         fp = FeaturePreparator(settings=settings)
         X = fp.prepare_features(xdf, fit=True, nn_mode=True)
+        missing_required = [c for c in feature_cols if c not in X.columns]
+        if missing_required:
+            return "-", "-"
+        X = X[feature_cols]
         X_arr = X.values.astype(np.float32)
 
         _, X_test, _, y_test = train_test_split(
@@ -232,9 +349,6 @@ def phase_bootstrap_summary(metrics: dict[str, Any]) -> tuple[str, str]:
             random_state=settings.RANDOM_STATE,
         )
 
-        checkpoint_path = settings.PHASE_MODEL_DIR / "phase_model.pt"
-        if not checkpoint_path.exists():
-            return "-", "-"
         checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
         model = PhaseNN(
             phase_feature_indices=checkpoint["phase_feature_indices"],
@@ -323,89 +437,204 @@ def tuning_summary() -> tuple[str, str, str, str]:
     return logistic_txt, logistic_detail, phase_txt, phase_detail
 
 
-def build_summary(v1: dict[str, Any], v2: dict[str, Any]) -> str:
+def build_summary(
+    v1: dict[str, Any],
+    v2: dict[str, Any],
+    v3: dict[str, Any] | None = None,
+    v2_source: str = "",
+    v3_source: str = "",
+    baseline_label: str = "Phase NN v2",
+    candidate_label: str = "Phase NN v3",
+) -> str:
     generated = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     v1_ece, v1_brier, v1_cal_ll = get_calibration(v1)
     v2_ece, v2_brier, v2_cal_ll = get_calibration(v2)
+    v3_ece, v3_brier, v3_cal_ll = get_calibration(v3 or {})
     settings = Settings()
     cv_acc_v1, cv_ll_v1 = cv_summary(v1)
     cv_acc_v2, cv_ll_v2 = cv_summary(v2)
+    cv_acc_v3, cv_ll_v3 = cv_summary(v3 or {})
     if cv_acc_v2 == "-":
-        cv_acc_v2, cv_ll_v2 = phase_bootstrap_summary(v2)
+        cv_acc_v2, cv_ll_v2 = phase_bootstrap_summary(v2_source, settings)
+    if v3 and cv_acc_v3 == "-":
+        cv_acc_v3, cv_ll_v3 = phase_bootstrap_summary(v3_source, settings)
     tune_v1_state, tune_v1_detail, tune_v2_state, tune_v2_detail = tuning_summary()
     used_v1_config = logistic_used_config(settings)
     used_v2_config = phase_checkpoint_config(settings)
+    used_v3_config = phase_checkpoint_config(settings)
     sample_total, sample_train, sample_test = derive_sample_sizes(settings)
-    v1_feat_text, v2_feat_text = derive_feature_counts(settings)
-    logistic_feature_list, phase_feature_list = list_features(settings)
+    v1_feat_text, _ = derive_feature_counts(settings)
+    logistic_feature_list, _ = list_features(settings)
+    v2_feature_list = _phase_feature_cols_for_source(v2_source)
+    v3_feature_list = _phase_feature_cols_for_source(v3_source, fallback_dir=settings.PHASE_MODEL_DIR)
+    v2_phase_groups = _phase_groups_for_source(v2_source)
+    v3_phase_groups = _phase_groups_for_source(v3_source, fallback_dir=settings.PHASE_MODEL_DIR)
+    v2_feat_text = _model_feature_count_text(v2_feature_list, v2_phase_groups)
+    v3_feat_text = _model_feature_count_text(v3_feature_list, v3_phase_groups)
+    v2_interaction_status = _interaction_status_text(v2_feature_list, v2)
+    v3_interaction_status = _interaction_status_text(v3_feature_list, v3 or {})
 
-    rows = [
-        ("Train Accuracy", pct(v1.get("train_accuracy")), pct(v2.get("train_accuracy"))),
-        ("Test Accuracy", pct(v1.get("test_accuracy")), pct(v2.get("test_accuracy"))),
-        ("Train Log Loss", num(v1.get("train_log_loss"), 4), num(v2.get("train_log_loss"), 4)),
-        ("Test Log Loss", num(v1.get("test_log_loss"), 4), num(v2.get("test_log_loss"), 4)),
-        ("Top 10% Accuracy", num(v1.get("top_10_percent_accuracy"), 2) + "%" if v1.get("top_10_percent_accuracy") is not None else "-", num(v2.get("top_10_percent_accuracy"), 2) + "%" if v2.get("top_10_percent_accuracy") is not None else "-"),
-        ("Top 30% Accuracy", num(v1.get("top_30_percent_accuracy"), 2) + "%" if v1.get("top_30_percent_accuracy") is not None else "-", num(v2.get("top_30_percent_accuracy"), 2) + "%" if v2.get("top_30_percent_accuracy") is not None else "-"),
-        ("Calibration ECE (iso)", v1_ece, v2_ece),
-        ("Calibration Brier (iso)", v1_brier, v2_brier),
-        ("Calibration LogLoss (iso)", v1_cal_ll, v2_cal_ll),
-        ("Margin MAE (pts)", "-", num(v2.get("margin_mae"), 2)),
-        ("Margin RMSE (pts)", "-", num(v2.get("margin_rmse"), 2)),
-        ("Avg Pred Sigma (pts)", "-", num(v2.get("avg_predicted_sigma"), 2)),
-    ]
+    has_v3 = bool(v3)
+    if has_v3:
+        rows = [
+            (
+                "Train Accuracy",
+                pct(v1.get("train_accuracy")),
+                pct(v2.get("train_accuracy")),
+                pct(v3.get("train_accuracy")),
+            ),
+            (
+                "Test Accuracy",
+                pct(v1.get("test_accuracy")),
+                pct(v2.get("test_accuracy")),
+                pct(v3.get("test_accuracy")),
+            ),
+            (
+                "Train Log Loss",
+                num(v1.get("train_log_loss"), 4),
+                num(v2.get("train_log_loss"), 4),
+                num(v3.get("train_log_loss"), 4),
+            ),
+            (
+                "Test Log Loss",
+                num(v1.get("test_log_loss"), 4),
+                num(v2.get("test_log_loss"), 4),
+                num(v3.get("test_log_loss"), 4),
+            ),
+            (
+                "Top 10% Accuracy",
+                num(v1.get("top_10_percent_accuracy"), 2) + "%" if v1.get("top_10_percent_accuracy") is not None else "-",
+                num(v2.get("top_10_percent_accuracy"), 2) + "%" if v2.get("top_10_percent_accuracy") is not None else "-",
+                num(v3.get("top_10_percent_accuracy"), 2) + "%" if v3.get("top_10_percent_accuracy") is not None else "-",
+            ),
+            (
+                "Top 30% Accuracy",
+                num(v1.get("top_30_percent_accuracy"), 2) + "%" if v1.get("top_30_percent_accuracy") is not None else "-",
+                num(v2.get("top_30_percent_accuracy"), 2) + "%" if v2.get("top_30_percent_accuracy") is not None else "-",
+                num(v3.get("top_30_percent_accuracy"), 2) + "%" if v3.get("top_30_percent_accuracy") is not None else "-",
+            ),
+            ("Calibration ECE (iso)", v1_ece, v2_ece, v3_ece),
+            ("Calibration Brier (iso)", v1_brier, v2_brier, v3_brier),
+            ("Calibration LogLoss (iso)", v1_cal_ll, v2_cal_ll, v3_cal_ll),
+            ("Margin MAE (pts)", "-", num(v2.get("margin_mae"), 2), num(v3.get("margin_mae"), 2)),
+            ("Margin RMSE (pts)", "-", num(v2.get("margin_rmse"), 2), num(v3.get("margin_rmse"), 2)),
+            (
+                "Avg Pred Sigma (pts)",
+                "-",
+                num(v2.get("avg_predicted_sigma"), 2),
+                num(v3.get("avg_predicted_sigma"), 2),
+            ),
+        ]
+    else:
+        rows = [
+            ("Train Accuracy", pct(v1.get("train_accuracy")), pct(v2.get("train_accuracy"))),
+            ("Test Accuracy", pct(v1.get("test_accuracy")), pct(v2.get("test_accuracy"))),
+            ("Train Log Loss", num(v1.get("train_log_loss"), 4), num(v2.get("train_log_loss"), 4)),
+            ("Test Log Loss", num(v1.get("test_log_loss"), 4), num(v2.get("test_log_loss"), 4)),
+            ("Top 10% Accuracy", num(v1.get("top_10_percent_accuracy"), 2) + "%" if v1.get("top_10_percent_accuracy") is not None else "-", num(v2.get("top_10_percent_accuracy"), 2) + "%" if v2.get("top_10_percent_accuracy") is not None else "-"),
+            ("Top 30% Accuracy", num(v1.get("top_30_percent_accuracy"), 2) + "%" if v1.get("top_30_percent_accuracy") is not None else "-", num(v2.get("top_30_percent_accuracy"), 2) + "%" if v2.get("top_30_percent_accuracy") is not None else "-"),
+            ("Calibration ECE (iso)", v1_ece, v2_ece),
+            ("Calibration Brier (iso)", v1_brier, v2_brier),
+            ("Calibration LogLoss (iso)", v1_cal_ll, v2_cal_ll),
+            ("Margin MAE (pts)", "-", num(v2.get("margin_mae"), 2)),
+            ("Margin RMSE (pts)", "-", num(v2.get("margin_rmse"), 2)),
+            ("Avg Pred Sigma (pts)", "-", num(v2.get("avg_predicted_sigma"), 2)),
+        ]
 
     lines = []
     lines.append("# AFL Model Headline Summary")
     lines.append("")
     lines.append(f"Generated: {generated}")
     lines.append("")
-    lines.append("| Metric | Logistic v1 | Phase NN v2 |")
-    lines.append("|---|---:|---:|")
-    for metric, v1_val, v2_val in rows:
-        lines.append(f"| {metric} | {v1_val} | {v2_val} |")
+    if has_v3:
+        lines.append(f"| Metric | Logistic v1 | {baseline_label} | {candidate_label} |")
+        lines.append("|---|---:|---:|---:|")
+        for metric, v1_val, v2_val, v3_val in rows:
+            lines.append(f"| {metric} | {v1_val} | {v2_val} | {v3_val} |")
+    else:
+        lines.append("| Metric | Logistic v1 | Phase NN v2 |")
+        lines.append("|---|---:|---:|")
+        for metric, v1_val, v2_val in rows:
+            lines.append(f"| {metric} | {v1_val} | {v2_val} |")
     lines.append("")
 
     lines.append("## Model Settings")
     lines.append("")
-    lines.append("| Parameter | Logistic v1 | Phase NN v2 |")
-    lines.append("|---|---:|---:|")
-    lines.append(f"| Test Size | {settings.TEST_SIZE:.2f} | {settings.TEST_SIZE:.2f} |")
-    lines.append(f"| Random State | {settings.RANDOM_STATE} | {settings.RANDOM_STATE} |")
-    lines.append(f"| Learning Rate | {settings.LEARNING_RATE} | {settings.PHASE_NN_LR} |")
-    lines.append(f"| Main Capacity | batch={settings.BATCH_SIZE}, iter={settings.MAX_ITERATIONS} | hidden={settings.PHASE_NN_HIDDEN_DIM}, layers={settings.PHASE_NN_N_LAYERS}, fusion={settings.PHASE_NN_FUSION_DIM} |")
-    lines.append(f"| Regularization | L1={settings.L1_REGULARIZATION}, L2 intercept={settings.L2_INTERCEPT} | dropout={settings.PHASE_NN_DROPOUT}, wd={settings.PHASE_NN_WEIGHT_DECAY}, bce={settings.PHASE_NN_BCE_LAMBDA} |")
+    if has_v3:
+        lines.append(f"| Parameter | Logistic v1 | {baseline_label} | {candidate_label} |")
+        lines.append("|---|---:|---:|---:|")
+        lines.append(f"| Test Size | {settings.TEST_SIZE:.2f} | {settings.TEST_SIZE:.2f} | {settings.TEST_SIZE:.2f} |")
+        lines.append(f"| Random State | {settings.RANDOM_STATE} | {settings.RANDOM_STATE} | {settings.RANDOM_STATE} |")
+        lines.append(f"| Learning Rate | {settings.LEARNING_RATE} | {settings.PHASE_NN_LR} | {settings.PHASE_NN_LR} |")
+        lines.append(f"| Main Capacity | batch={settings.BATCH_SIZE}, iter={settings.MAX_ITERATIONS} | hidden={settings.PHASE_NN_HIDDEN_DIM}, layers={settings.PHASE_NN_N_LAYERS}, fusion={settings.PHASE_NN_FUSION_DIM} | hidden={settings.PHASE_NN_HIDDEN_DIM}, layers={settings.PHASE_NN_N_LAYERS}, fusion={settings.PHASE_NN_FUSION_DIM} |")
+        lines.append(f"| Regularization | L1={settings.L1_REGULARIZATION}, L2 intercept={settings.L2_INTERCEPT} | dropout={settings.PHASE_NN_DROPOUT}, wd={settings.PHASE_NN_WEIGHT_DECAY}, bce={settings.PHASE_NN_BCE_LAMBDA} | dropout={settings.PHASE_NN_DROPOUT}, wd={settings.PHASE_NN_WEIGHT_DECAY}, bce={settings.PHASE_NN_BCE_LAMBDA} |")
+    else:
+        lines.append("| Parameter | Logistic v1 | Phase NN v2 |")
+        lines.append("|---|---:|---:|")
+        lines.append(f"| Test Size | {settings.TEST_SIZE:.2f} | {settings.TEST_SIZE:.2f} |")
+        lines.append(f"| Random State | {settings.RANDOM_STATE} | {settings.RANDOM_STATE} |")
+        lines.append(f"| Learning Rate | {settings.LEARNING_RATE} | {settings.PHASE_NN_LR} |")
+        lines.append(f"| Main Capacity | batch={settings.BATCH_SIZE}, iter={settings.MAX_ITERATIONS} | hidden={settings.PHASE_NN_HIDDEN_DIM}, layers={settings.PHASE_NN_N_LAYERS}, fusion={settings.PHASE_NN_FUSION_DIM} |")
+        lines.append(f"| Regularization | L1={settings.L1_REGULARIZATION}, L2 intercept={settings.L2_INTERCEPT} | dropout={settings.PHASE_NN_DROPOUT}, wd={settings.PHASE_NN_WEIGHT_DECAY}, bce={settings.PHASE_NN_BCE_LAMBDA} |")
     lines.append("")
 
     lines.append("## Validation and Optimization")
     lines.append("")
-    lines.append("| Item | Logistic v1 | Phase NN v2 |")
-    lines.append("|---|---:|---:|")
-    lines.append(f"| CV Accuracy | {cv_acc_v1} | {cv_acc_v2} |")
-    lines.append(f"| CV Log Loss | {cv_ll_v1} | {cv_ll_v2} |")
-    lines.append(f"| Tuning Artifact | {tune_v1_state} | {tune_v2_state} |")
-    lines.append(f"| Best Tuned Config | {tune_v1_detail} | {tune_v2_detail} |")
-    lines.append(f"| Used Config | {used_v1_config} | {used_v2_config} |")
+    if has_v3:
+        lines.append(f"| Item | Logistic v1 | {baseline_label} | {candidate_label} |")
+        lines.append("|---|---:|---:|---:|")
+        lines.append(f"| CV Accuracy | {cv_acc_v1} | {cv_acc_v2} | {cv_acc_v3} |")
+        lines.append(f"| CV Log Loss | {cv_ll_v1} | {cv_ll_v2} | {cv_ll_v3} |")
+        lines.append(f"| Tuning Artifact | {tune_v1_state} | {tune_v2_state} | {tune_v2_state} |")
+        lines.append(f"| Best Tuned Config | {tune_v1_detail} | {tune_v2_detail} | {tune_v2_detail} |")
+        lines.append(f"| Used Config | {used_v1_config} | {used_v2_config} | {used_v3_config} |")
+    else:
+        lines.append("| Item | Logistic v1 | Phase NN v2 |")
+        lines.append("|---|---:|---:|")
+        lines.append(f"| CV Accuracy | {cv_acc_v1} | {cv_acc_v2} |")
+        lines.append(f"| CV Log Loss | {cv_ll_v1} | {cv_ll_v2} |")
+        lines.append(f"| Tuning Artifact | {tune_v1_state} | {tune_v2_state} |")
+        lines.append(f"| Best Tuned Config | {tune_v1_detail} | {tune_v2_detail} |")
+        lines.append(f"| Used Config | {used_v1_config} | {used_v2_config} |")
     lines.append("")
 
     lines.append("## Algorithm and Training")
     lines.append("")
-    lines.append("| Item | Logistic v1 | Phase NN v2 |")
-    lines.append("|---|---:|---:|")
-    lines.append("| Core Algorithm | L1-regularized logistic regression | 5-phase neural network + fusion head |")
-    lines.append("| Optimization Method | mini-batch gradient descent (top-confidence gradient focus) | Adam-style torch optimizer with early stopping |")
-    lines.append("| Training Objective | binary log-loss (+L1, L2 intercept) | BCE + margin Gaussian NLL (weighted by bce_lambda) |")
-    lines.append(f"| Calibration | {settings.CALIBRATION_METHOD} | {settings.CALIBRATION_METHOD} |")
+    if has_v3:
+        lines.append(f"| Item | Logistic v1 | {baseline_label} | {candidate_label} |")
+        lines.append("|---|---:|---:|---:|")
+        lines.append("| Core Algorithm | L1-regularized logistic regression | 5-phase neural network + fusion head | 5-phase neural network + fusion head + routed feature-family inputs |")
+        lines.append("| Optimization Method | mini-batch gradient descent (top-confidence gradient focus) | Adam-style torch optimizer with early stopping | Adam-style torch optimizer with early stopping |")
+        lines.append("| Training Objective | binary log-loss (+L1, L2 intercept) | BCE + margin Gaussian NLL (weighted by bce_lambda) | BCE + margin Gaussian NLL (weighted by bce_lambda) |")
+        lines.append(f"| Calibration | {settings.CALIBRATION_METHOD} | {settings.CALIBRATION_METHOD} | {settings.CALIBRATION_METHOD} |")
+    else:
+        lines.append("| Item | Logistic v1 | Phase NN v2 |")
+        lines.append("|---|---:|---:|")
+        lines.append("| Core Algorithm | L1-regularized logistic regression | 5-phase neural network + fusion head |")
+        lines.append("| Optimization Method | mini-batch gradient descent (top-confidence gradient focus) | Adam-style torch optimizer with early stopping |")
+        lines.append("| Training Objective | binary log-loss (+L1, L2 intercept) | BCE + margin Gaussian NLL (weighted by bce_lambda) |")
+        lines.append(f"| Calibration | {settings.CALIBRATION_METHOD} | {settings.CALIBRATION_METHOD} |")
     lines.append("")
 
     lines.append("## Data and Feature Scope")
     lines.append("")
-    lines.append("| Item | Logistic v1 | Phase NN v2 |")
-    lines.append("|---|---:|---:|")
-    lines.append("| Match Filter | mid > 300 | mid > 300 |")
-    lines.append(f"| Samples (total/train/test) | {sample_total}/{sample_train}/{sample_test} | {sample_total}/{sample_train}/{sample_test} |")
-    lines.append(f"| Feature Counts | {v1_feat_text} | {v2_feat_text} |")
-    lines.append(f"| Binning Strategy | {settings.BINNING_METHOD} ({settings.N_QUANTILE_BINS} quantile bins) for continuous features | nn_mode preprocessing: impute + scale, no ordinal binning |")
-    lines.append(f"| Rolling Features | window={settings.ROLLING_WINDOW}, decay={settings.DECAY_FACTOR} | window={settings.ROLLING_WINDOW}, decay={settings.DECAY_FACTOR} |")
+    if has_v3:
+        lines.append(f"| Item | Logistic v1 | {baseline_label} | {candidate_label} |")
+        lines.append("|---|---:|---:|---:|")
+        lines.append("| Match Filter | mid > 300 | mid > 300 | mid > 300 |")
+        lines.append(f"| Samples (total/train/test) | {sample_total}/{sample_train}/{sample_test} | {sample_total}/{sample_train}/{sample_test} | {sample_total}/{sample_train}/{sample_test} |")
+        lines.append(f"| Feature Counts | {v1_feat_text} | {v2_feat_text} | {v3_feat_text} |")
+        lines.append(f"| Interaction Signal | - | {v2_interaction_status} | {v3_interaction_status} |")
+        lines.append(f"| Binning Strategy | {settings.BINNING_METHOD} ({settings.N_QUANTILE_BINS} quantile bins) for continuous features | nn_mode preprocessing: impute + scale, no ordinal binning | nn_mode preprocessing: impute + scale, no ordinal binning |")
+        lines.append(f"| Rolling Features | window={settings.ROLLING_WINDOW}, decay={settings.DECAY_FACTOR} | window={settings.ROLLING_WINDOW}, decay={settings.DECAY_FACTOR} | window={settings.ROLLING_WINDOW}, decay={settings.DECAY_FACTOR} |")
+    else:
+        lines.append("| Item | Logistic v1 | Phase NN v2 |")
+        lines.append("|---|---:|---:|")
+        lines.append("| Match Filter | mid > 300 | mid > 300 |")
+        lines.append(f"| Samples (total/train/test) | {sample_total}/{sample_train}/{sample_test} | {sample_total}/{sample_train}/{sample_test} |")
+        lines.append(f"| Feature Counts | {v1_feat_text} | {v2_feat_text} |")
+        lines.append(f"| Binning Strategy | {settings.BINNING_METHOD} ({settings.N_QUANTILE_BINS} quantile bins) for continuous features | nn_mode preprocessing: impute + scale, no ordinal binning |")
+        lines.append(f"| Rolling Features | window={settings.ROLLING_WINDOW}, decay={settings.DECAY_FACTOR} | window={settings.ROLLING_WINDOW}, decay={settings.DECAY_FACTOR} |")
     lines.append("")
 
     lines.append("## Feature Lists")
@@ -416,11 +645,32 @@ def build_summary(v1: dict[str, Any], v2: dict[str, Any]) -> str:
     else:
         lines.append("-")
     lines.append("")
-    lines.append("Phase NN v2 model features:")
-    if phase_feature_list:
-        lines.append(", ".join(phase_feature_list))
+    lines.append(f"{baseline_label} model features:")
+    if v2_feature_list:
+        lines.append(", ".join(v2_feature_list))
     else:
         lines.append("-")
+    lines.append("")
+    if has_v3:
+        lines.append(f"{candidate_label} model features:")
+        if v3_feature_list:
+            lines.append(", ".join(v3_feature_list))
+        else:
+            lines.append("-")
+    lines.append("")
+
+    if has_v3:
+        lines.append("Phase group assignments (saved model artifacts):")
+        lines.append("")
+        lines.append(f"| Phase | {baseline_label} | {candidate_label} |")
+        lines.append("|---|---|---|")
+        ordered_phases = ["contest", "territory", "chance", "finish", "context"]
+        for phase in ordered_phases:
+            v2_cols = v2_phase_groups.get(phase, [])
+            v3_cols = v3_phase_groups.get(phase, [])
+            v2_txt = ", ".join(v2_cols) if v2_cols else "-"
+            v3_txt = ", ".join(v3_cols) if v3_cols else "-"
+            lines.append(f"| {phase} | {v2_txt} | {v3_txt} |")
     lines.append("")
 
     lines.append("Notes:")
@@ -514,6 +764,296 @@ def build_summary(v1: dict[str, Any], v2: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def build_v3_section(
+    v2: dict[str, Any],
+    v3: dict[str, Any],
+    v2_source: str,
+    v3_source: str,
+    v3_feature_list: list[str],
+    phase3_label: str = "Phase NN v3",
+) -> str:
+    if not v3:
+        return ""
+
+    lines: list[str] = []
+    lines.append(f"## {phase3_label} (Signal Features)")
+    lines.append("")
+    lines.append(f"Baseline (v2) metrics: {v2_source}")
+    lines.append(f"Source metrics: {v3_source}")
+    lines.append("")
+    lines.append(f"| Metric | Phase NN v2 | {phase3_label} | Delta ({phase3_label}-v2) |")
+    lines.append("|---|---:|---:|---:|")
+
+    def _f(x: Any) -> float | None:
+        return float(x) if x is not None else None
+
+    metric_specs = [
+        ("Train Accuracy", "train_accuracy", "pct"),
+        ("Test Accuracy", "test_accuracy", "pct"),
+        ("Train Log Loss", "train_log_loss", "num"),
+        ("Test Log Loss", "test_log_loss", "num"),
+        ("Top 10% Accuracy", "top_10_percent_accuracy", "raw_pct"),
+        ("Top 30% Accuracy", "top_30_percent_accuracy", "raw_pct"),
+        ("Margin MAE (pts)", "margin_mae", "num"),
+        ("Margin RMSE (pts)", "margin_rmse", "num"),
+        ("Avg Pred Sigma (pts)", "avg_predicted_sigma", "num"),
+    ]
+
+    for label, key, kind in metric_specs:
+        v2v = _f(v2.get(key))
+        v3v = _f(v3.get(key))
+        if kind == "pct":
+            v2_txt = pct(v2v)
+            v3_txt = pct(v3v)
+            delta_txt = f"{(v3v - v2v) * 100.0:+.2f}pp" if v2v is not None and v3v is not None else "-"
+        elif kind == "raw_pct":
+            v2_txt = num(v2v, 2) + "%" if v2v is not None else "-"
+            v3_txt = num(v3v, 2) + "%" if v3v is not None else "-"
+            delta_txt = f"{v3v - v2v:+.2f}pp" if v2v is not None and v3v is not None else "-"
+        else:
+            v2_txt = num(v2v, 4)
+            v3_txt = num(v3v, 4)
+            delta_txt = f"{v3v - v2v:+.4f}" if v2v is not None and v3v is not None else "-"
+        lines.append(f"| {label} | {v2_txt} | {v3_txt} | {delta_txt} |")
+
+    sig = v3.get("phase_signal_features", {}) or {}
+    cfg = sig.get("config", {}) if isinstance(sig, dict) else {}
+    selected_h = sig.get("selected_h_combos", []) if isinstance(sig, dict) else []
+    selected_a = sig.get("selected_a_combos", []) if isinstance(sig, dict) else []
+
+    lines.append("")
+    lines.append("### Signal Feature Configuration")
+    lines.append("")
+    if cfg:
+        lines.append("| Parameter | Value |")
+        lines.append("|---|---:|")
+        for k in [
+            "threshold_scale",
+            "min_matches",
+            "h_min_home_win_rate",
+            "a_max_home_win_rate",
+            "max_combos_per_side",
+        ]:
+            lines.append(f"| {k} | {cfg.get(k, '-')} |")
+    else:
+        lines.append("Signal config not available in v3 metrics payload.")
+
+    lines.append("")
+    lines.append("### Selected Combo Counts")
+    lines.append("")
+    lines.append(f"- H combos selected: {len(selected_h)}")
+    lines.append(f"- A combos selected: {len(selected_a)}")
+    lines.append("")
+    lines.append("### Interaction Signal Status")
+    lines.append("")
+    interaction_metric_keys = [k for k in v3.keys() if k.startswith("phase_") and "interaction" in k]
+    interaction_feature_cols = _interaction_signal_features(v3_feature_list)
+    interaction_active = bool(interaction_metric_keys or interaction_feature_cols)
+    lines.append(f"- Interaction signals active: {'yes' if interaction_active else 'no'}")
+    lines.append(
+        "- Interaction metric keys in payload: "
+        + (", ".join(interaction_metric_keys) if interaction_metric_keys else "none")
+    )
+    lines.append(
+        "- Interaction feature columns in model inputs: "
+        + (", ".join(interaction_feature_cols) if interaction_feature_cols else "none")
+    )
+    lines.append("")
+
+    return "\n".join(lines) + "\n"
+
+
+def build_v2_v3_top_body(
+    v2: dict[str, Any],
+    v3: dict[str, Any],
+    v2_source: str,
+    v3_source: str,
+    baseline_label: str = "Phase NN v2",
+    candidate_label: str = "Phase NN v3",
+) -> str:
+    """Primary top-of-body comparison between baseline v2 and signal-feature v3."""
+    lines: list[str] = []
+    lines.append(f"## Primary Model Comparison ({baseline_label} vs {candidate_label})")
+    lines.append("")
+    lines.append(f"Baseline ({baseline_label}) metrics: {v2_source}")
+    lines.append(f"Signal ({candidate_label}) metrics: {v3_source}")
+    lines.append("")
+    lines.append(f"| Metric | {baseline_label} (Baseline) | {candidate_label} (Signals) | Delta ({candidate_label}-{baseline_label}) |")
+    lines.append("|---|---:|---:|---:|")
+
+    def _f(x: Any) -> float | None:
+        return float(x) if x is not None else None
+
+    metric_specs = [
+        ("Train Accuracy", "train_accuracy", "pct"),
+        ("Test Accuracy", "test_accuracy", "pct"),
+        ("Train Log Loss", "train_log_loss", "num"),
+        ("Test Log Loss", "test_log_loss", "num"),
+        ("Top 10% Accuracy", "top_10_percent_accuracy", "raw_pct"),
+        ("Top 30% Accuracy", "top_30_percent_accuracy", "raw_pct"),
+        ("Margin MAE (pts)", "margin_mae", "num"),
+        ("Margin RMSE (pts)", "margin_rmse", "num"),
+        ("Avg Pred Sigma (pts)", "avg_predicted_sigma", "num"),
+    ]
+
+    for label, key, kind in metric_specs:
+        v2v = _f(v2.get(key))
+        v3v = _f(v3.get(key))
+        if kind == "pct":
+            v2_txt = pct(v2v)
+            v3_txt = pct(v3v)
+            delta_txt = f"{(v3v - v2v) * 100.0:+.2f}pp" if v2v is not None and v3v is not None else "-"
+        elif kind == "raw_pct":
+            v2_txt = num(v2v, 2) + "%" if v2v is not None else "-"
+            v3_txt = num(v3v, 2) + "%" if v3v is not None else "-"
+            delta_txt = f"{v3v - v2v:+.2f}pp" if v2v is not None and v3v is not None else "-"
+        else:
+            v2_txt = num(v2v, 4)
+            v3_txt = num(v3v, 4)
+            delta_txt = f"{v3v - v2v:+.4f}" if v2v is not None and v3v is not None else "-"
+        lines.append(f"| {label} | {v2_txt} | {v3_txt} | {delta_txt} |")
+
+    lines.append("")
+    return "\n".join(lines) + "\n"
+
+
+def build_v3_details_report(v3: dict[str, Any], v3_source: str, phase3_label: str = "Phase NN v3") -> str:
+    generated = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    lines: list[str] = []
+    lines.append(f"# {phase3_label} Signal Details")
+    lines.append("")
+    lines.append(f"Generated: {generated}")
+    lines.append(f"Source metrics: {v3_source}")
+    lines.append("")
+
+    sig = v3.get("phase_signal_features", {}) or {}
+    cfg = sig.get("config", {}) if isinstance(sig, dict) else {}
+    diag = sig.get("selection_diagnostics", {}) if isinstance(sig, dict) else {}
+
+    lines.append("## Run Metrics")
+    lines.append("")
+    lines.append("| Metric | Value |")
+    lines.append("|---|---:|")
+    for key, label, kind in [
+        ("train_accuracy", "Train Accuracy", "pct"),
+        ("test_accuracy", "Test Accuracy", "pct"),
+        ("train_log_loss", "Train Log Loss", "num"),
+        ("test_log_loss", "Test Log Loss", "num"),
+        ("margin_mae", "Margin MAE (pts)", "num"),
+        ("margin_rmse", "Margin RMSE (pts)", "num"),
+        ("avg_predicted_sigma", "Avg Pred Sigma (pts)", "num"),
+    ]:
+        val = v3.get(key)
+        if kind == "pct":
+            txt = pct(val)
+        else:
+            txt = num(val, 4)
+        lines.append(f"| {label} | {txt} |")
+
+    lines.append("")
+    lines.append("## Signal Configuration")
+    lines.append("")
+    if cfg:
+        lines.append("| Parameter | Value |")
+        lines.append("|---|---:|")
+        for k, v in cfg.items():
+            lines.append(f"| {k} | {v} |")
+    else:
+        lines.append("No signal configuration found in metrics.")
+
+    def _append_side(side_key: str, side_name: str) -> None:
+        side = diag.get(side_key, {}) if isinstance(diag, dict) else {}
+        baseline = side.get("baseline", {}) if isinstance(side, dict) else {}
+        selected = side.get("selected_combo_diagnostics", []) if isinstance(side, dict) else []
+
+        lines.append("")
+        lines.append(f"## {side_name} Side Diagnostics")
+        lines.append("")
+        if baseline:
+            lines.append("Baseline combo: 00000")
+            lines.append("")
+            lines.append("| Matches | Home Wins | Home Win % | CI95 Low % | CI95 High % |")
+            lines.append("|---:|---:|---:|---:|---:|")
+            lines.append(
+                f"| {baseline.get('matches', '-')} | {baseline.get('home_wins', '-')} | {baseline.get('home_win_rate_pct', '-')} | {baseline.get('ci95_low_pct', '-')} | {baseline.get('ci95_high_pct', '-')} |"
+            )
+        else:
+            lines.append("Baseline diagnostics not available.")
+
+        lines.append("")
+        lines.append("| Combo Bits | Size | Matches | Home Wins | Home Win % | CI95 Low % | CI95 High % | Lift vs Baseline % | p-value |")
+        lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
+        if selected:
+            for row in selected:
+                lines.append(
+                    "| {combo_bits} | {size} | {matches} | {home_wins} | {home_win_rate_pct} | {ci95_low_pct} | {ci95_high_pct} | {lift_vs_baseline_pct} | {p_value_vs_baseline} |".format(
+                        combo_bits=row.get("combo_bits", "-"),
+                        size=row.get("size", "-"),
+                        matches=row.get("matches", "-"),
+                        home_wins=row.get("home_wins", "-"),
+                        home_win_rate_pct=row.get("home_win_rate_pct", "-"),
+                        ci95_low_pct=row.get("ci95_low_pct", "-"),
+                        ci95_high_pct=row.get("ci95_high_pct", "-"),
+                        lift_vs_baseline_pct=row.get("lift_vs_baseline_pct", "-"),
+                        p_value_vs_baseline=row.get("p_value_vs_baseline", "-"),
+                    )
+                )
+        else:
+            lines.append("| - | - | - | - | - | - | - | - | - |")
+
+    _append_side("h", "H")
+    _append_side("a", "A")
+    lines.append("")
+    return "\n".join(lines) + "\n"
+
+
+def build_combined_report(
+    v1: dict[str, Any],
+    v2: dict[str, Any],
+    v3: dict[str, Any],
+    v2_source: str,
+    v3_source: str,
+    baseline_label: str = "Phase NN v2",
+    candidate_label: str = "Phase NN v3",
+) -> str:
+    base = build_summary(
+        v1,
+        v2,
+        v3 if v3 else None,
+        v2_source=v2_source,
+        v3_source=v3_source,
+        baseline_label=baseline_label,
+        candidate_label=candidate_label,
+    )
+    if not v3:
+        return base
+
+    top = build_v2_v3_top_body(
+        v2,
+        v3,
+        v2_source,
+        v3_source,
+        baseline_label=baseline_label,
+        candidate_label=candidate_label,
+    )
+
+    # Insert v2-v3 section near the top, right after the generated timestamp block.
+    markers = [
+        f"| Metric | Logistic v1 | {baseline_label} | {candidate_label} |",
+        "| Metric | Logistic v1 | Phase NN v2 | Phase NN v3 |",
+        "| Metric | Logistic v1 | Phase NN v2 |",
+    ]
+    idx = -1
+    for marker in markers:
+        idx = base.find(marker)
+        if idx != -1:
+            break
+    if idx == -1:
+        return base + "\n" + top
+
+    return base[:idx] + top + "\n" + base[idx:]
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Generate one-page cross-model headline summary")
     parser.add_argument(
@@ -521,21 +1061,51 @@ def parse_args() -> argparse.Namespace:
         default="reports/model_headline_summary.md",
         help="Output markdown path relative to project root.",
     )
+    parser.add_argument(
+        "--baseline-version",
+        default="v2",
+        help="Baseline phase model version under data/processed/<version>/phase_model_metrics.json (default: v2).",
+    )
+    parser.add_argument(
+        "--candidate-version",
+        default="v4",
+        help="Candidate phase model version under data/processed/<version>/phase_model_metrics.json (default: v4).",
+    )
     return parser.parse_args()
 
 
 def main() -> int:
     args = parse_args()
     v1 = load_json(V1_METRICS)
-    v2 = load_json(V2_METRICS)
+    v2, v2_source = load_phase_metrics(args.baseline_version)
+    v3, v3_source = load_phase_metrics(args.candidate_version)
+    baseline_label = phase_model_label(v2_source)
+    candidate_label = phase_model_label(v3_source)
 
     output = Path(args.output)
     if not output.is_absolute():
         output = PROJECT_ROOT / output
     output = output.with_name(f"{output.stem}_{month_stamp()}{output.suffix}")
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(build_summary(v1, v2), encoding="utf-8")
+    output.write_text(
+        build_combined_report(
+            v1,
+            v2,
+            v3,
+            v2_source,
+            v3_source,
+            baseline_label=baseline_label,
+            candidate_label=candidate_label,
+        ),
+        encoding="utf-8",
+    )
     print(str(output))
+
+    if v3:
+        details_tag = args.candidate_version.lower()
+        details_output = output.with_name(f"phase_{details_tag}_signal_details_{month_stamp()}.md")
+        details_output.write_text(build_v3_details_report(v3, v3_source, phase3_label=candidate_label), encoding="utf-8")
+        print(str(details_output))
     return 0
 
 

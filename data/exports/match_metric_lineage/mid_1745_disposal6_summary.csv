@@ -1,0 +1,2 @@
+mid,rid,year,round_num,venue,metric,home_team,away_team,home_non_null_count,home_sum,home_expected_mean,home_actual_xdf,away_non_null_count,away_sum,away_expected_mean,away_actual_xdf,expected_net,actual_net_xdf,home_diff,away_diff,net_diff
+1745,2974,2024,16,Docklands,disposal6,Essendon,West Coast,23,7194.0,312.7826086956522,312.7826086956522,23,6260.0,272.17391304347825,272.17391304347825,40.608695652173935,40.608695652173935,0.0,0.0,0.0

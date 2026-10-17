@@ -1,9 +1,10 @@
-Generated Timestamp: 2026-10-04 09:34:50
+Generated Timestamp: 2026-10-05 00:25:22
 
 PHASE NN MODEL REPORT
 ================================================================================
 Version: Phase NN v2
-Generated: 2026-10-04 09:34:50
+Metrics Source: data/processed/v2/phase_model_metrics.json
+Generated: 2026-10-05 00:25:22
 
 📊 DATASET OVERVIEW & COVERAGE
 ============================================================
@@ -32,7 +33,7 @@ BCE Lambda:             0.303
 Early Stopping:         20 epochs patience
 Rolling Window:         20 games
 Exponential Decay:      True  (factor=0.9)
-Total Input Features:   39
+Total Input Features:   43
 Margin Normalisation:   mean=6.04, std=39.21
 
 Phase Sub-networks:
@@ -40,29 +41,29 @@ Phase Sub-networks:
   territory       3 features: net_mg6, net_i50_6, net_r50_6
   chance          2 features: net_si6, net_team_more_shots
   finish          3 features: net_team_shot_margin, net_team_margin, net_fantasy6
-  context         4 features: net_team_won, net_inexperience, away_team_travel, net_advantage_count
+  context         8 features: net_team_won, net_inexperience, away_team_travel, net_advantage_count
 
 🎯 PERFORMANCE METRICS
 ============================================================
 Training Set Performance:
-  Accuracy:    0.7088
-  Log Loss:    0.5673
+  Accuracy:    0.6954
+  Log Loss:    0.5753
 
 Test Set Performance:
-  Accuracy:    0.6523
-  Log Loss:    0.6189
+  Accuracy:    0.6396
+  Log Loss:    0.6239
 
 Model Generalization:
-  Train-Test Accuracy Gap: +0.0565  ⚠️  Check for overfitting
+  Train-Test Accuracy Gap: +0.0558  ⚠️  Check for overfitting
 
 High Confidence Predictions:
   Top 10% Accuracy: 94.87%
   Top 30% Accuracy: 77.78%
 
 Margin Prediction:
-  MAE:               25.3 pts
-  RMSE:              32.3 pts
-  Avg predicted sigma: 33.0 pts
+  MAE:               25.1 pts
+  RMSE:              32.4 pts
+  Avg predicted sigma: 32.9 pts
   Sigma/RMSE ratio:  1.02  ✅ Well-matched
 
 🎯 NAIVE BASELINE ESTIMATORS (Test Set)
@@ -83,19 +84,19 @@ Top %  | Predicted  | Actual   | Lift | Volume  | Chart
 -------|------------|----------|------|---------|-----------------------------------
 Lift = actual accuracy / naive home-win baseline
 NOTE: this lift table uses the TEST set.
-   10%  |    94.7%   | 🟢  87.2%  |  1.54x | 39 [9.9% of rows]        | ██████████████████████████
-   20%  |    91.2%   | 🟢  89.7%  |  1.59x | 78 [19.8% of rows]       | ███████████████████████████
-   30%  |    87.7%   | 🟢  80.5%  |  1.42x | 118 [29.9% of rows]      | ████████████████████████
-   40%  |    84.8%   | 🟢  75.8%  |  1.34x | 157 [39.8% of rows]      | ███████████████████████
-   50%  |    82.3%   | 🟢  74.6%  |  1.32x | 197 [50.0% of rows]      | ██████████████████████
-   60%  |    79.7%   | 🟢  71.2%  |  1.26x | 236 [59.9% of rows]      | █████████████████████
-   70%  |    77.5%   | 🟢  68.0%  |  1.20x | 275 [69.8% of rows]      | ████████████████████
-   80%  |    75.4%   | 🟢  67.9%  |  1.20x | 315 [79.9% of rows]      | ████████████████████
-   90%  |    73.4%   | 🟢  67.5%  |  1.19x | 354 [89.8% of rows]      | ████████████████████
- Final  |    71.1%   | 🟢  65.5%  |  1.16x | 394 [100.0% of rows]     | ████████████████████
+   10%  |    95.0%   | 🟢  87.2%  |  1.54x | 39 [9.9% of rows]        | ██████████████████████████
+   20%  |    90.8%   | 🟢  87.2%  |  1.54x | 78 [19.8% of rows]       | ██████████████████████████
+   30%  |    86.6%   | 🟢  79.7%  |  1.41x | 118 [29.9% of rows]      | ████████████████████████
+   40%  |    83.4%   | 🟢  73.9%  |  1.31x | 157 [39.8% of rows]      | ██████████████████████
+   50%  |    81.2%   | 🟢  73.1%  |  1.29x | 197 [50.0% of rows]      | ██████████████████████
+   60%  |    78.7%   | 🟢  72.0%  |  1.27x | 236 [59.9% of rows]      | ██████████████████████
+   70%  |    76.2%   | 🟢  71.6%  |  1.27x | 275 [69.8% of rows]      | █████████████████████
+   80%  |    74.1%   | 🟢  69.8%  |  1.23x | 315 [79.9% of rows]      | █████████████████████
+   90%  |    71.8%   | 🟢  67.2%  |  1.19x | 354 [89.8% of rows]      | ████████████████████
+ Final  |    69.8%   | 🟢  65.7%  |  1.16x | 394 [100.0% of rows]     | ████████████████████
 -------|------------|----------|------|---------|-----------------------------------
 Baseline (home wins): 56.6%
-Overall model accuracy: 65.2%
+Overall model accuracy: 64.0%
 Lift = actual accuracy / naive home-win baseline
 
 📈 CALIBRATION ANALYSIS
@@ -104,28 +105,28 @@ Calibration by Probability Bins (after isotonic calibration):
 Rows: 9 | Columns: 5
 Bin Range    | Predicted | Actual | Count | Calibration
 -------------------------------------------------------
-0.0-0.1    |     0.052 |  0.125 | 16 [4.1% of rows]        |       2.406
-0.1-0.2    |     0.171 |  0.400 | 15 [3.8% of rows]        |       2.333
-0.2-0.3    |     0.265 |  0.326 | 43 [10.9% of rows]       |       1.229
-0.3-0.4    |     0.364 |  0.461 | 76 [19.3% of rows]       |       1.266
-0.5-0.6    |     0.544 |  0.587 | 92 [23.4% of rows]       |       1.078
-0.6-0.7    |     0.658 |  0.609 | 23 [5.8% of rows]        |       0.925
-0.7-0.8    |     0.756 |  0.633 | 60 [15.2% of rows]       |       0.838
-0.8-0.9    |     0.874 |  0.860 | 57 [14.5% of rows]       |       0.983
-0.9-1.0    |     1.000 |  0.917 | 12 [3.0% of rows]        |       0.917
+0.0-0.1    |     0.051 |  0.222 | 18 [4.6% of rows]        |       4.369
+0.1-0.2    |     0.157 |  0.143 | 7 [1.8% of rows]         |       0.908
+0.2-0.3    |     0.261 |  0.385 | 52 [13.2% of rows]       |       1.476
+0.4-0.5    |     0.410 |  0.409 | 66 [16.8% of rows]       |       0.999
+0.5-0.6    |     0.520 |  0.551 | 69 [17.5% of rows]       |       1.059
+0.6-0.7    |     0.633 |  0.667 | 51 [12.9% of rows]       |       1.053
+0.7-0.8    |     0.730 |  0.639 | 61 [15.5% of rows]       |       0.875
+0.8-0.9    |     0.840 |  0.784 | 37 [9.4% of rows]        |       0.933
+0.9-1.0    |     0.933 |  0.939 | 33 [8.4% of rows]        |       1.007
 
 Overall Calibration Metrics:
-  Mean Predicted Probability: 0.5454
+  Mean Predicted Probability: 0.5513
   Mean Actual Win Rate:       0.5660
-  Calibration Ratio:          1.0378
+  Calibration Ratio:          1.0267
 
 ────────────────────────────────────────────────────────────
 CALIBRATION METHOD COMPARISON
 ────────────────────────────────────────────────────────────
 Method               ECE        MCE        Brier      Log Loss
 ────────────────────────────────────────────────────────────
-Uncalibrated         0.0497     0.1334     0.1931     0.5673
-Isotonic             0.0000     0.0000     0.1860     0.5468
+Uncalibrated         0.0682     0.1132     0.1969     0.5753
+Isotonic             0.0000     0.0000     0.1873     0.5491
 
 Calibration Improvements (vs Uncalibrated):
   Isotonic: +100.0% reduction in ECE ✅
@@ -137,12 +138,12 @@ TRAINING CONVERGENCE
 
 📊 FEATURE ANALYSIS
 ============================================================
-Raw Input Features:     39
+Raw Input Features:     43
   Continuous Features:  16
   Binary Features:      1
 
 Model Features (After Transformation):
-  Total Model Features: 39
+  Total Model Features: 43
   Continuous Features:  16
   Binary Features:      1
   Bias Term:            0
@@ -176,21 +177,21 @@ Raw Feature Categories:
 Rows: 15 | Columns: 3
 Feature                            Abs grad  Phase
 ────────────────────────────────────────────────────────────
-  net_si6                           0.0598  chance
-  net_team_shot_margin              0.0421  finish
-  net_team_more_shots               0.0389  chance
-  net_team_margin                   0.0372  finish
-  net_inexperience                  0.0345  context
-  away_team_travel                  0.0308  context
-  net_team_won                      0.0217  context
-  net_cp6                           0.0217  contest
-  net_advantage_count               0.0192  context
-  net_disposal6                     0.0168  contest
-  net_ed6                           0.0160  contest
-  net_fantasy6                      0.0152  finish
-  net_cl6                           0.0146  contest
-  net_to6                           0.0115  contest
-  net_i50_6                         0.0113  territory
+  net_inexperience                  0.0499  context
+  net_team_shot_margin              0.0477  finish
+  net_team_margin                   0.0441  finish
+  away_team_travel                  0.0378  context
+  phase_sig_h_s0p5_01001            0.0368  context
+  phase_sig_h_s0p5_11001            0.0322  context
+  net_si6                           0.0322  chance
+  phase_sig_a_s0p5_01001            0.0273  context
+  phase_sig_a_s0p5_11001            0.0238  context
+  net_team_more_shots               0.0234  chance
+  net_team_won                      0.0226  context
+  net_advantage_count               0.0177  context
+  net_fantasy6                      0.0169  finish
+  net_i50_6                         0.0156  territory
+  net_ed6                           0.0123  contest
 
 PHASE FEATURE BREAKDOWN
 ============================================================
@@ -201,8 +202,8 @@ Phase            Features  Columns
   territory         3 cols   net_mg6, net_i50_6, net_r50_6
   chance            2 cols   net_si6, net_team_more_shots
   finish            3 cols   net_team_shot_margin, net_team_margin, net_fantasy6
-  context           4 cols   net_team_won, net_inexperience, away_team_travel, net_advantage_count
-  TOTAL            17 cols   (of 39 total input features)
+  context           8 cols   net_team_won, net_inexperience, away_team_travel, net_advantage_count
+  TOTAL            21 cols   (of 43 total input features)
 
 PHASE SCORE ANALYSIS (Test Set)
 ============================================================
@@ -210,11 +211,11 @@ Mean absolute phase score by phase (higher = more decisive predictions):
 Rows: 5 | Columns: 5
 Phase            Mean |score|       Std   Home adv%  Bar
 ─────────────────────────────────────────────────────────────────
-  contest              0.385      0.448       63.5%  ███████████████████
-  territory            0.278      0.352       51.3%  ██████████████
-  chance               0.746      0.983       58.1%  █████████████████████████████████████
-  finish               0.794      1.080       58.1%  ████████████████████████████████████████
-  context              0.759      0.762       21.8%  ██████████████████████████████████████
+  contest              0.432      0.332       88.1%  ██████████████████████
+  territory            0.491      0.255        1.3%  █████████████████████████
+  chance               0.567      0.767       56.3%  ████████████████████████████
+  finish               1.001      1.390       42.9%  ██████████████████████████████████████████████████
+  context              0.762      0.894       34.8%  ██████████████████████████████████████
 
 MARGIN PREDICTION ANALYSIS (Test Set)
 ============================================================
@@ -222,21 +223,21 @@ Predicted vs Actual Margin by Confidence Decile:
 Rows: 10 | Columns: 5
 Decile      Pred margin  Actual margin    Error      N
 ───────────────────────────────────────────────────────
-   1 (top  10%)       +11.5          +10.5      29.6   39 [9.9% of rows]
-   2 (top  20%)       +30.9          +35.4      25.1   39 [9.9% of rows]
-   3 (top  30%)        +7.6          +19.6      27.6   39 [9.9% of rows]
-   4 (top  40%)       +11.0           +4.1      29.5   39 [9.9% of rows]
-   5 (top  50%)       -11.4          -12.9      27.0   39 [9.9% of rows]
-   6 (top  60%)        +8.7           +1.7      24.1   39 [9.9% of rows]
-   7 (top  70%)        -5.9           +1.5      23.1   39 [9.9% of rows]
-   8 (top  80%)        +1.4           -5.6      23.0   39 [9.9% of rows]
-   9 (top  90%)        +7.8           +7.1      25.7   39 [9.9% of rows]
-  10 (top 100%)        +2.8           +0.8      19.3   39 [9.9% of rows]
+   1 (top  10%)        +6.5          +14.4      30.0   39 [9.9% of rows]
+   2 (top  20%)       +24.2          +25.7      27.0   39 [9.9% of rows]
+   3 (top  30%)        +6.2          +12.5      27.0   39 [9.9% of rows]
+   4 (top  40%)        +9.1          +14.1      30.6   39 [9.9% of rows]
+   5 (top  50%)        -8.4          -10.2      20.4   39 [9.9% of rows]
+   6 (top  60%)        +9.6           +8.3      22.6   39 [9.9% of rows]
+   7 (top  70%)        +2.3           -2.7      23.6   39 [9.9% of rows]
+   8 (top  80%)        -5.6           -6.4      24.5   39 [9.9% of rows]
+   9 (top  90%)        +1.2           +3.3      24.1   39 [9.9% of rows]
+  10 (top 100%)        +1.8           +2.0      21.4   39 [9.9% of rows]
 
 Overall margin stats:
-  MAE:              25.3 pts
-  RMSE:             32.3 pts
-  Avg sigma:        33.0 pts  (model's own uncertainty estimate)
+  MAE:              25.1 pts
+  RMSE:             32.4 pts
+  Avg sigma:        32.9 pts  (model's own uncertainty estimate)
   Actual std:       36.8 pts
   Mean actual:      +6.1 pts  (home advantage)
 
@@ -247,23 +248,23 @@ Using holdout bootstrap (200 resamples) to provide a completeness stability summ
 Rows: 3 | Columns: 4
 Metric                   Mean      Std         90% interval
 ------------------------------------------------------------
-Accuracy               0.6556   0.0240 [0.6166, 0.6930]
-Top 30% accuracy       0.7840   0.0369 [0.7218, 0.8406]
-Log loss               0.6755   0.0618 [0.5884, 0.7853]
+Accuracy               0.6619   0.0237 [0.6242, 0.6956]
+Top 30% accuracy       0.7675   0.0369 [0.7070, 0.8232]
+Log loss               0.7221   0.0787 [0.6122, 0.8552]
 
 ⚡ BENCHMARK SUMMARY
 ============================================================
 Rows: 5 | Columns: 3
 Model                  Test Acc    Top 30% Acc
 ------------------------------------------------
-Phase NN                 65.23%         77.78%
+Phase NN                 63.96%         77.78%
 Logistic v1              63.45%         77.78%
 Always Home              56.60%              -
 Random                   50.00%              -
 Always Away              43.40%              -
 
-Phase NN vs Logistic (test acc): +1.78 percentage points
-Phase NN vs Always-Home baseline: +8.63 percentage points
+Phase NN vs Logistic (test acc): +0.51 percentage points
+Phase NN vs Always-Home baseline: +7.36 percentage points
 
 🔧 HYPERPARAMETER TUNING RESULTS
 ============================================================
@@ -353,14 +354,14 @@ Rows: 2 | Columns: 4
   Travel          |    1,482 [75.2% of rows] |      860 [43.7% of rows] |     58.0%
 
 Representative directional tendencies (background context):
-  net_si6                        abs_grad= 0.0598  phase=chance
-  net_team_shot_margin           abs_grad= 0.0421  phase=finish
-  net_team_more_shots            abs_grad= 0.0389  phase=chance
-  net_team_margin                abs_grad= 0.0372  phase=finish
-  net_inexperience               abs_grad= 0.0345  phase=context
-  away_team_travel               abs_grad= 0.0308  phase=context
-  net_team_won                   abs_grad= 0.0217  phase=context
-  net_cp6                        abs_grad= 0.0217  phase=contest
+  net_inexperience               abs_grad= 0.0499  phase=context
+  net_team_shot_margin           abs_grad= 0.0477  phase=finish
+  net_team_margin                abs_grad= 0.0441  phase=finish
+  away_team_travel               abs_grad= 0.0378  phase=context
+  phase_sig_h_s0p5_01001         abs_grad= 0.0368  phase=context
+  phase_sig_h_s0p5_11001         abs_grad= 0.0322  phase=context
+  net_si6                        abs_grad= 0.0322  phase=chance
+  phase_sig_a_s0p5_01001         abs_grad= 0.0273  phase=context
 
 Interpretation:
   - these are background feature trends, not model coefficients
