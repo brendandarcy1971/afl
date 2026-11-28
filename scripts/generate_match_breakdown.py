@@ -150,8 +150,9 @@ def load_features_from_pipeline(round_name: str, match: dict) -> pd.Series | Non
     try:
         import json as _json
         from scripts.utils.simple_prediction_pipeline import SimplePredictionPipeline
+        from scripts.fixture_paths import resolve_fixture_path
 
-        fixture_path = Path(__file__).parent.parent / "data" / "raw" / "2026_fixture_adjusted.json"
+        fixture_path = resolve_fixture_path()
         all_matches = _json.loads(fixture_path.read_text())
         round_matches = [m for m in all_matches if m["RoundName"] == round_name]
         if not round_matches:

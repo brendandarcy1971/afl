@@ -50,7 +50,7 @@ function About() {
         <div className="about-section">
           <h3>The Model</h3>
           <p>
-            Footy Science runs two prediction models side by side.
+            <strong>✓ Latest model in production:</strong> the Phase Model is the current default for weekly match predictions.
           </p>
           <h4>Logistic Model</h4>
           <p>

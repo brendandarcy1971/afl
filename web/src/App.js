@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Routes, Route, NavLink, useNavigate, Navigate } from 'react-router-dom';
+import { Routes, Route, NavLink, Navigate } from 'react-router-dom';
 import './App.css';
 import Statistics from './components/Statistics';
 import AccuracyTrends from './components/AccuracyTrends';
@@ -13,7 +13,6 @@ function App() {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const navigate = useNavigate();
 
   useEffect(() => {
     fetch('/predictions_data.json')
@@ -49,49 +48,54 @@ function App() {
 
   return (
     <div className="App">
-      <header className="App-header">
-        <h1>AFL Match Predictions Dashboard</h1>
-        <p className="subtitle">Next round and historical predictions with results and analysis</p>
-        <p className="subtitle" style={{ fontSize: '0.85rem', marginTop: '0.5rem' }}>
-          Predictions generated based on modern data science techniques
-        </p>
+      <header className="site-header">
+        <div className="site-header-inner">
+          <div className="brand-block" aria-label="AFL Predictions home">
+            <div className="brand-mark">AFL</div>
+            <div>
+              <div className="brand-name">AFL Predictions</div>
+              <div className="brand-tag">Round 1 preview</div>
+            </div>
+          </div>
 
-        <nav className="view-tabs">
-          <NavLink className={({ isActive }) => `tab${isActive ? ' active' : ''}`} to="/" end>
-            Next Round
-          </NavLink>
-          <NavLink className={({ isActive }) => `tab${isActive ? ' active' : ''}`} to="/season2026">
-            Season 2026
-          </NavLink>
-          <NavLink className={({ isActive }) => `tab${isActive ? ' active' : ''}`} to="/rankings">
-            Ladder
-          </NavLink>
-          <NavLink className={({ isActive }) => `tab${isActive ? ' active' : ''}`} to="/statistics">
-            Statistics
-          </NavLink>
-          <NavLink className={({ isActive }) => `tab${isActive ? ' active' : ''}`} to="/trends">
-            Trends
-          </NavLink>
-          <NavLink className={({ isActive }) => `tab${isActive ? ' active' : ''}`} to="/about">
-            About
-          </NavLink>
-          <NavLink className={({ isActive }) => `tab${isActive ? ' active' : ''}`} to="/blog">
-            Blog
-          </NavLink>
-          <a
-            className="tab coffee-link"
-            href="https://buymeacoffee.com/footy_science"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            ☕ Support
-          </a>
-        </nav>
+          <nav className="view-tabs" aria-label="Primary navigation">
+            <NavLink className={({ isActive }) => `tab${isActive ? ' active' : ''}`} to="/" end>
+              Next Round
+            </NavLink>
+            <NavLink className={({ isActive }) => `tab${isActive ? ' active' : ''}`} to="/season2027">
+              Season 2027
+            </NavLink>
+            <NavLink className={({ isActive }) => `tab${isActive ? ' active' : ''}`} to="/rankings">
+              Ladder
+            </NavLink>
+            <NavLink className={({ isActive }) => `tab${isActive ? ' active' : ''}`} to="/statistics">
+              Statistics
+            </NavLink>
+            <NavLink className={({ isActive }) => `tab${isActive ? ' active' : ''}`} to="/trends">
+              Trends
+            </NavLink>
+            <NavLink className={({ isActive }) => `tab${isActive ? ' active' : ''}`} to="/about">
+              About
+            </NavLink>
+            <NavLink className={({ isActive }) => `tab${isActive ? ' active' : ''}`} to="/blog">
+              Blog
+            </NavLink>
+            <a
+              className="tab coffee-link"
+              href="https://buymeacoffee.com/footy_science"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              ☕ Support
+            </a>
+          </nav>
+        </div>
       </header>
 
       <main className="App-main">
         <Routes>
           <Route path="/" element={<NextRound />} />
+          <Route path="/season2027" element={<PhaseSeason2026 />} />
           <Route path="/season2026" element={<PhaseSeason2026 />} />
           <Route path="/rankings" element={<Rankings2026 />} />
           <Route path="/statistics" element={<Statistics stats={stats} />} />
@@ -104,7 +108,7 @@ function App() {
       </main>
 
       <footer className="App-footer">
-        <p>AFL Predictions Analysis Platform | (c) Footy Science</p>
+        <p>Footy Science | AFL predictions and model notes</p>
       </footer>
     </div>
   );

@@ -11,21 +11,30 @@ Usage:
     python3 scripts/generate_rankings.py --sims 10000
     python3 scripts/generate_rankings.py --no-simulate   # skip Monte Carlo, faster
 """
+import os
 import sys
 import json
 import argparse
+import warnings
 import numpy as np
 import pandas as pd
 from datetime import datetime, timezone
 from pathlib import Path
 
+from sklearn.exceptions import InconsistentVersionWarning
+
+warnings.filterwarnings("ignore", category=InconsistentVersionWarning)
+warnings.filterwarnings("ignore", message=r"X does not have valid feature names.*", category=UserWarning)
+
 sys.path.append(str(Path(__file__).parent.parent))
 
 from config import Settings
+from scripts.fixture_paths import resolve_fixture_path, resolve_fixture_year, resolve_public_data_path
 
 PROJECT_ROOT = Path(__file__).parent.parent
-FIXTURE_PATH = PROJECT_ROOT / "data" / "raw" / "2026_fixture_adjusted.json"
-OUT_PATH = PROJECT_ROOT / "web" / "public" / "rankings_2026.json"
+CURRENT_YEAR = resolve_fixture_year()
+FIXTURE_PATH = resolve_fixture_path(CURRENT_YEAR)
+OUT_PATH = resolve_public_data_path("rankings", CURRENT_YEAR)
 
 ALL_TEAMS = [
     "Adelaide", "Brisbane Lions", "Carlton", "Collingwood", "Essendon",
@@ -35,6 +44,16 @@ ALL_TEAMS = [
 ]
 
 FINALS_SPOTS = 8
+QUIET = os.environ.get("AFL_QUIET", "").lower() in {"1", "true", "yes", "on"}
+
+
+def log(message: str) -> None:
+    if not QUIET:
+        print(message)
+
+
+def log_stage(step: int, total: int, label: str) -> None:
+    print(f"[2027] {step}/{total} {label}")
 
 
 def load_fixture() -> list[dict]:
@@ -42,8 +61,9 @@ def load_fixture() -> list[dict]:
         return json.load(f)
 
 
-def build_ladder(mdf: pd.DataFrame, year: int = 2026) -> dict:
+def build_ladder(mdf: pd.DataFrame, year: int | None = None) -> dict:
     """Build actual ladder from played matches."""
+    year = resolve_fixture_year(year)
     mdf_2026 = mdf[(mdf["year"] == year) & mdf["team_1_final_goals"].notna()].copy()
 
     ladder = {t: {"wins": 0, "losses": 0, "draws": 0, "points_for": 0, "points_against": 0} for t in ALL_TEAMS}
@@ -77,8 +97,9 @@ def build_ladder(mdf: pd.DataFrame, year: int = 2026) -> dict:
     return ladder
 
 
-def get_recent_form(mdf: pd.DataFrame, team: str, n: int = 5, year: int = 2026) -> list[str]:
+def get_recent_form(mdf: pd.DataFrame, team: str, n: int = 5, year: int | None = None) -> list[str]:
     """Return last n results as ['W','L','W',...] for a team."""
+    year = resolve_fixture_year(year)
     mdf_2026 = mdf[mdf["year"] == year].copy()
     team_games = mdf_2026[
         ((mdf_2026["team_1_team_name"] == team) | (mdf_2026["team_2_team_name"] == team)) &
@@ -106,11 +127,12 @@ def get_recent_form(mdf: pd.DataFrame, team: str, n: int = 5, year: int = 2026) 
     return form
 
 
-def get_strength_margin(mdf: pd.DataFrame, team: str, year: int = 2026, n: int = 20, decay: float = 0.9) -> float:
+def get_strength_margin(mdf: pd.DataFrame, team: str, year: int | None = None, n: int = 20, decay: float = 0.9) -> float:
     """
     Compute weighted rolling average margin for a team (positive = winning).
     Uses exponential decay weighting (most recent game has highest weight).
     """
+    year = resolve_fixture_year(year)
     mdf_year = mdf[mdf["year"] == year].copy()
     team_games = mdf_year[
         ((mdf_year["team_1_team_name"] == team) | (mdf_year["team_2_team_name"] == team)) &
@@ -145,8 +167,9 @@ def get_strength_margin(mdf: pd.DataFrame, team: str, year: int = 2026, n: int =
     return round(total_margin / total_weight, 2) if total_weight > 0 else 0.0
 
 
-def get_remaining_fixture(fixture: list[dict], mdf: pd.DataFrame, year: int = 2026) -> list[dict]:
+def get_remaining_fixture(fixture: list[dict], mdf: pd.DataFrame, year: int | None = None) -> list[dict]:
     """Return fixture games that haven't been played yet."""
+    year = resolve_fixture_year(year)
     played_mids = set(
         int(row["mid"])
         for _, row in mdf[mdf["year"] == year].iterrows()
@@ -296,12 +319,13 @@ def simulate_season(ladder: dict, predicted_games: list[dict], n_sims: int = 100
     return {ALL_TEAMS[i]: round(finals_count[i] / n_sims, 4) for i in range(n_teams)}
 
 
-def get_current_round(mdf: pd.DataFrame, fixture: list[dict], year: int = 2026) -> str:
+def get_current_round(mdf: pd.DataFrame, fixture: list[dict], year: int | None = None) -> str:
     """Return the most recent completed round name."""
-    mdf_2026 = mdf[(mdf["year"] == year) & mdf["team_1_final_goals"].notna()]
-    if mdf_2026.empty:
+    year = resolve_fixture_year(year)
+    mdf_year = mdf[(mdf["year"] == year) & mdf["team_1_final_goals"].notna()]
+    if mdf_year.empty:
         return "Pre-season"
-    max_rid = int(mdf_2026["rid"].max())
+    max_rid = int(mdf_year["rid"].max())
     # Map rid to round name via fixture
     for game in fixture:
         if game["rid"] == max_rid:
@@ -310,7 +334,7 @@ def get_current_round(mdf: pd.DataFrame, fixture: list[dict], year: int = 2026) 
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generate 2026 AFL team rankings")
+    parser = argparse.ArgumentParser(description="Generate AFL team rankings for the active fixture year")
     parser.add_argument("--sims", type=int, default=10000, help="Monte Carlo simulations (default: 10000)")
     parser.add_argument("--no-simulate", action="store_true", help="Skip Monte Carlo, use 0.5 as placeholder")
     args = parser.parse_args()
@@ -325,24 +349,20 @@ def main():
     mdf = pd.read_parquet(mdf_path)
     fixture = load_fixture()
 
-    print("Building ladder from played games...")
+    log_stage(1, 4, "Load ladder data + fixture")
     ladder = build_ladder(mdf)
 
     played_counts = {t: ladder[t]["wins"] + ladder[t]["losses"] + ladder[t]["draws"] for t in ALL_TEAMS}
     total_played = sum(played_counts.values()) // 2
-    print(f"  {total_played} games played in 2026")
+    log(f"  {total_played} games played in {CURRENT_YEAR}")
 
-    print("Computing strength margins...")
+    log_stage(2, 4, "Compute strength margins + form")
     strength = {t: get_strength_margin(mdf, t) for t in ALL_TEAMS}
-
-    print("Computing recent form...")
     form = {t: get_recent_form(mdf, t) for t in ALL_TEAMS}
 
-    print("Finding remaining fixture...")
+    log_stage(3, 4, "Predict remaining games")
     remaining = get_remaining_fixture(fixture, mdf)
-    print(f"  {len(remaining)} games remaining")
-
-    print("Predicting remaining games with Phase NN...")
+    log(f"  {len(remaining)} games remaining")
     predicted_games = predict_remaining_games(remaining)
 
     # Expected additional wins per team
@@ -353,7 +373,8 @@ def main():
         if g["away_team"] in expected_extra_wins:
             expected_extra_wins[g["away_team"]] += 1 - g["home_win_prob"]
 
-    print(f"Running Monte Carlo simulation ({args.sims} sims)...")
+    log_stage(4, 4, "Refresh rankings + ladder")
+    log(f"Running Monte Carlo simulation ({args.sims} sims)...")
     if args.no_simulate:
         finals_prob = {t: None for t in ALL_TEAMS}
     else:
@@ -386,8 +407,13 @@ def main():
             "recent_form": form[team],
         })
 
-    # Assign actual ladder position by real points then percentage
-    teams_out.sort(key=lambda x: (x["points"], x["percentage"] or 0), reverse=True)
+    # If no games have been played yet, rank by the current prediction market rather than
+    # the arbitrary ALL_TEAMS order. Once actual results exist, fall back to the real ladder.
+    games_played = sum(ladder[t]["wins"] + ladder[t]["losses"] + ladder[t]["draws"] for t in ALL_TEAMS) // 2
+    if games_played == 0:
+        teams_out.sort(key=lambda x: (x["predicted_total_wins"], x["finals_probability"] or 0, x["strength_margin"] or 0), reverse=True)
+    else:
+        teams_out.sort(key=lambda x: (x["points"], x["percentage"] or 0), reverse=True)
     for i, t in enumerate(teams_out):
         t["ladder_position"] = i + 1
 
@@ -397,7 +423,7 @@ def main():
         t["predicted_ladder_position"] = i + 1
 
     output = {
-        "season": 2026,
+        "season": CURRENT_YEAR,
         "current_round": current_round,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "simulations": args.sims if not args.no_simulate else 0,
@@ -407,7 +433,7 @@ def main():
     with open(OUT_PATH, "w") as f:
         json.dump(output, f, indent=2)
 
-    print(f"\n{'Pos':<4} {'Team':<26} {'W':>3} {'L':>3} {'Pts':>4} {'Pred W':>7} {'Finals':>7}")
+    print(f"\n{'Rank':<4} {'Team':<26} {'W':>3} {'L':>3} {'Pts':>4} {'Pred W':>7} {'Finals':>7}")
     print(f"  {'─'*58}")
     for t in teams_out:
         fp = f"{t['finals_probability']:.0%}" if t["finals_probability"] is not None else "—"

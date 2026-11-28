@@ -149,7 +149,7 @@ function PlayerPanel({ players, teamName, side }) {
   );
 }
 
-function PhaseMatchCard({ match }) {
+function PhaseMatchCard({ match, showPlayerImpacts = false }) {
   const [expanded, setExpanded] = useState(false);
   const { home_team, away_team, venue, prediction, result } = match;
   const { home_win_prob, away_win_prob, predicted_winner, confidence,
@@ -210,10 +210,12 @@ function PhaseMatchCard({ match }) {
             ))}
           </div>
 
-          <div className="phase-players-section">
-            <PlayerPanel players={players?.home} teamName={home_team} side="home" />
-            <PlayerPanel players={players?.away} teamName={away_team} side="away" />
-          </div>
+          {showPlayerImpacts && (
+            <div className="phase-players-section">
+              <PlayerPanel players={players?.home} teamName={home_team} side="home" />
+              <PlayerPanel players={players?.away} teamName={away_team} side="away" />
+            </div>
+          )}
 
         </div>
       )}

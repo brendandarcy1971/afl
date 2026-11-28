@@ -1,6 +1,7 @@
 """Generate web dashboard data from AFL predictions and results."""
 
 import sys
+import os
 from pathlib import Path
 sys.path.append(str(Path(__file__).parent.parent))
 
@@ -12,6 +13,7 @@ from typing import Dict, List, Optional, Any
 from collections import defaultdict
 
 from config import Settings
+from scripts.fixture_paths import resolve_fixture_path, resolve_fixture_year, resolve_public_data_path
 from src.utils.file_io import FileIO
 from src.models.prediction_cache import PredictionCache
 from src.utils.feature_preparation import prepare_features_for_prediction
@@ -26,7 +28,26 @@ class WebDataGenerator:
         self.imputer = None
         self.scaler = None
         self.feature_bins = None
+        self._data_cache = None
+        self._phase_generator = None
+        self.quiet = os.environ.get('AFL_QUIET', '').lower() in {'1', 'true', 'yes', 'on'}
         self.feature_descriptions = self._get_feature_descriptions()
+
+    def log(self, message: str) -> None:
+        """Print only when not running in quiet mode."""
+        if not self.quiet:
+            print(message)
+
+    def log_stage(self, current: int, total: int, label: str) -> None:
+        """Emit a compact one-line round stage summary."""
+        print(f"  {current}/{total} {label}")
+
+    def _get_phase_generator(self):
+        """Reuse the expensive Phase NN instance within a single run."""
+        if self._phase_generator is None:
+            from scripts.generate_phase_web_data import PhaseWebDataGenerator
+            self._phase_generator = PhaseWebDataGenerator()
+        return self._phase_generator
 
     def _get_feature_descriptions(self) -> Dict[str, str]:
         """Map technical feature names to human-readable stat labels."""
@@ -94,33 +115,72 @@ class WebDataGenerator:
         }
 
     def load_data(self) -> tuple:
-        """Load all required data sources."""
-        print("Loading data sources...")
+        """Load all required data sources and reuse them within one run."""
+        if self._data_cache is not None:
+            return self._data_cache
+
+        self.log("Loading data sources...")
 
         # Load match metadata
         mdf_path = self.settings.PROCESSED_VERSION_DIR / 'mdf_processed.parquet'
         mdf = pd.read_parquet(mdf_path)
-        print(f"✅ Loaded {len(mdf)} matches from metadata")
+        self.log(f"✅ Loaded {len(mdf)} matches from metadata")
 
         # Load xdf to get features for all matches (needed for top_factors calculation)
         xdf_path = self.settings.PROCESSED_VERSION_DIR / 'xdf.parquet'
         xdf = pd.read_parquet(xdf_path)
-        print(f"✅ Loaded features with {xdf.shape[1]} columns for {len(xdf)} matches")
+        self.log(f"✅ Loaded features with {xdf.shape[1]} columns for {len(xdf)} matches")
 
-        # Load Phase NN predictions (v2 model)
-        from scripts.generate_phase_web_data import PhaseWebDataGenerator
-        phase_gen = PhaseWebDataGenerator()
+        # Load Phase NN predictions once per process; do not recreate the model for every round.
+        phase_gen = self._get_phase_generator()
         all_predictions = phase_gen.generate_predictions_df()
-        print(f"✅ Generated Phase NN predictions for {len(all_predictions)} matches")
+        self.log(f"✅ Generated Phase NN predictions for {len(all_predictions)} matches")
 
         # Load model and preprocessing artifacts for top_factors calculation
-        model_path = self.settings.PROCESSED_VERSION_DIR / 'model.pkl'
-        self.model = FileIO.load_model(model_path, verbose=True)
-        self.imputer = joblib.load(self.settings.PROCESSED_VERSION_DIR / 'imputer.pkl')
-        self.scaler = joblib.load(self.settings.PROCESSED_VERSION_DIR / 'scaler.pkl') if (self.settings.PROCESSED_VERSION_DIR / 'scaler.pkl').exists() else None
-        self.feature_bins = joblib.load(self.settings.PROCESSED_VERSION_DIR / 'feature_bins.pkl')
+        if self.model is None:
+            model_path = self.settings.PROCESSED_VERSION_DIR / 'model.pkl'
+            self.model = FileIO.load_model(model_path, verbose=True)
+        if self.imputer is None:
+            self.imputer = joblib.load(self.settings.PROCESSED_VERSION_DIR / 'imputer.pkl')
+        if self.scaler is None and (self.settings.PROCESSED_VERSION_DIR / 'scaler.pkl').exists():
+            self.scaler = joblib.load(self.settings.PROCESSED_VERSION_DIR / 'scaler.pkl')
+        if self.feature_bins is None:
+            self.feature_bins = joblib.load(self.settings.PROCESSED_VERSION_DIR / 'feature_bins.pkl')
 
-        return mdf, xdf, all_predictions
+        self._data_cache = (mdf, xdf, all_predictions)
+        return self._data_cache
+
+    def get_player_data_cutoff(self, pldf: pd.DataFrame) -> Dict[str, Any]:
+        """Return the latest player snapshot that was actually used for prediction."""
+        if pldf is None or pldf.empty:
+            return {'rid': None, 'year': None, 'round': None, 'label': 'not available'}
+
+        valid_pldf = pldf.dropna(subset=['year', 'round']).copy()
+        if valid_pldf.empty:
+            return {'rid': None, 'year': None, 'round': None, 'label': 'not available'}
+
+        latest = valid_pldf.sort_values(['year', 'rid'], kind='mergesort').tail(1).iloc[0]
+        year = int(latest.get('year'))
+
+        raw_round = latest.get('round')
+        if raw_round is None or pd.isna(raw_round) or raw_round is pd.NA:
+            raw_round = latest.get('round_num')
+        if raw_round is None or pd.isna(raw_round) or raw_round is pd.NA:
+            raw_round = latest.get('rid')
+        if raw_round is None or pd.isna(raw_round) or raw_round is pd.NA:
+            round_num = 0
+        else:
+            round_num = int(float(raw_round))
+
+        raw_rid = latest.get('rid')
+        rid = 0 if raw_rid is None or pd.isna(raw_rid) or raw_rid is pd.NA else int(float(raw_rid))
+
+        return {
+            'rid': rid,
+            'year': year,
+            'round': round_num,
+            'label': f"Round {round_num} in {year}"
+        }
 
     def calculate_score_string(self, goals: float, behinds: float) -> str:
         """
@@ -678,20 +738,47 @@ class WebDataGenerator:
 
         return overall_stats
 
-    def generate_next_round_data(self, round_name: str) -> Dict[str, Any]:
-        """Generate predictions for a round from data/raw/2026_fixture_adjusted.json.
+    def print_validation_summary(self, status_by_file: Optional[Dict[str, bool]] = None) -> None:
+        """Print a short validation summary using the actual output files on disk."""
+        current_year = resolve_fixture_year()
+        season_path = resolve_public_data_path('season', current_year)
+        rankings_path = resolve_public_data_path('rankings', current_year)
+        phase_path = resolve_public_data_path('phase_season', current_year)
+
+        default_status = {
+            'season_2027.json': season_path.exists(),
+            'rankings_2027.json': rankings_path.exists(),
+            'phase_season_2027.json': phase_path.exists(),
+        }
+        if status_by_file:
+            default_status.update(status_by_file)
+
+        print("Validation summary:")
+        for label, populated in default_status.items():
+            if label == 'rankings_2027.json':
+                state = 'refreshed' if populated else 'not refreshed yet'
+            else:
+                state = 'populated' if populated else 'not populated'
+            print(f"  {label}: {state}")
+
+    def generate_next_round_data(self, round_name: str, write_next_round_file: bool = True) -> Dict[str, Any]:
+        """Generate predictions for a round from the active fixture source.
 
         Args:
             round_name: RoundName to predict, e.g. "Opening Round" or "Round 1"
+            write_next_round_file: Whether to overwrite the single next_round.json file.
+                Set to False when building the whole season so the next-round tab stays on
+                the true upcoming round, not the last round processed in a multi-round sweep.
         """
-        print(f"\n=== Generating Predictions: {round_name} ===\n")
+        self.log(f"\n=== Generating Predictions: {round_name} ===\n")
+        print(f"[2027] {round_name}")
 
         try:
             import pandas as pd
             from scripts.utils.simple_prediction_pipeline import SimplePredictionPipeline
 
-            # Load round from fixture
-            fixture_path = self.settings.DATA_DIR / 'raw' / '2026_fixture_adjusted.json'
+            # Load round from the active fixture source.
+            fixture_path = resolve_fixture_path()
             with open(fixture_path) as f:
                 all_matches = json.load(f)
 
@@ -705,7 +792,8 @@ class WebDataGenerator:
             rid = round_matches[0]['rid']
             matches = [(m['HomeTeam'], m['AwayTeam'], m['Location']) for m in round_matches]
 
-            print(f"Loaded {len(matches)} matches for {round_name} (rid={rid})")
+            self.log_stage(1, 5, "Load model + processed data")
+            self.log(f"Loaded {len(matches)} matches for {round_name} (rid={rid})")
 
             # Load model and preprocessing artifacts for top_factors calculation
             if self.model is None:
@@ -721,13 +809,18 @@ class WebDataGenerator:
 
             pldf = pd.read_parquet(self.settings.PROCESSED_VERSION_DIR / "pldf_processed.parquet")
             max_available_round = int(pldf['rid'].max())
+            player_cutoff = self.get_player_data_cutoff(pldf)
 
             # Use real rid from fixture — already beyond historical data
             target_round = rid
 
-            print(f"Generating predictions using data through round {max_available_round}")
+            self.log_stage(2, 5, "Build prediction features")
+            print(f"Using player data up to: {player_cutoff['label']}")
+            if not self.quiet:
+                self.log(f"Generating predictions for {round_name} using data through round {max_available_round}")
 
             # Generate predictions
+            self.log_stage(3, 5, f"Predict {len(matches)} matches")
             result = pipeline.predict_matches(
                 matches=matches,
                 target_round=target_round,
@@ -795,7 +888,7 @@ class WebDataGenerator:
             next_round_data = {
                 'rid': rid,
                 'round_name': round_name,
-                'year': 2026,
+                'year': resolve_fixture_year(),
                 'matches': matches_data,
                 'summary': {
                     'total': len(matches_data),
@@ -803,13 +896,28 @@ class WebDataGenerator:
                     'away_wins': away_wins,
                     'avg_confidence': round(avg_confidence, 1),
                     'accuracy': None,
-                    'correct': None
+                    'correct': None,
+                    'player_data_cutoff': player_cutoff,
                 }
             }
 
-            print(f"✅ Generated {len(matches_data)} predictions")
-            print(f"   Average confidence: {avg_confidence:.1f}%")
-            print(f"   Predicted home wins: {home_wins}, away wins: {away_wins}")
+            summary = (
+                f"{round_name}: {len(matches_data)} matches | "
+                f"cutoff {player_cutoff['label']} | "
+                f"confidence {avg_confidence:.1f}% | "
+                f"forecast {home_wins}-{away_wins}"
+            )
+            if not self.quiet:
+                self.log(summary)
+            self.log_stage(4, 5, f"Append round to season_{resolve_fixture_year()}.json")
+            self.log_stage(5, 5, "Refresh web dashboard data")
+            self.append_to_season_file(next_round_data)
+            if write_next_round_file:
+                next_round_path = Path(__file__).parent.parent / 'web' / 'public' / 'next_round.json'
+                self.save_web_data(next_round_data, next_round_path)
+                print(f"\n✅ Next round predictions saved to: {next_round_path.name}")
+            self.print_validation_summary()
+            print(f"Done: {len(matches_data)} matches predicted, 1 round appended")
 
             return next_round_data
 
@@ -820,24 +928,31 @@ class WebDataGenerator:
             return None
 
     def append_to_season_file(self, round_data: Dict[str, Any]) -> None:
-        """Append a predicted round to season_2026.json. Skips if round already exists (frozen)."""
+        """Append a predicted round to the current season file. Skips if round already exists (frozen)."""
         from datetime import datetime, timezone
 
-        season_path = Path(__file__).parent.parent / 'web' / 'public' / 'season_2026.json'
+        season_year = round_data.get('year') or resolve_fixture_year()
+        season_path = resolve_public_data_path('season', season_year)
         round_name = round_data['round_name']
 
-        # Load existing or start fresh
+        # Load existing or start fresh. If the file belongs to a different season,
+        # discard it so the active year cannot be blocked by stale historical data.
         if season_path.exists():
             with open(season_path) as f:
                 season = json.load(f)
+            if season.get('season') != season_year:
+                print(f"ℹ️  Resetting stale {season_path.name} from season {season.get('season')} to {season_year}")
+                season = {'season': season_year, 'generated_at': None, 'season_summary': {}, 'rounds': []}
         else:
-            season = {'season': 2026, 'generated_at': None, 'season_summary': {}, 'rounds': []}
+            season = {'season': season_year, 'generated_at': None, 'season_summary': {}, 'rounds': []}
 
-        # Skip if round already frozen
-        existing_names = {r['round_name'] for r in season['rounds']}
-        if round_name in existing_names:
-            print(f"ℹ️  {round_name} already in season_2026.json — skipping (frozen)")
-            return
+        # Replace any existing entry for the same round so the season file never
+        # keeps stale predictions when a round is regenerated for the same year.
+        existing_index = None
+        for idx, current_round in enumerate(season['rounds']):
+            if current_round.get('round_name') == round_name:
+                existing_index = idx
+                break
 
         # Build normalised round entry
         matches = round_data['matches']
@@ -853,7 +968,11 @@ class WebDataGenerator:
                 'accuracy': None,
             }
         }
-        season['rounds'].append(season_round)
+        if existing_index is not None:
+            season['rounds'][existing_index] = season_round
+            print(f"ℹ️  Replaced {round_name} in {season_path.name} with the latest predictions")
+        else:
+            season['rounds'].append(season_round)
 
         # Recalculate season_summary
         rounds_with_results = [r for r in season['rounds'] if any(m['result'] is not None for m in r['matches'])]
@@ -880,7 +999,7 @@ class WebDataGenerator:
         with open(tmp_path, 'w') as f:
             json.dump(season, f, indent=2)
         tmp_path.replace(season_path)
-        print(f"✅ Appended {round_name} to season_2026.json ({len(season['rounds'])} rounds total)")
+        print(f"✅ Appended {round_name} to {season_path.name} ({len(season['rounds'])} rounds total)")
 
     def generate_web_data(self) -> Dict[str, Any]:
         """Generate complete web dashboard data."""
@@ -919,17 +1038,17 @@ class WebDataGenerator:
         with open(output_path, 'w') as f:
             json.dump(web_data, f, indent=2, cls=_NumpyEncoder)
 
-        print(f"\n✅ Web data saved to: {output_path}")
+        self.log(f"\n✅ Web data saved to: {output_path}")
 
         # Print file size
         size_mb = output_path.stat().st_size / (1024 * 1024)
-        print(f"   File size: {size_mb:.2f} MB")
+        self.log(f"   File size: {size_mb:.2f} MB")
 
     def run(self, next_round_name: str = None):
         """Run the complete web data generation pipeline.
 
         Args:
-            next_round_name: RoundName from 2026_fixture_adjusted.json to generate
+            next_round_name: RoundName from the active fixture source to generate
                              next-round predictions for, e.g. "Opening Round" or "Round 1".
                              If None, next_round.json is not generated.
         """
@@ -991,7 +1110,12 @@ if __name__ == "__main__":
     parser.add_argument('--round', default=None,
                         help='RoundName to generate next-round predictions for, '
                              'e.g. "Opening Round" or "Round 1"')
+    parser.add_argument('--quiet', action='store_true', help='Hide detailed feature-engineering output and show only the compact round summary.')
     args = parser.parse_args()
 
+    if args.quiet:
+        os.environ['AFL_QUIET'] = '1'
+
     generator = WebDataGenerator()
+    generator.quiet = args.quiet or generator.quiet
     generator.run(next_round_name=args.round)

@@ -25,12 +25,18 @@ function PhaseSeason2026() {
 
   useEffect(() => {
     Promise.all([
-      fetch('/phase_season_2026.json').then(r => {
+      fetch('/phase_season_2027.json').then(r => {
         if (!r.ok) throw new Error('Season data not available');
         return r.json();
       }),
-      fetch('/season_2026.json').then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch('/season_2027.json').then(r => r.ok ? r.json() : null).catch(() => null),
     ]).then(([phaseData, seasonData]) => {
+      if (phaseData?.season !== 2027) {
+        throw new Error('stale phase season payload');
+      }
+      if (seasonData && seasonData.season !== 2027) {
+        seasonData = null;
+      }
 
       // Build mid → result lookup from season_2026.json
       const resultsByMid = {};
@@ -125,9 +131,9 @@ function PhaseSeason2026() {
 
   if (error || !data) return (
     <div className="next-round-container">
-      <h2>Phase Model — 2026 Season</h2>
+      <h2>Phase Model — 2027 Season</h2>
       <p style={{ color: '#7a9bb5' }}>
-        Season data is not available. Run <code>make predict</code>.
+        No 2027 season data yet. The fresh season file has not been published.
       </p>
     </div>
   );
@@ -153,7 +159,7 @@ function PhaseSeason2026() {
   return (
     <div className="season-container">
       <div className="season-header">
-        <h2>Season 2026</h2>
+        <h2>Season 2027</h2>
         <p className="season-subtitle">Predictions locked before each round · click any match to expand</p>
       </div>
 
@@ -229,7 +235,7 @@ function PhaseSeason2026() {
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 {currentRound.matches.map(match => (
-                  <PhaseMatchCard key={match.mid} match={match} />
+                  <PhaseMatchCard key={match.mid} match={match} showPlayerImpacts={false} />
                 ))}
               </div>
             )}

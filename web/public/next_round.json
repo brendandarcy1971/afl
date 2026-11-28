@@ -1,246 +1,246 @@
 {
-  "rid": 3030,
-  "round_name": "Round 11",
-  "year": 2026,
+  "rid": 4000,
+  "round_name": "Round 1",
+  "year": 2027,
   "matches": [
     {
-      "mid": 6127,
-      "home_team": "Hawthorn",
-      "away_team": "Adelaide",
-      "venue": "UTAS Stadium",
+      "mid": 7000,
+      "home_team": "Sydney",
+      "away_team": "Geelong",
+      "venue": "SCG",
       "prediction": {
-        "home_win_prob": 0.5714285714285713,
-        "away_win_prob": 0.4285714285714287,
-        "predicted_winner": "Hawthorn",
+        "home_win_prob": 0.46846846846846846,
+        "away_win_prob": 0.5315315315315315,
+        "predicted_winner": "Geelong",
         "confidence": "low",
         "top_factors": [
           {
-            "name": "Hawthorn stronger ball use",
-            "description": "Hawthorn stronger ball use"
+            "name": "Sydney stronger experience",
+            "description": "Sydney stronger experience"
           },
           {
-            "name": "Hawthorn stronger average margin",
-            "description": "Hawthorn stronger average margin"
+            "name": "Sydney stronger recent wins",
+            "description": "Sydney stronger recent wins"
           },
           {
-            "name": "Hawthorn stronger shot margin",
-            "description": "Hawthorn stronger shot margin"
+            "name": "Sydney stronger average margin",
+            "description": "Sydney stronger average margin"
           }
         ]
       },
       "result": null
     },
     {
-      "mid": 6128,
-      "home_team": "Richmond",
-      "away_team": "Essendon",
-      "venue": "MCG",
-      "prediction": {
-        "home_win_prob": 0.3916083916083916,
-        "away_win_prob": 0.6083916083916083,
-        "predicted_winner": "Essendon",
-        "confidence": "medium",
-        "top_factors": [
-          {
-            "name": "Essendon stronger metres gained",
-            "description": "Essendon stronger metres gained"
-          },
-          {
-            "name": "Essendon stronger average margin",
-            "description": "Essendon stronger average margin"
-          },
-          {
-            "name": "Essendon stronger shot margin",
-            "description": "Essendon stronger shot margin"
-          }
-        ]
-      },
-      "result": null
-    },
-    {
-      "mid": 6129,
+      "mid": 7001,
       "home_team": "Fremantle",
-      "away_team": "St Kilda",
+      "away_team": "Western Bulldogs",
       "venue": "Optus Stadium",
       "prediction": {
-        "home_win_prob": 0.6544943820224718,
-        "away_win_prob": 0.3455056179775282,
+        "home_win_prob": 0.5957446808510638,
+        "away_win_prob": 0.4042553191489362,
         "predicted_winner": "Fremantle",
-        "confidence": "medium",
+        "confidence": "low",
         "top_factors": [
           {
-            "name": "St Kilda stronger ball use",
-            "description": "St Kilda stronger ball use"
+            "name": "Fremantle stronger experience",
+            "description": "Fremantle stronger experience"
           },
           {
-            "name": "Fremantle stronger average margin",
-            "description": "Fremantle stronger average margin"
+            "name": "Fremantle stronger net_score_launch_plays",
+            "description": "Fremantle stronger net_score_launch_plays"
           },
           {
-            "name": "Fremantle stronger shot margin",
-            "description": "Fremantle stronger shot margin"
+            "name": "Fremantle stronger net_game_state_context",
+            "description": "Fremantle stronger net_game_state_context"
           }
         ]
       },
       "result": null
     },
     {
-      "mid": 6130,
-      "home_team": "North Melbourne",
-      "away_team": "Gold Coast",
-      "venue": "Marvel Stadium",
+      "mid": 7002,
+      "home_team": "Hawthorn",
+      "away_team": "Brisbane Lions",
+      "venue": "MCG",
       "prediction": {
-        "home_win_prob": 0.34285714285714286,
-        "away_win_prob": 0.6571428571428571,
-        "predicted_winner": "Gold Coast",
+        "home_win_prob": 0.3155080213903743,
+        "away_win_prob": 0.6844919786096257,
+        "predicted_winner": "Brisbane Lions",
         "confidence": "medium",
         "top_factors": [
           {
-            "name": "Gold Coast stronger metres gained",
-            "description": "Gold Coast stronger metres gained"
+            "name": "Brisbane Lions stronger net_transition_score_involvement",
+            "description": "Brisbane Lions stronger net_transition_score_involvement"
+          },
+          {
+            "name": "Hawthorn stronger recent wins",
+            "description": "Hawthorn stronger recent wins"
+          },
+          {
+            "name": "Hawthorn stronger experience",
+            "description": "Hawthorn stronger experience"
+          }
+        ]
+      },
+      "result": null
+    },
+    {
+      "mid": 7003,
+      "home_team": "Richmond",
+      "away_team": "Carlton",
+      "venue": "MCG",
+      "prediction": {
+        "home_win_prob": 0.3155080213903743,
+        "away_win_prob": 0.6844919786096257,
+        "predicted_winner": "Carlton",
+        "confidence": "medium",
+        "top_factors": [
+          {
+            "name": "Carlton stronger net_game_state_context",
+            "description": "Carlton stronger net_game_state_context"
+          },
+          {
+            "name": "Carlton stronger net_score_launch_plays",
+            "description": "Carlton stronger net_score_launch_plays"
+          },
+          {
+            "name": "Richmond stronger experience",
+            "description": "Richmond stronger experience"
+          }
+        ]
+      },
+      "result": null
+    },
+    {
+      "mid": 7004,
+      "home_team": "Adelaide",
+      "away_team": "Greater Western Sydney",
+      "venue": "Adelaide Oval",
+      "prediction": {
+        "home_win_prob": 0.5156950672645737,
+        "away_win_prob": 0.4843049327354263,
+        "predicted_winner": "Adelaide",
+        "confidence": "low",
+        "top_factors": [
+          {
+            "name": "Adelaide stronger experience",
+            "description": "Adelaide stronger experience"
+          },
+          {
+            "name": "Greater Western Sydney stronger recent wins",
+            "description": "Greater Western Sydney stronger recent wins"
+          },
+          {
+            "name": "Adelaide stronger ball use",
+            "description": "Adelaide stronger ball use"
+          }
+        ]
+      },
+      "result": null
+    },
+    {
+      "mid": 7005,
+      "home_team": "St Kilda",
+      "away_team": "Collingwood",
+      "venue": "MCG",
+      "prediction": {
+        "home_win_prob": 0.5156950672645737,
+        "away_win_prob": 0.4843049327354263,
+        "predicted_winner": "St Kilda",
+        "confidence": "low",
+        "top_factors": [
+          {
+            "name": "St Kilda stronger experience",
+            "description": "St Kilda stronger experience"
+          },
+          {
+            "name": "Collingwood stronger recent wins",
+            "description": "Collingwood stronger recent wins"
+          },
+          {
+            "name": "Collingwood stronger average margin",
+            "description": "Collingwood stronger average margin"
+          }
+        ]
+      },
+      "result": null
+    },
+    {
+      "mid": 7006,
+      "home_team": "North Melbourne",
+      "away_team": "Port Adelaide",
+      "venue": "Marvel Stadium",
+      "prediction": {
+        "home_win_prob": 0.7123287671232876,
+        "away_win_prob": 0.28767123287671237,
+        "predicted_winner": "North Melbourne",
+        "confidence": "high",
+        "top_factors": [
+          {
+            "name": "Port Adelaide stronger recent wins",
+            "description": "Port Adelaide stronger recent wins"
           },
           {
             "name": "North Melbourne stronger ball use",
             "description": "North Melbourne stronger ball use"
           },
           {
-            "name": "North Melbourne stronger average margin",
-            "description": "North Melbourne stronger average margin"
+            "name": "Port Adelaide stronger experience",
+            "description": "Port Adelaide stronger experience"
           }
         ]
       },
       "result": null
     },
     {
-      "mid": 6131,
-      "home_team": "Geelong",
-      "away_team": "Sydney",
-      "venue": "GMHBA Stadium",
+      "mid": 7007,
+      "home_team": "West Coast",
+      "away_team": "Gold Coast",
+      "venue": "Optus Stadium",
       "prediction": {
-        "home_win_prob": 0.6103286384976526,
-        "away_win_prob": 0.3896713615023474,
-        "predicted_winner": "Geelong",
-        "confidence": "medium",
-        "top_factors": [
-          {
-            "name": "Geelong stronger average margin",
-            "description": "Geelong stronger average margin"
-          },
-          {
-            "name": "Geelong stronger shot margin",
-            "description": "Geelong stronger shot margin"
-          },
-          {
-            "name": "Geelong stronger metres gained",
-            "description": "Geelong stronger metres gained"
-          }
-        ]
-      },
-      "result": null
-    },
-    {
-      "mid": 6132,
-      "home_team": "Collingwood",
-      "away_team": "West Coast",
-      "venue": "MCG",
-      "prediction": {
-        "home_win_prob": 0.6544943820224718,
-        "away_win_prob": 0.3455056179775282,
-        "predicted_winner": "Collingwood",
-        "confidence": "medium",
-        "top_factors": [
-          {
-            "name": "West Coast stronger average margin",
-            "description": "West Coast stronger average margin"
-          },
-          {
-            "name": "Collingwood stronger metres gained",
-            "description": "Collingwood stronger metres gained"
-          },
-          {
-            "name": "West Coast stronger net_cl6",
-            "description": "West Coast stronger net_cl6"
-          }
-        ]
-      },
-      "result": null
-    },
-    {
-      "mid": 6133,
-      "home_team": "Port Adelaide",
-      "away_team": "Carlton",
-      "venue": "Adelaide Oval",
-      "prediction": {
-        "home_win_prob": 0.5714285714285713,
-        "away_win_prob": 0.4285714285714287,
-        "predicted_winner": "Port Adelaide",
+        "home_win_prob": 0.5531914893617021,
+        "away_win_prob": 0.44680851063829785,
+        "predicted_winner": "West Coast",
         "confidence": "low",
         "top_factors": [
           {
-            "name": "Carlton stronger metres gained",
-            "description": "Carlton stronger metres gained"
+            "name": "Gold Coast stronger recent wins",
+            "description": "Gold Coast stronger recent wins"
           },
           {
-            "name": "Carlton stronger average margin",
-            "description": "Carlton stronger average margin"
+            "name": "West Coast stronger experience",
+            "description": "West Coast stronger experience"
           },
           {
-            "name": "Carlton travel disadvantage",
-            "description": "Carlton travel disadvantage"
+            "name": "Gold Coast stronger net_game_state_context",
+            "description": "Gold Coast stronger net_game_state_context"
           }
         ]
       },
       "result": null
     },
     {
-      "mid": 6134,
-      "home_team": "Greater Western Sydney",
-      "away_team": "Brisbane Lions",
-      "venue": "ENGIE Stadium",
+      "mid": 7008,
+      "home_team": "Melbourne",
+      "away_team": "Essendon",
+      "venue": "MCG",
       "prediction": {
-        "home_win_prob": 0.6103286384976526,
-        "away_win_prob": 0.3896713615023474,
-        "predicted_winner": "Greater Western Sydney",
-        "confidence": "medium",
+        "home_win_prob": 0.9464285714285714,
+        "away_win_prob": 0.0535714285714286,
+        "predicted_winner": "Melbourne",
+        "confidence": "high",
         "top_factors": [
           {
-            "name": "Greater Western Sydney stronger metres gained",
-            "description": "Greater Western Sydney stronger metres gained"
+            "name": "Melbourne stronger net_score_launch_plays",
+            "description": "Melbourne stronger net_score_launch_plays"
           },
           {
-            "name": "Brisbane Lions stronger ball use",
-            "description": "Brisbane Lions stronger ball use"
+            "name": "Melbourne stronger net_game_state_context",
+            "description": "Melbourne stronger net_game_state_context"
           },
           {
-            "name": "Greater Western Sydney stronger average margin",
-            "description": "Greater Western Sydney stronger average margin"
-          }
-        ]
-      },
-      "result": null
-    },
-    {
-      "mid": 6135,
-      "home_team": "Western Bulldogs",
-      "away_team": "Melbourne",
-      "venue": "Marvel Stadium",
-      "prediction": {
-        "home_win_prob": 0.6103286384976526,
-        "away_win_prob": 0.3896713615023474,
-        "predicted_winner": "Western Bulldogs",
-        "confidence": "medium",
-        "top_factors": [
-          {
-            "name": "Melbourne stronger shot margin",
-            "description": "Melbourne stronger shot margin"
-          },
-          {
-            "name": "Melbourne stronger ball use",
-            "description": "Melbourne stronger ball use"
-          },
-          {
-            "name": "Western Bulldogs stronger net_cl6",
-            "description": "Western Bulldogs stronger net_cl6"
+            "name": "Essendon stronger recent wins",
+            "description": "Essendon stronger recent wins"
           }
         ]
       },
@@ -249,10 +249,16 @@
   ],
   "summary": {
     "total": 9,
-    "home_wins": 7,
-    "away_wins": 2,
-    "avg_confidence": 61.6,
+    "home_wins": 6,
+    "away_wins": 3,
+    "avg_confidence": 63.8,
     "accuracy": null,
-    "correct": null
+    "correct": null,
+    "player_data_cutoff": {
+      "rid": 3049,
+      "year": 2026,
+      "round": 30,
+      "label": "Round 30 in 2026"
+    }
   }
 }

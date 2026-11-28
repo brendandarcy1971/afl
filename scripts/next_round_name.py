@@ -1,10 +1,16 @@
-"""Print the RoundName of the next upcoming round from the 2026 fixture."""
+"""Print the RoundName of the next upcoming round from the active fixture."""
 import json
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-fixture_path = Path(__file__).parent.parent / 'data' / 'raw' / '2026_fixture_adjusted.json'
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.fixture_paths import resolve_fixture_path
+
+fixture_path = resolve_fixture_path()
 with open(fixture_path) as f:
     matches = json.load(f)
 

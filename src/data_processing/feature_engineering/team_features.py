@@ -1,5 +1,6 @@
 """Team-level feature engineering."""
 
+import os
 import pandas as pd
 import numpy as np
 from typing import Dict, Optional, List, Tuple
@@ -13,11 +14,17 @@ from ..transformers.player_transformer import PlayerTransformer
 
 class TeamFeatureEngineer:
     """Engineer team-level features for modeling."""
-    
+
     def __init__(self):
         self.settings = Settings()
         self.round_match_lookup = {}
-        
+        self.quiet = os.environ.get('AFL_QUIET', '').lower() in {'1', 'true', 'yes', 'on'}
+
+    def log(self, message: str) -> None:
+        """Print only when not running in quiet mode."""
+        if not self.quiet:
+            print(message)
+
     def load_lookups(self):
         """Load required lookup tables."""
         lookup_path = self.settings.PROCESSED_VERSION_DIR / "round_match_team_lookup.json"
@@ -235,7 +242,7 @@ class TeamFeatureEngineer:
         )
         
         # Add team outcomes
-        print("Calculating home team outcomes...")
+        self.log("Calculating home team outcomes...")
         outcomes = x_home_df.apply(
             lambda row: self.get_team_outcome(mdf, team=row['team'], rid=row['rid']),
             axis=1
@@ -251,7 +258,7 @@ class TeamFeatureEngineer:
         )
         
         # Add team outcomes
-        print("Calculating away team outcomes...")
+        self.log("Calculating away team outcomes...")
         away_outcomes = x_away_df.apply(
             lambda row: self.get_team_outcome(mdf, team=row['team'], rid=row['rid']),
             axis=1
@@ -273,7 +280,7 @@ class TeamFeatureEngineer:
             xdf[f'net_{col}'] = xdf[f'{col}_home'] - xdf[f'{col}_away']
 
         # Calculate advantage count for training data
-        print("Calculating advantage count feature...")
+        self.log("Calculating advantage count feature...")
 
         # Metrics to count (exclude inexperience as it's inverse; to6 is also inverted)
         count_metrics = ['fantasy6', 'disposal6', 'team_won', 'team_margin',
@@ -355,7 +362,7 @@ class TeamFeatureEngineer:
         Returns:
             xdf with added z-score columns
         """
-        print("Calculating z-score features with rolling window...")
+        self.log("Calculating z-score features with rolling window...")
 
         base_metrics = [
             'fantasy6', 'disposal6', 'inexperience',
@@ -382,7 +389,7 @@ class TeamFeatureEngineer:
 
         # Calculate rolling z-scores for each match
         for metric in base_metrics:
-            print(f"  Processing {metric}...")
+            self.log(f"  Processing {metric}...")
 
             for i in range(len(xdf_sorted)):
                 # Determine window start (last N matches or all if fewer)
@@ -416,7 +423,7 @@ class TeamFeatureEngineer:
         # Restore original order by mid
         xdf_result = xdf_sorted.sort_values('mid').reset_index(drop=True)
 
-        print(f"✅ Z-score features calculated using {self.settings.ROLLING_WINDOW}-round rolling window")
+        self.log(f"✅ Z-score features calculated using {self.settings.ROLLING_WINDOW}-round rolling window")
         return xdf_result
 
     def _calculate_z_scores_prediction(self, prediction_df: pd.DataFrame, mdf: pd.DataFrame, pldf: pd.DataFrame) -> pd.DataFrame:
@@ -434,7 +441,7 @@ class TeamFeatureEngineer:
         Returns:
             prediction_df with added z-score columns
         """
-        print("Calculating z-scores for prediction using historical rolling window...")
+        self.log("Calculating z-scores for prediction using historical rolling window...")
 
         base_metrics = [
             'fantasy6', 'disposal6', 'inexperience',
@@ -450,7 +457,7 @@ class TeamFeatureEngineer:
         rolling_window_rounds = self.settings.ROLLING_WINDOW
         window_start_round = max(0, latest_round - rolling_window_rounds)
 
-        print(f"  Using rounds {window_start_round} to {latest_round} for z-score statistics")
+        self.log(f"  Using rounds {window_start_round} to {latest_round} for z-score statistics")
 
         # Load historical xdf to get home/away values
         xdf_historical = pd.read_parquet(self.settings.PROCESSED_VERSION_DIR / 'xdf.parquet')
@@ -487,9 +494,9 @@ class TeamFeatureEngineer:
                     prediction_df[f'z_home_{metric}'] = (pd.to_numeric(prediction_df[f'{metric}_home'], errors='coerce') - mean_val) / std_val
                     prediction_df[f'z_away_{metric}'] = (pd.to_numeric(prediction_df[f'{metric}_away'], errors='coerce') - mean_val) / std_val
 
-                    print(f"  ✓ {metric}: mean={mean_val:.2f}, std={std_val:.2f} (from {len(all_values)} samples)")
+                    self.log(f"  ✓ {metric}: mean={mean_val:.2f}, std={std_val:.2f} (from {len(all_values)} samples)")
 
-        print(f"✅ Z-score features calculated for predictions using {rolling_window_rounds}-round window")
+        self.log(f"✅ Z-score features calculated for predictions using {rolling_window_rounds}-round window")
         return prediction_df
 
     def engineer_features(self, save: bool = True) -> pd.DataFrame:
@@ -546,8 +553,8 @@ class TeamFeatureEngineer:
         Returns:
             DataFrame with prediction features for each match
         """
-        print(f"Creating prediction features for round {target_round}")
-        print(f"Matches: {len(suggested_matches)}")
+        self.log(f"Creating prediction features for round {target_round}")
+        self.log(f"Matches: {len(suggested_matches)}")
 
         # Load processed player data (already has lag via shift(1))
         # For Round N, the fantasy6/disposal6 values contain data from rounds N-6 to N-1
@@ -572,16 +579,16 @@ class TeamFeatureEngineer:
 
         # If predicting a future round beyond available data, use the latest round's data
         if is_future_prediction:
-            print(f"⚠️  Round {target_round} is beyond available data (max: {max_available_round})")
-            print(f"   Using latest round {max_available_round} data for predictions")
-            print(f"   🔮 FUTURE PREDICTION MODE: Will adjust features to include final round data")
+            self.log(f"⚠️  Round {target_round} is beyond available data (max: {max_available_round})")
+            self.log(f"   Using latest round {max_available_round} data for predictions")
+            self.log(f"   🔮 FUTURE PREDICTION MODE: Will adjust features to include final round data")
             data_round = max_available_round
         else:
             data_round = target_round
 
-        print(f"Predicting round {target_round} using lagged player data from round {data_round}")
+        self.log(f"Predicting round {target_round} using lagged player data from round {data_round}")
         if not is_future_prediction:
-            print(f"Player stats at round {data_round} contain rolling data from previous rounds (shift applied)")
+            self.log(f"Player stats at round {data_round} contain rolling data from previous rounds (shift applied)")
 
         # Get lineup data for this round.
         # For future predictions: load data/raw/next_round_lineups.json and filter by RoundName.
@@ -599,18 +606,18 @@ class TeamFeatureEngineer:
                     # Convert players list → semicolon string to match ldf format
                     rows = [{'team_name': r['team'], 'players': ';'.join(r['players'])} for r in matching]
                     round_lineups = pd.DataFrame(rows)
-                    print(f"   📋 Loaded {len(round_lineups)} lineups from next_round_lineups.json for '{round_name_slug}'")
+                    self.log(f"   📋 Loaded {len(round_lineups)} lineups from next_round_lineups.json for '{round_name_slug}'")
                 else:
                     round_lineups = pd.DataFrame()
-                    print(f"   No lineups found in next_round_lineups.json for '{round_name_slug}', using all players")
+                    self.log(f"   No lineups found in next_round_lineups.json for '{round_name_slug}', using all players")
             else:
                 round_lineups = pd.DataFrame()
-                print(f"   No next_round_lineups.json found, using all players")
+                self.log(f"   No next_round_lineups.json found, using all players")
         else:
             round_lineups = ldf[ldf['rid'] == data_round]
 
         if round_lineups.empty:
-            print(f"No lineup data for round {data_round}, using all players (per-player mean)")
+            self.log(f"No lineup data for round {data_round}, using all players (per-player mean)")
             teams_in_matches = set()
             for home, away, _ in suggested_matches:
                 teams_in_matches.add(home)
@@ -637,14 +644,14 @@ class TeamFeatureEngineer:
                     )
                     fallback_stats_list.append({'team': team, **team_stats.to_dict()})
                     if most_recent_round != data_round:
-                        print(f"    {team}: using data from round {most_recent_round} (most recent available)")
+                        self.log(f"    {team}: using data from round {most_recent_round} (most recent available)")
                 else:
-                    print(f"    WARNING: No data found for team {team}")
+                    self.log(f"    WARNING: No data found for team {team}")
 
             latest_team_stats = pd.DataFrame(fallback_stats_list)
         else:
             # Build team stats using only selected players from lineup
-            print(f"Using lineup data: {len(round_lineups)} teams with announced lineups")
+            self.log(f"Using lineup data: {len(round_lineups)} teams with announced lineups")
 
             team_stats_list = []
             for _, lineup_row in round_lineups.iterrows():
@@ -691,9 +698,9 @@ class TeamFeatureEngineer:
                 # Log matching info
                 if len(selected_players) < len(lineup_players):
                     unmatched = [p for p in lineup_players if p.lower() not in pldf_name_map]
-                    print(f"  {team}: {len(selected_players)}/{len(lineup_players)} players matched (missing: {unmatched[:3]}...)")
+                    self.log(f"  {team}: {len(selected_players)}/{len(lineup_players)} players matched (missing: {unmatched[:3]}...)")
                 else:
-                    print(f"  {team}: {len(selected_players)}/{len(lineup_players)} players matched")
+                    self.log(f"  {team}: {len(selected_players)}/{len(lineup_players)} players matched")
 
             latest_team_stats = pd.DataFrame(team_stats_list)
 
@@ -707,7 +714,7 @@ class TeamFeatureEngineer:
             teams_without_lineups = teams_in_matches - teams_with_lineups
 
             if teams_without_lineups:
-                print(f"  Adding stats for {len(teams_without_lineups)} teams without lineup data (using all players)")
+                self.log(f"  Adding stats for {len(teams_without_lineups)} teams without lineup data (using all players)")
 
                 # For each team, find their most recent round with data
                 fallback_stats_list = []
@@ -731,21 +738,21 @@ class TeamFeatureEngineer:
                         )
                         fallback_stats_list.append({'team': team, **team_stats.to_dict()})
                         if most_recent_round != data_round:
-                            print(f"    {team}: using data from round {most_recent_round} (most recent available)")
+                            self.log(f"    {team}: using data from round {most_recent_round} (most recent available)")
                     else:
-                        print(f"    WARNING: No data found for team {team}")
+                        self.log(f"    WARNING: No data found for team {team}")
 
                 if fallback_stats_list:
                     fallback_stats = pd.DataFrame(fallback_stats_list)
                     latest_team_stats = pd.concat([latest_team_stats, fallback_stats], ignore_index=True)
 
-        print(f"Team stats available for {len(latest_team_stats)} teams (round {data_round} with lag)")
+        self.log(f"Team stats available for {len(latest_team_stats)} teams (round {data_round} with lag)")
 
         # For future predictions, adjust fantasy6 and disposal6 to include the final round
         # Currently fantasy6 at round N = sum(rounds N-6 to N-1) due to shift(1)
         # For future predictions, we want sum(rounds N-5 to N) to include the Grand Final
         if is_future_prediction:
-            print(f"   📊 Adjusting rolling stats to include final round {data_round}...")
+            self.log(f"   📊 Adjusting rolling stats to include final round {data_round}...")
 
             # We need to:
             # 1. Add the current round's fantasy_score and disposal to the rolling sum
@@ -785,8 +792,8 @@ class TeamFeatureEngineer:
                     adjusted_fantasy6 = team_row['fantasy6'] + current_round_fantasy - oldest_fantasy
                     adjusted_disposal6 = team_row['disposal6'] + current_round_disposal - oldest_disposal
 
-                    print(f"      {team_name}: fantasy6 {team_row['fantasy6']:.1f} → {adjusted_fantasy6:.1f} "
-                          f"(+{current_round_fantasy:.1f} -{oldest_fantasy:.1f})")
+                    self.log(f"      {team_name}: fantasy6 {team_row['fantasy6']:.1f} → {adjusted_fantasy6:.1f} "
+                             f"(+{current_round_fantasy:.1f} -{oldest_fantasy:.1f})")
 
                     adj = {
                         'team': team_name,
@@ -804,7 +811,7 @@ class TeamFeatureEngineer:
                     adjusted_teams.append(team_row.to_dict())
 
             latest_team_stats = pd.DataFrame(adjusted_teams)
-            print(f"   ✅ Adjusted stats for {len(adjusted_teams)} teams to include final round")
+            self.log(f"   ✅ Adjusted stats for {len(adjusted_teams)} teams to include final round")
 
         # Create prediction features for each suggested match
         prediction_rows = []
@@ -815,10 +822,10 @@ class TeamFeatureEngineer:
             away_stats = latest_team_stats[latest_team_stats['team'] == away_team]
             
             if home_stats.empty:
-                print(f"Warning: No stats found for home team {home_team}")
+                self.log(f"Warning: No stats found for home team {home_team}")
                 continue
             if away_stats.empty:
-                print(f"Warning: No stats found for away team {away_team}")
+                self.log(f"Warning: No stats found for away team {away_team}")
                 continue
                 
             home_stats = home_stats.iloc[0]
@@ -985,9 +992,9 @@ class TeamFeatureEngineer:
             csv_path = self.settings.PROCESSED_VERSION_DIR / f"xdf_prediction_round_{target_round}.csv"
             prediction_df.to_csv(csv_path, index=False)
             
-            print(f"Saved prediction features to {output_path}")
-        
-        print(f"Generated {len(prediction_df)} prediction features")
+            self.log(f"Saved prediction features to {output_path}")
+
+        self.log(f"Generated {len(prediction_df)} prediction features")
         return prediction_df
     
     

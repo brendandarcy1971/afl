@@ -16,12 +16,18 @@ function Rankings2026() {
   const [sortBy, setSortBy] = useState('ladder_position');
 
   useEffect(() => {
-    fetch('/rankings_2026.json')
+    fetch('/rankings_2027.json')
       .then(r => {
         if (!r.ok) throw new Error('not found');
         return r.json();
       })
-      .then(d => { setData(d); setLoading(false); })
+      .then(d => {
+        if (d?.season !== 2027) {
+          throw new Error('stale rankings payload');
+        }
+        setData(d);
+        setLoading(false);
+      })
       .catch(() => { setError(true); setLoading(false); });
   }, []);
 
@@ -33,8 +39,8 @@ function Rankings2026() {
     return (
       <div className="rankings-container">
         <div className="season-empty">
-          <h2>Current &amp; Predicted Ladder 2026</h2>
-          <p>No rankings data yet. Run <code>make rankings</code> to generate.</p>
+          <h2>Current &amp; Predicted Ladder 2027</h2>
+          <p>No 2027 rankings data yet. The fresh 2027 rankings file has not been published.</p>
         </div>
       </div>
     );
@@ -49,7 +55,7 @@ function Rankings2026() {
   return (
     <div className="rankings-container">
       <div className="season-header">
-        <h2>Current &amp; Predicted Ladder 2026</h2>
+        <h2>Current &amp; Predicted Ladder 2027</h2>
         <p className="season-subtitle">
           After {data.current_round} · Model predictions for remaining {data.teams[0]?.predicted_total_wins != null ? 'season' : ''}
           {data.simulations > 0 ? ` · Finals % from ${data.simulations.toLocaleString()} simulations` : ''}

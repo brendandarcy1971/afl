@@ -1,7 +1,8 @@
-.PHONY: help setup scrape scrape-fw update process process-base process-features merge-fw train train-logistic train-fast train-phase train-phase-fast train-phase-v12 train-phase-v2 train-phase-v3 train-phase-v4 train-phase-v5 predict-phase predict-phase-season clean test all report report-phase report-phase-v12 report-phase-v2 report-phase-v3 report-phase-v4 report-phase-v5 report-headline report-headline-all report-headline-v2-v3 report-headline-v2-v4 report-headline-v4-v5 retrain-phase retrain-phase-v4 retrain-phase-all-variants tune-phase run-phase-cc-experiment run-phase-feature-exploration site predict blog lineups breakdown predict-round predict-deep predict-compare deploy push results rankings ssh-bitnami dataset-report dataset-report-raw dataset-report-processed dataset-report-features dataset-report-compile health-pi cleanup-stale preflight-pi process-safe train-safe update-safe all-safe
+.PHONY: help setup scrape scrape-fw update process process-base process-features merge-fw train train-logistic train-fast train-phase train-phase-fast train-phase-v12 train-phase-v2 train-phase-v3 train-phase-v4 train-phase-v5 predict-phase predict-phase-season clean test all report report-phase report-phase-v12 report-phase-v2 report-phase-v3 report-phase-v4 report-phase-v5 report-headline report-headline-all report-headline-v2-v3 report-headline-v2-v4 report-headline-v4-v5 retrain-phase retrain-phase-v4 retrain-phase-all-variants tune-phase run-phase-cc-experiment run-phase-feature-exploration site predict blog lineups breakdown predict-round predict-deep predict-compare deploy push results rankings ssh-bitnami dataset-report dataset-report-raw dataset-report-processed dataset-report-features dataset-report-compile health-pi cleanup-stale preflight-pi process-safe train-safe update-safe all-safe update-predict build-2027-website
 
 PYTHON ?= /workspace/.venv-1/bin/python
 ROUND ?= $(shell $(PYTHON) scripts/next_round_name.py)
+QUIET ?= 0
 LOG_DIR ?= reports/dataset_quality/logs
 DATASET_REPORT_RUN_ID := $(shell date +%Y%m%d-%H%M%S)
 DATASET_REPORT_LOG ?= $(LOG_DIR)/dataset_report_$(DATASET_REPORT_RUN_ID).log
@@ -68,6 +69,9 @@ help:
 	@echo "  make breakdown ROUND='Opening Round' MATCH='Sydney vs Carlton' - Detailed match breakdown"
 	@echo "  make results                 - Update all season results → deploy"
 	@echo "  make results RESULTS_ROUND='Opening Round' - Update one round → deploy"
+	@echo "  make update-predict ROUND='Round 8' - Refresh current season, backfill previous round, predict next round"
+	@echo "  make build-2027-website QUIET=1 - Generate all forward 2027 round predictions quietly and refresh the ladder"
+	@echo "  make build-2027-website-quiet - Convenience alias for the quiet 2027 build"
 	@echo "  make deploy         - Build + deploy to footyscience.com"
 
 setup:
@@ -212,6 +216,84 @@ predict:
 	python3 scripts/generate_phase_web_data.py --round "$(ROUND)"
 	@echo "Generating Phase NN season predictions..."
 	python3 scripts/generate_phase_web_data.py --season 2026
+
+# Refresh the current season only, then backfill the previous round and predict the next one.
+# Usage: make update-predict ROUND='Round 8'
+update-predict:
+	@PREDICT_ROUND="$(ROUND)"; \
+	if [ -z "$$PREDICT_ROUND" ]; then PREDICT_ROUND="$$( $(PYTHON) scripts/next_round_name.py )"; fi; \
+	CURRENT_YEAR="$$( $(PYTHON) -c 'from scripts.fixture_paths import resolve_fixture_year; print(resolve_fixture_year())' )"; \
+	PREV_ROUND="$$( $(PYTHON) -c 'import json, sys; from pathlib import Path; from scripts.fixture_paths import resolve_fixture_year; target_round = sys.argv[1]; season_path = Path("web/public") / f"season_{resolve_fixture_year()}.json"; rounds=[]; \
+if season_path.exists(): \
+    with open(season_path) as f: \
+        rounds = json.load(f).get("rounds", []); \
+for i, r in enumerate(rounds): \
+    if r.get("round_name") == target_round: \
+        print(rounds[i-1]["round_name"] if i > 0 else target_round); raise SystemExit; \
+if rounds: \
+    print(rounds[-1]["round_name"]); \
+else: \
+    print(target_round)' "$$PREDICT_ROUND" )"; \
+	echo "Refreshing current-season data for year: $$CURRENT_YEAR"; \
+	echo "Predicting round: $$PREDICT_ROUND"; \
+	echo "Backfilling previous round: $$PREV_ROUND"; \
+	$(PYTHON) scripts/run_scraper.py --scrape_matches --scrape_players --start_year "$$CURRENT_YEAR" --end_year "$$CURRENT_YEAR"; \
+	$(PYTHON) scripts/process_data.py; \
+	$(PYTHON) scripts/update_season_results.py --round "$$PREV_ROUND"; \
+	$(PYTHON) scripts/generate_web_data.py --round "$$PREDICT_ROUND"; \
+	$(PYTHON) scripts/generate_phase_web_data.py --round "$$PREDICT_ROUND"
+
+# Build all forward predictions for the active 2027 season and refresh the ladder.
+# This seeds the website with 2027 fixture projections without touching the historical 2026 data.
+# Usage:
+#   make build-2027-website QUIET=1
+#   make build-2027-website-quiet
+build-2027-website:
+	@if [ "$(QUIET)" = "1" ]; then export AFL_QUIET=1; else export AFL_QUIET=0; fi; \
+		NEXT_ROUND="$$( $(PYTHON) scripts/next_round_name.py )"; \
+		if [ -z "$$NEXT_ROUND" ]; then echo "Could not resolve next round from fixture"; exit 1; fi; \
+		if [ "$$AFL_QUIET" = "1" ]; then :; else echo "Generating the true upcoming 2027 round only for next_round.json, while seeding the full 2027 season file..."; fi; \
+		AFL_QUIET="$$AFL_QUIET" $(PYTHON) - <<'PY'
+import json
+import os
+from datetime import datetime
+from scripts.fixture_paths import resolve_fixture_path, resolve_fixture_year
+from scripts.generate_web_data import WebDataGenerator
+
+fixture = json.load(open(resolve_fixture_path(resolve_fixture_year())))
+round_dates = {}
+for game in fixture:
+    round_name = game.get('RoundName')
+    if not round_name:
+        continue
+    dt = datetime.fromisoformat(game['DateUtc'].replace('Z', '+00:00'))
+    if round_name not in round_dates or dt < round_dates[round_name]:
+        round_dates[round_name] = dt
+
+upcoming = sorted(round_dates.items(), key=lambda kv: kv[1])
+next_round_name = upcoming[0][0] if upcoming else None
+if next_round_name is None:
+    raise RuntimeError('Could not resolve next round from fixture data')
+
+generator = WebDataGenerator()
+generator.quiet = os.environ.get('AFL_QUIET', '0').lower() in {'1', 'true', 'yes', 'on'}
+seen = set()
+for game in fixture:
+    round_name = game.get('RoundName')
+    if not round_name or round_name in seen:
+        continue
+    seen.add(round_name)
+    if generator.quiet is False:
+        print(f'[2027] generating {round_name}')
+    generator.generate_next_round_data(round_name, write_next_round_file=(round_name == next_round_name))
+PY
+		if [ "$$AFL_QUIET" = "1" ]; then :; else echo "Refreshing next-round and season phase projections, then ladder..."; fi; \
+		AFL_QUIET="$$AFL_QUIET" $(PYTHON) scripts/generate_phase_web_data.py --round "$$NEXT_ROUND"; \
+		AFL_QUIET="$$AFL_QUIET" $(PYTHON) scripts/generate_phase_web_data.py --season 2027; \
+		AFL_QUIET="$$AFL_QUIET" $(PYTHON) scripts/generate_rankings.py
+
+build-2027-website-quiet: QUIET=1
+build-2027-website-quiet: build-2027-website
 
 results:
 ifdef RESULTS_ROUND

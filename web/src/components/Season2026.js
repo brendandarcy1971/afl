@@ -20,12 +20,15 @@ function Season2026() {
   const [expandedRids, setExpandedRids] = useState(new Set());
 
   useEffect(() => {
-    fetch('/season_2026.json')
+    fetch('/season_2027.json')
       .then(r => {
         if (!r.ok) throw new Error('not found');
         return r.json();
       })
       .then(data => {
+        if (data?.season !== 2027) {
+          throw new Error('stale season payload');
+        }
         setSeasonData(data);
         // Auto-expand the most recent round
         if (data.rounds.length > 0) {
@@ -51,7 +54,7 @@ function Season2026() {
   if (loading) {
     return (
       <div className="season-container">
-        <div className="loading" style={{ minHeight: '400px' }}>Loading 2026 season...</div>
+        <div className="loading" style={{ minHeight: '400px' }}>Loading 2027 season...</div>
       </div>
     );
   }
@@ -60,15 +63,15 @@ function Season2026() {
     return (
       <div className="season-container">
         <div className="season-empty">
-          <h2>Season 2026</h2>
-          <p>No season data yet. Run <code>make predict</code> after selections are announced.</p>
+          <h2>Season 2027</h2>
+          <p>No 2027 season data yet. The fresh 2027 season file has not been published.</p>
         </div>
       </div>
     );
   }
 
   const { season_summary: ss, rounds } = seasonData;
-  const totalRounds = 25; // full 2026 season (Opening Round + Rounds 1–24)
+  const totalRounds = 25; // full 2027 season (Opening Round + Rounds 1–24)
   const roundsReversed = [...rounds].reverse();
 
   const hcMatches = rounds.flatMap(r => r.matches).filter(m => m.result !== null && m.prediction?.confidence === 'high');
@@ -77,7 +80,7 @@ function Season2026() {
   return (
     <div className="season-container">
       <div className="season-header">
-        <h2>Season 2026</h2>
+        <h2>Season 2027</h2>
         <p className="season-subtitle">Predictions locked before each round · Results added after</p>
       </div>
 

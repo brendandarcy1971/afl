@@ -17,7 +17,10 @@ sys.path.append(str(Path(__file__).parent.parent))
 
 import pandas as pd
 from config import Settings
+from scripts.fixture_paths import resolve_fixture_year, resolve_public_data_path
 from scripts.generate_web_data import WebDataGenerator
+
+CURRENT_YEAR = resolve_fixture_year()
 
 
 def recalculate_season_summary(rounds: list) -> dict:
@@ -109,7 +112,7 @@ def freeze_next_round(season_path: Path) -> None:
     """
     web_dir = season_path.parent
     _freeze_logistic(season_path, web_dir / 'next_round.json')
-    _freeze_phase(web_dir / 'phase_season_2026.json', web_dir / 'phase_next_round.json')
+    _freeze_phase(web_dir / f'phase_season_{CURRENT_YEAR}.json', web_dir / 'phase_next_round.json')
 
 
 def _freeze_logistic(season_path: Path, next_round_path: Path) -> None:
@@ -138,7 +141,7 @@ def _freeze_logistic(season_path: Path, next_round_path: Path) -> None:
     season['rounds'].append({
         'rid': nr['rid'],
         'round_name': round_name,
-        'year': nr.get('year', 2026),
+        'year': nr.get('year', CURRENT_YEAR),
         'predicted_at': nr.get('predicted_at'),
         'matches': matches,
         'summary': {'total_matches': len(matches), 'correct': None, 'accuracy': None},
@@ -147,7 +150,7 @@ def _freeze_logistic(season_path: Path, next_round_path: Path) -> None:
     with open(tmp, 'w') as f:
         json.dump(season, f, indent=2)
     tmp.replace(season_path)
-    print(f"✅ Froze {round_name} logistic predictions into season_2026.json")
+    print(f"✅ Froze {round_name} logistic predictions into {season_path.name}")
 
 
 def _freeze_phase(phase_season_path: Path, phase_next_round_path: Path) -> None:
@@ -162,7 +165,7 @@ def _freeze_phase(phase_season_path: Path, phase_next_round_path: Path) -> None:
         with open(phase_season_path) as f:
             phase_season = json.load(f)
     else:
-        phase_season = {'season': 2026, 'rounds': []}
+        phase_season = {'season': CURRENT_YEAR, 'rounds': []}
 
     rounds = phase_season.setdefault('rounds', [])
     existing = next((r for r in rounds if r['round_name'] == round_name), None)
@@ -179,7 +182,7 @@ def _freeze_phase(phase_season_path: Path, phase_next_round_path: Path) -> None:
     new_entry = {
         'rid': nr['rid'],
         'round_name': round_name,
-        'year': nr.get('year', 2026),
+        'year': nr.get('year', CURRENT_YEAR),
         'generated_at': nr.get('generated_at'),
         'model': nr.get('model', 'phase_nn'),
         'matches': [{**m, 'result': None} for m in nr.get('matches', [])],
@@ -193,7 +196,7 @@ def _freeze_phase(phase_season_path: Path, phase_next_round_path: Path) -> None:
     with open(tmp, 'w') as f:
         json.dump(phase_season, f, indent=2)
     tmp.replace(phase_season_path)
-    print(f"✅ Froze {round_name} Phase NN predictions into phase_season_2026.json")
+    print(f"✅ Froze {round_name} Phase NN predictions into {phase_season_path.name}")
 
 
 def fill_phase_round(round_entry: dict, mdf_by_mid: dict, generator) -> tuple[int, int]:
@@ -246,7 +249,7 @@ def fill_phase_round(round_entry: dict, mdf_by_mid: dict, generator) -> tuple[in
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Fill results into season_2026.json for completed rounds')
+    parser = argparse.ArgumentParser(description='Fill results into the active season JSON for completed rounds')
     parser.add_argument('--round', help='Round name e.g. "Opening Round" or "Round 1"')
     parser.add_argument('--all', action='store_true', help='Update all rounds that have results available')
     args = parser.parse_args()
@@ -256,11 +259,11 @@ def main():
 
     settings = Settings()
     web_dir = Path(__file__).parent.parent / 'web' / 'public'
-    season_path = web_dir / 'season_2026.json'
-    phase_season_path = web_dir / 'phase_season_2026.json'
+    season_path = web_dir / f'season_{CURRENT_YEAR}.json'
+    phase_season_path = web_dir / f'phase_season_{CURRENT_YEAR}.json'
 
     if not season_path.exists():
-        print("❌ season_2026.json not found. Run `make predict` first.")
+        print(f"❌ {season_path.name} not found. Run `make predict` first.")
         sys.exit(1)
 
     # Freeze current next_round.json predictions before anything else, so they
@@ -276,8 +279,8 @@ def main():
         sys.exit(1)
 
     mdf = pd.read_parquet(mdf_path)
-    mdf_2026 = mdf[mdf['year'] == 2026]
-    mdf_by_mid = {int(row['mid']): row for _, row in mdf_2026.iterrows()}
+    mdf_active = mdf[mdf['year'] == CURRENT_YEAR]
+    mdf_by_mid = {int(row['mid']): row for _, row in mdf_active.iterrows()}
 
     generator = WebDataGenerator()
 
@@ -286,7 +289,7 @@ def main():
     else:
         round_entry = next((r for r in season['rounds'] if r['round_name'] == args.round), None)
         if round_entry is None:
-            print(f"❌ Round '{args.round}' not found in season_2026.json.")
+            print(f"❌ Round '{args.round}' not found in {season_path.name}.")
             print(f"   Run `make predict ROUND='{args.round}'` first.")
             sys.exit(1)
         rounds_to_process = [round_entry]
@@ -312,7 +315,7 @@ def main():
     with open(season_path, 'w') as f:
         json.dump(season, f, indent=2)
 
-    print(f"\n✅ season_2026.json updated ({total_filled} results filled, {total_skipped} skipped)")
+    print(f"\n✅ {season_path.name} updated ({total_filled} results filled, {total_skipped} skipped)")
 
     # Fill phase results for rounds that have phase predictions
     if not phase_season_path.exists():
@@ -338,7 +341,7 @@ def main():
             with open(tmp, 'w') as f:
                 json.dump(phase_season, f, indent=2)
             tmp.replace(phase_season_path)
-            print(f"✅ phase_season_2026.json updated ({phase_filled} results filled)")
+            print(f"✅ {phase_season_path.name} updated ({phase_filled} results filled)")
 
 
 if __name__ == '__main__':

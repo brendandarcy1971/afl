@@ -47,7 +47,7 @@ function PhaseNextRound() {
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
           {matches.map(match => (
-            <PhaseMatchCard key={match.mid} match={match} />
+            <PhaseMatchCard key={match.mid} match={match} showPlayerImpacts />
           ))}
         </div>
       </div>

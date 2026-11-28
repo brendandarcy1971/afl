@@ -116,17 +116,20 @@
   display: inline-block;
   width: 24px;
   height: 24px;
-  line-height: 24px;
+  line-height: 22px;
   text-align: center;
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 700;
   border-radius: 50%;
   color: var(--color-text-secondary);
+  background: #f3f4f6;
+  border: 1px solid #d1d5db;
 }
 
 .pos-finals {
-  background: var(--color-primary);
-  color: white;
+  background: #dbeafe;
+  color: #1d4ed8;
+  border-color: #93c5fd;
 }
 
 /* Team name */

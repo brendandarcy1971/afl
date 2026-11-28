@@ -1,167 +1,167 @@
 {
-  "rid": 3033,
-  "round_name": "Round 14",
-  "year": 2026,
-  "generated_at": "2026-07-10T12:53:30.210891+00:00",
+  "rid": 4000,
+  "round_name": "Round 1",
+  "year": 2027,
+  "generated_at": "2026-11-08T10:07:04.503623+00:00",
   "model": "phase_nn",
   "matches": [
     {
-      "mid": 6151,
-      "home_team": "Western Bulldogs",
-      "away_team": "Adelaide",
-      "venue": "Marvel Stadium",
+      "mid": 7000,
+      "home_team": "Sydney",
+      "away_team": "Geelong",
+      "venue": "SCG",
       "prediction": {
-        "home_win_prob": 0.457,
-        "away_win_prob": 0.543,
-        "predicted_winner": "Adelaide",
+        "home_win_prob": 0.425,
+        "away_win_prob": 0.575,
+        "predicted_winner": "Geelong",
         "confidence": "low",
-        "margin_pts": 0.2,
-        "sigma_pts": 35.7,
+        "margin_pts": -1.6,
+        "sigma_pts": 32.5,
         "phase_scores": [
           {
-            "phase": "accumulation",
-            "label": "Accumulation",
-            "score": 0.5255,
+            "phase": "contest",
+            "label": "Contest",
+            "score": 0.3295,
             "home_advantage": true
           },
           {
             "phase": "territory",
             "label": "Territory",
-            "score": 0.3309,
+            "score": 0.4883,
             "home_advantage": true
           },
           {
             "phase": "chance",
             "label": "Chance Creation",
-            "score": 0.7823,
+            "score": 0.4732,
             "home_advantage": true
           },
           {
-            "phase": "conversion",
-            "label": "Conversion",
-            "score": -0.3544,
-            "home_advantage": false
+            "phase": "finish",
+            "label": "Finishing",
+            "score": 0.1149,
+            "home_advantage": true
           },
           {
-            "phase": "momentum",
-            "label": "Momentum",
-            "score": -1.3042,
+            "phase": "context",
+            "label": "Context / Form",
+            "score": 0.0,
             "home_advantage": false
           }
         ],
         "players": {
           "home": [
             {
-              "name": "Marcus Bontempelli",
+              "name": "Harry Kyle",
               "phase_impact": {
-                "accumulation": 0.2375,
-                "territory": 0.012,
-                "chance": 0.0271,
-                "conversion": 0.0161,
-                "momentum": 0.0
+                "contest": 0.0006,
+                "territory": 0.0002,
+                "chance": 0.0003,
+                "finish": 0.0023,
+                "context": 0.0
               },
-              "total_impact": 0.2927
+              "total_impact": 0.0034
             },
             {
-              "name": "Ed Richards",
+              "name": "Billy Cootee",
               "phase_impact": {
-                "accumulation": 0.2175,
-                "territory": 0.0114,
-                "chance": 0.0254,
-                "conversion": 0.0142,
-                "momentum": 0.0
+                "contest": 0.0005,
+                "territory": 0.0002,
+                "chance": 0.0003,
+                "finish": 0.0023,
+                "context": 0.0
               },
-              "total_impact": 0.2686
+              "total_impact": 0.0033
             },
             {
-              "name": "Matthew Kennedy",
+              "name": "Errol Gulden",
               "phase_impact": {
-                "accumulation": 0.2032,
-                "territory": 0.0084,
-                "chance": 0.0195,
-                "conversion": 0.0139,
-                "momentum": 0.0
+                "contest": 0.001,
+                "territory": 0.0002,
+                "chance": 0.0001,
+                "finish": 0.0011,
+                "context": 0.0
               },
-              "total_impact": 0.245
+              "total_impact": 0.0025
             },
             {
-              "name": "Bailey Dale",
+              "name": "Justin Mcinerney",
               "phase_impact": {
-                "accumulation": 0.1556,
-                "territory": 0.0137,
-                "chance": 0.0157,
-                "conversion": 0.0129,
-                "momentum": 0.0
+                "contest": 0.0008,
+                "territory": 0.0002,
+                "chance": 0.0001,
+                "finish": 0.0011,
+                "context": 0.0
               },
-              "total_impact": 0.1978
+              "total_impact": 0.0023
             },
             {
-              "name": "Joel Freijah",
+              "name": "Tom Papley",
               "phase_impact": {
-                "accumulation": 0.1449,
-                "territory": 0.006,
-                "chance": 0.0214,
-                "conversion": 0.0109,
-                "momentum": 0.0
+                "contest": 0.0007,
+                "territory": 0.0002,
+                "chance": 0.0001,
+                "finish": 0.0011,
+                "context": 0.0
               },
-              "total_impact": 0.1833
+              "total_impact": 0.0022
             }
           ],
           "away": [
             {
-              "name": "Jordan Dawson",
+              "name": "Mitchell Edwards",
               "phase_impact": {
-                "accumulation": -0.1805,
-                "territory": -0.0095,
-                "chance": -0.0201,
-                "conversion": -0.0131,
-                "momentum": 0.0
+                "contest": -0.0007,
+                "territory": -0.0002,
+                "chance": -0.0002,
+                "finish": -0.002,
+                "context": 0.0
               },
-              "total_impact": 0.2231
+              "total_impact": 0.003
             },
             {
-              "name": "Izak Rankine",
+              "name": "Jay Polkinghorne",
               "phase_impact": {
-                "accumulation": -0.1626,
-                "territory": -0.0073,
-                "chance": -0.0217,
-                "conversion": -0.0103,
-                "momentum": 0.0
+                "contest": -0.0003,
+                "territory": -0.0002,
+                "chance": -0.0002,
+                "finish": -0.002,
+                "context": 0.0
               },
-              "total_impact": 0.2019
+              "total_impact": 0.0027
             },
             {
-              "name": "Josh Worrell",
+              "name": "Max Holmes",
               "phase_impact": {
-                "accumulation": -0.1576,
-                "territory": -0.0142,
-                "chance": -0.0115,
-                "conversion": -0.0115,
-                "momentum": 0.0
+                "contest": -0.0012,
+                "territory": -0.0003,
+                "chance": -0.0001,
+                "finish": -0.001,
+                "context": 0.0
               },
-              "total_impact": 0.1948
+              "total_impact": 0.0025
             },
             {
-              "name": "James Peatling",
+              "name": "Thomas Stewart",
               "phase_impact": {
-                "accumulation": -0.1598,
-                "territory": -0.007,
-                "chance": -0.0173,
-                "conversion": -0.0098,
-                "momentum": 0.0
+                "contest": -0.0008,
+                "territory": -0.0002,
+                "chance": -0.0001,
+                "finish": -0.001,
+                "context": 0.0
               },
-              "total_impact": 0.194
+              "total_impact": 0.0021
             },
             {
-              "name": "Rory Laird",
+              "name": "Gryan Miers",
               "phase_impact": {
-                "accumulation": -0.1573,
-                "territory": -0.0089,
-                "chance": -0.0145,
-                "conversion": -0.0124,
-                "momentum": 0.0
+                "contest": -0.0008,
+                "territory": -0.0002,
+                "chance": -0.0001,
+                "finish": -0.001,
+                "context": 0.0
               },
-              "total_impact": 0.1932
+              "total_impact": 0.0021
             }
           ]
         }
@@ -169,162 +169,1140 @@
       "result": null
     },
     {
-      "mid": 6152,
-      "home_team": "Geelong",
-      "away_team": "Gold Coast",
-      "venue": "GMHBA Stadium",
+      "mid": 7001,
+      "home_team": "Fremantle",
+      "away_team": "Western Bulldogs",
+      "venue": "Optus Stadium",
       "prediction": {
-        "home_win_prob": 0.703,
-        "away_win_prob": 0.297,
-        "predicted_winner": "Geelong",
+        "home_win_prob": 0.227,
+        "away_win_prob": 0.773,
+        "predicted_winner": "Western Bulldogs",
         "confidence": "high",
-        "margin_pts": 17.0,
-        "sigma_pts": 32.5,
+        "margin_pts": -22.1,
+        "sigma_pts": 43.9,
         "phase_scores": [
           {
-            "phase": "accumulation",
-            "label": "Accumulation",
-            "score": 0.1209,
-            "home_advantage": true
+            "phase": "contest",
+            "label": "Contest",
+            "score": -1.2991,
+            "home_advantage": false
           },
           {
             "phase": "territory",
             "label": "Territory",
-            "score": 0.3623,
-            "home_advantage": true
+            "score": -4.4763,
+            "home_advantage": false
           },
           {
             "phase": "chance",
             "label": "Chance Creation",
-            "score": 0.6921,
+            "score": 0.4769,
             "home_advantage": true
           },
           {
-            "phase": "conversion",
-            "label": "Conversion",
-            "score": 1.1436,
+            "phase": "finish",
+            "label": "Finishing",
+            "score": 2.2698,
             "home_advantage": true
           },
           {
-            "phase": "momentum",
-            "label": "Momentum",
-            "score": -0.8134,
+            "phase": "context",
+            "label": "Context / Form",
+            "score": 0.0,
             "home_advantage": false
           }
         ],
         "players": {
           "home": [
             {
-              "name": "Bailey Smith",
+              "name": "Hayden Young",
               "phase_impact": {
-                "accumulation": 0.1266,
+                "contest": 0.9881,
+                "territory": 1.5096,
+                "chance": 0.0,
+                "finish": 0.0146,
+                "context": 0.0
+              },
+              "total_impact": 2.5123
+            },
+            {
+              "name": "Corey Wagner",
+              "phase_impact": {
+                "contest": 0.884,
+                "territory": 1.1365,
+                "chance": 0.0,
+                "finish": 0.0146,
+                "context": 0.0
+              },
+              "total_impact": 2.0352
+            },
+            {
+              "name": "Oscar Mcdonald",
+              "phase_impact": {
+                "contest": 0.5095,
+                "territory": 0.6879,
+                "chance": 0.0,
+                "finish": 0.0146,
+                "context": 0.0
+              },
+              "total_impact": 1.212
+            },
+            {
+              "name": "Mason Cox",
+              "phase_impact": {
+                "contest": 0.6181,
+                "territory": 0.1636,
+                "chance": 0.0,
+                "finish": 0.0146,
+                "context": 0.0
+              },
+              "total_impact": 0.7964
+            },
+            {
+              "name": "Andrew Brayshaw",
+              "phase_impact": {
+                "contest": 0.2809,
+                "territory": 0.0,
+                "chance": 0.0,
+                "finish": 0.0146,
+                "context": 0.0
+              },
+              "total_impact": 0.2955
+            }
+          ],
+          "away": [
+            {
+              "name": "Bailey Dale",
+              "phase_impact": {
+                "contest": -0.55,
+                "territory": -0.5043,
+                "chance": 0.0,
+                "finish": -0.0125,
+                "context": 0.0
+              },
+              "total_impact": 1.0668
+            },
+            {
+              "name": "Bailey Williams",
+              "phase_impact": {
+                "contest": -0.4401,
+                "territory": -0.4603,
+                "chance": 0.0,
+                "finish": -0.0125,
+                "context": 0.0
+              },
+              "total_impact": 0.9129
+            },
+            {
+              "name": "Connor Budarick",
+              "phase_impact": {
+                "contest": -0.4231,
+                "territory": -0.2766,
+                "chance": 0.0,
+                "finish": -0.0125,
+                "context": 0.0
+              },
+              "total_impact": 0.7122
+            },
+            {
+              "name": "Tim English",
+              "phase_impact": {
+                "contest": -0.3231,
+                "territory": -0.3509,
+                "chance": 0.0,
+                "finish": -0.0125,
+                "context": 0.0
+              },
+              "total_impact": 0.6864
+            },
+            {
+              "name": "Cody Weightman",
+              "phase_impact": {
+                "contest": -0.3407,
+                "territory": -0.2604,
+                "chance": 0.0,
+                "finish": -0.0125,
+                "context": 0.0
+              },
+              "total_impact": 0.6135
+            }
+          ]
+        }
+      },
+      "result": null
+    },
+    {
+      "mid": 7002,
+      "home_team": "Hawthorn",
+      "away_team": "Brisbane Lions",
+      "venue": "MCG",
+      "prediction": {
+        "home_win_prob": 0.03,
+        "away_win_prob": 0.97,
+        "predicted_winner": "Brisbane Lions",
+        "confidence": "high",
+        "margin_pts": -56.0,
+        "sigma_pts": 51.5,
+        "phase_scores": [
+          {
+            "phase": "contest",
+            "label": "Contest",
+            "score": -0.9568,
+            "home_advantage": false
+          },
+          {
+            "phase": "territory",
+            "label": "Territory",
+            "score": -0.351,
+            "home_advantage": false
+          },
+          {
+            "phase": "chance",
+            "label": "Chance Creation",
+            "score": 5.3196,
+            "home_advantage": true
+          },
+          {
+            "phase": "finish",
+            "label": "Finishing",
+            "score": -2.7024,
+            "home_advantage": false
+          },
+          {
+            "phase": "context",
+            "label": "Context / Form",
+            "score": 0.0,
+            "home_advantage": false
+          }
+        ],
+        "players": {
+          "home": [
+            {
+              "name": "Karl Amon",
+              "phase_impact": {
+                "contest": 0.9274,
+                "territory": 0.5327,
+                "chance": 0.1897,
+                "finish": 0.0023,
+                "context": 0.0
+              },
+              "total_impact": 1.6521
+            },
+            {
+              "name": "Massimo D'ambrosio",
+              "phase_impact": {
+                "contest": 0.9164,
+                "territory": 0.3183,
+                "chance": 0.1897,
+                "finish": 0.0023,
+                "context": 0.0
+              },
+              "total_impact": 1.4266
+            },
+            {
+              "name": "Will Day",
+              "phase_impact": {
+                "contest": 0.8936,
+                "territory": 0.2976,
+                "chance": 0.1897,
+                "finish": 0.0023,
+                "context": 0.0
+              },
+              "total_impact": 1.3831
+            },
+            {
+              "name": "Harry Morrison",
+              "phase_impact": {
+                "contest": 0.8819,
+                "territory": 0.2806,
+                "chance": 0.1897,
+                "finish": 0.0023,
+                "context": 0.0
+              },
+              "total_impact": 1.3544
+            },
+            {
+              "name": "Cameron Mackenzie",
+              "phase_impact": {
+                "contest": 0.9118,
+                "territory": 0.2297,
+                "chance": 0.1897,
+                "finish": 0.0023,
+                "context": 0.0
+              },
+              "total_impact": 1.3335
+            }
+          ],
+          "away": [
+            {
+              "name": "Dayne Zorko",
+              "phase_impact": {
+                "contest": -1.7319,
+                "territory": -0.9305,
+                "chance": -0.2213,
+                "finish": -0.0026,
+                "context": 0.0
+              },
+              "total_impact": 2.8864
+            },
+            {
+              "name": "Hugh Mccluggage",
+              "phase_impact": {
+                "contest": -1.6668,
+                "territory": -0.3783,
+                "chance": -0.2213,
+                "finish": -0.0026,
+                "context": 0.0
+              },
+              "total_impact": 2.269
+            },
+            {
+              "name": "Cameron Rayner",
+              "phase_impact": {
+                "contest": -1.1392,
+                "territory": -0.2752,
+                "chance": -0.2213,
+                "finish": -0.0026,
+                "context": 0.0
+              },
+              "total_impact": 1.6384
+            },
+            {
+              "name": "Eric Hipwood",
+              "phase_impact": {
+                "contest": -0.9941,
+                "territory": -0.3154,
+                "chance": -0.2213,
+                "finish": -0.0026,
+                "context": 0.0
+              },
+              "total_impact": 1.5334
+            },
+            {
+              "name": "Oscar Allen",
+              "phase_impact": {
+                "contest": -0.6623,
+                "territory": -0.393,
+                "chance": -0.2213,
+                "finish": -0.0026,
+                "context": 0.0
+              },
+              "total_impact": 1.2792
+            }
+          ]
+        }
+      },
+      "result": null
+    },
+    {
+      "mid": 7003,
+      "home_team": "Richmond",
+      "away_team": "Carlton",
+      "venue": "MCG",
+      "prediction": {
+        "home_win_prob": 0.05,
+        "away_win_prob": 0.95,
+        "predicted_winner": "Carlton",
+        "confidence": "high",
+        "margin_pts": -52.0,
+        "sigma_pts": 55.2,
+        "phase_scores": [
+          {
+            "phase": "contest",
+            "label": "Contest",
+            "score": -0.6818,
+            "home_advantage": false
+          },
+          {
+            "phase": "territory",
+            "label": "Territory",
+            "score": -4.0477,
+            "home_advantage": false
+          },
+          {
+            "phase": "chance",
+            "label": "Chance Creation",
+            "score": 0.4769,
+            "home_advantage": true
+          },
+          {
+            "phase": "finish",
+            "label": "Finishing",
+            "score": 1.1803,
+            "home_advantage": true
+          },
+          {
+            "phase": "context",
+            "label": "Context / Form",
+            "score": 0.0,
+            "home_advantage": false
+          }
+        ],
+        "players": {
+          "home": [
+            {
+              "name": "Sam Banks",
+              "phase_impact": {
+                "contest": 0.4027,
+                "territory": 0.4851,
+                "chance": 0.0,
+                "finish": 0.0252,
+                "context": 0.0
+              },
+              "total_impact": 0.9131
+            },
+            {
+              "name": "Jack Ross",
+              "phase_impact": {
+                "contest": 0.5506,
+                "territory": 0.2488,
+                "chance": 0.0,
+                "finish": 0.0252,
+                "context": 0.0
+              },
+              "total_impact": 0.8247
+            },
+            {
+              "name": "Tom Brown",
+              "phase_impact": {
+                "contest": 0.4083,
+                "territory": 0.3306,
+                "chance": 0.0,
+                "finish": 0.0252,
+                "context": 0.0
+              },
+              "total_impact": 0.7642
+            },
+            {
+              "name": "Hugo Ralphsmith",
+              "phase_impact": {
+                "contest": 0.3247,
+                "territory": 0.3477,
+                "chance": 0.0,
+                "finish": 0.0252,
+                "context": 0.0
+              },
+              "total_impact": 0.6975
+            },
+            {
+              "name": "Luke Trainor",
+              "phase_impact": {
+                "contest": 0.344,
+                "territory": 0.2761,
+                "chance": 0.0,
+                "finish": 0.0252,
+                "context": 0.0
+              },
+              "total_impact": 0.6453
+            }
+          ],
+          "away": [
+            {
+              "name": "Oliver Hollands",
+              "phase_impact": {
+                "contest": -0.4078,
+                "territory": -0.4408,
+                "chance": 0.0,
+                "finish": -0.0207,
+                "context": 0.0
+              },
+              "total_impact": 0.8694
+            },
+            {
+              "name": "Jagga Smith",
+              "phase_impact": {
+                "contest": -0.5331,
+                "territory": -0.2521,
+                "chance": 0.0,
+                "finish": -0.0414,
+                "context": 0.0
+              },
+              "total_impact": 0.8267
+            },
+            {
+              "name": "George Hewett",
+              "phase_impact": {
+                "contest": -0.5533,
+                "territory": -0.1974,
+                "chance": 0.0,
+                "finish": -0.0207,
+                "context": 0.0
+              },
+              "total_impact": 0.7715
+            },
+            {
+              "name": "Blake Acres",
+              "phase_impact": {
+                "contest": -0.3857,
+                "territory": -0.3526,
+                "chance": 0.0,
+                "finish": -0.0207,
+                "context": 0.0
+              },
+              "total_impact": 0.759
+            },
+            {
+              "name": "Cooper Lord",
+              "phase_impact": {
+                "contest": -0.377,
+                "territory": -0.3499,
+                "chance": 0.0,
+                "finish": -0.0207,
+                "context": 0.0
+              },
+              "total_impact": 0.7476
+            }
+          ]
+        }
+      },
+      "result": null
+    },
+    {
+      "mid": 7004,
+      "home_team": "Adelaide",
+      "away_team": "Greater Western Sydney",
+      "venue": "Adelaide Oval",
+      "prediction": {
+        "home_win_prob": 0.227,
+        "away_win_prob": 0.773,
+        "predicted_winner": "Greater Western Sydney",
+        "confidence": "high",
+        "margin_pts": -27.2,
+        "sigma_pts": 49.9,
+        "phase_scores": [
+          {
+            "phase": "contest",
+            "label": "Contest",
+            "score": -1.4697,
+            "home_advantage": false
+          },
+          {
+            "phase": "territory",
+            "label": "Territory",
+            "score": -4.9412,
+            "home_advantage": false
+          },
+          {
+            "phase": "chance",
+            "label": "Chance Creation",
+            "score": 0.4769,
+            "home_advantage": true
+          },
+          {
+            "phase": "finish",
+            "label": "Finishing",
+            "score": 2.0776,
+            "home_advantage": true
+          },
+          {
+            "phase": "context",
+            "label": "Context / Form",
+            "score": 0.0,
+            "home_advantage": false
+          }
+        ],
+        "players": {
+          "home": [
+            {
+              "name": "Hugo H-kahan",
+              "phase_impact": {
+                "contest": 0.3119,
+                "territory": 0.5468,
+                "chance": 0.0,
+                "finish": 0.0013,
+                "context": 0.0
+              },
+              "total_impact": 0.86
+            },
+            {
+              "name": "Wayne Milera",
+              "phase_impact": {
+                "contest": 0.3563,
+                "territory": 0.5016,
+                "chance": 0.0,
+                "finish": 0.0013,
+                "context": 0.0
+              },
+              "total_impact": 0.8592
+            },
+            {
+              "name": "Rory Laird",
+              "phase_impact": {
+                "contest": 0.4071,
+                "territory": 0.3596,
+                "chance": 0.0,
+                "finish": 0.0013,
+                "context": 0.0
+              },
+              "total_impact": 0.768
+            },
+            {
+              "name": "Mark Keane",
+              "phase_impact": {
+                "contest": 0.3319,
+                "territory": 0.4274,
+                "chance": 0.0,
+                "finish": 0.0013,
+                "context": 0.0
+              },
+              "total_impact": 0.7605
+            },
+            {
+              "name": "Taylor Walker",
+              "phase_impact": {
+                "contest": 0.2896,
+                "territory": 0.4592,
+                "chance": 0.0,
+                "finish": 0.0013,
+                "context": 0.0
+              },
+              "total_impact": 0.7501
+            }
+          ],
+          "away": [
+            {
+              "name": "Lachie Whitfield",
+              "phase_impact": {
+                "contest": -0.6517,
+                "territory": -0.4597,
+                "chance": 0.0,
+                "finish": -0.0014,
+                "context": 0.0
+              },
+              "total_impact": 1.1128
+            },
+            {
+              "name": "Toby Greene",
+              "phase_impact": {
+                "contest": -0.3684,
+                "territory": -0.6146,
+                "chance": 0.0,
+                "finish": -0.0014,
+                "context": 0.0
+              },
+              "total_impact": 0.9843
+            },
+            {
+              "name": "Stephen Coniglio",
+              "phase_impact": {
+                "contest": -0.3768,
+                "territory": -0.3439,
+                "chance": 0.0,
+                "finish": -0.0014,
+                "context": 0.0
+              },
+              "total_impact": 0.722
+            },
+            {
+              "name": "Ryan Angwin",
+              "phase_impact": {
+                "contest": -0.3006,
+                "territory": -0.3683,
+                "chance": 0.0,
+                "finish": -0.0014,
+                "context": 0.0
+              },
+              "total_impact": 0.6703
+            },
+            {
+              "name": "Harry Rowston",
+              "phase_impact": {
+                "contest": -0.2724,
+                "territory": -0.3895,
+                "chance": 0.0,
+                "finish": -0.0014,
+                "context": 0.0
+              },
+              "total_impact": 0.6633
+            }
+          ]
+        }
+      },
+      "result": null
+    },
+    {
+      "mid": 7005,
+      "home_team": "St Kilda",
+      "away_team": "Collingwood",
+      "venue": "MCG",
+      "prediction": {
+        "home_win_prob": 0.425,
+        "away_win_prob": 0.575,
+        "predicted_winner": "Collingwood",
+        "confidence": "low",
+        "margin_pts": -0.6,
+        "sigma_pts": 32.5,
+        "phase_scores": [
+          {
+            "phase": "contest",
+            "label": "Contest",
+            "score": 0.3295,
+            "home_advantage": true
+          },
+          {
+            "phase": "territory",
+            "label": "Territory",
+            "score": 0.4883,
+            "home_advantage": true
+          },
+          {
+            "phase": "chance",
+            "label": "Chance Creation",
+            "score": 0.4732,
+            "home_advantage": true
+          },
+          {
+            "phase": "finish",
+            "label": "Finishing",
+            "score": 0.1473,
+            "home_advantage": true
+          },
+          {
+            "phase": "context",
+            "label": "Context / Form",
+            "score": 0.0,
+            "home_advantage": false
+          }
+        ],
+        "players": {
+          "home": [
+            {
+              "name": "Jack Macrae",
+              "phase_impact": {
+                "contest": 0.0013,
+                "territory": 0.0002,
+                "chance": 0.0002,
+                "finish": 0.0005,
+                "context": 0.0
+              },
+              "total_impact": 0.0022
+            },
+            {
+              "name": "Mattaes Phillipou",
+              "phase_impact": {
+                "contest": 0.0008,
+                "territory": 0.0002,
+                "chance": 0.0002,
+                "finish": 0.0005,
+                "context": 0.0
+              },
+              "total_impact": 0.0017
+            },
+            {
+              "name": "Ryan Byrnes",
+              "phase_impact": {
+                "contest": 0.0008,
+                "territory": 0.0002,
+                "chance": 0.0002,
+                "finish": 0.0005,
+                "context": 0.0
+              },
+              "total_impact": 0.0016
+            },
+            {
+              "name": "Mitch Owens",
+              "phase_impact": {
+                "contest": 0.0007,
+                "territory": 0.0002,
+                "chance": 0.0002,
+                "finish": 0.0005,
+                "context": 0.0
+              },
+              "total_impact": 0.0016
+            },
+            {
+              "name": "Hugh Boxshall",
+              "phase_impact": {
+                "contest": 0.0007,
+                "territory": 0.0002,
+                "chance": 0.0002,
+                "finish": 0.0005,
+                "context": 0.0
+              },
+              "total_impact": 0.0016
+            }
+          ],
+          "away": [
+            {
+              "name": "Steele Sidebottom",
+              "phase_impact": {
+                "contest": -0.001,
+                "territory": -0.0003,
+                "chance": -0.0002,
+                "finish": -0.0005,
+                "context": 0.0
+              },
+              "total_impact": 0.0019
+            },
+            {
+              "name": "Edward Allan",
+              "phase_impact": {
+                "contest": -0.0009,
+                "territory": -0.0002,
+                "chance": -0.0002,
+                "finish": -0.0005,
+                "context": 0.0
+              },
+              "total_impact": 0.0018
+            },
+            {
+              "name": "Roan Steele",
+              "phase_impact": {
+                "contest": -0.0008,
+                "territory": -0.0002,
+                "chance": -0.0002,
+                "finish": -0.0005,
+                "context": 0.0
+              },
+              "total_impact": 0.0017
+            },
+            {
+              "name": "Jeremy Howe",
+              "phase_impact": {
+                "contest": -0.0008,
+                "territory": -0.0002,
+                "chance": -0.0002,
+                "finish": -0.0005,
+                "context": 0.0
+              },
+              "total_impact": 0.0017
+            },
+            {
+              "name": "Lachie Schultz",
+              "phase_impact": {
+                "contest": -0.0007,
+                "territory": -0.0002,
+                "chance": -0.0002,
+                "finish": -0.0005,
+                "context": 0.0
+              },
+              "total_impact": 0.0016
+            }
+          ]
+        }
+      },
+      "result": null
+    },
+    {
+      "mid": 7006,
+      "home_team": "North Melbourne",
+      "away_team": "Port Adelaide",
+      "venue": "Marvel Stadium",
+      "prediction": {
+        "home_win_prob": 0.634,
+        "away_win_prob": 0.366,
+        "predicted_winner": "North Melbourne",
+        "confidence": "medium",
+        "margin_pts": 14.5,
+        "sigma_pts": 31.2,
+        "phase_scores": [
+          {
+            "phase": "contest",
+            "label": "Contest",
+            "score": -1.4341,
+            "home_advantage": false
+          },
+          {
+            "phase": "territory",
+            "label": "Territory",
+            "score": 0.2142,
+            "home_advantage": true
+          },
+          {
+            "phase": "chance",
+            "label": "Chance Creation",
+            "score": 0.4769,
+            "home_advantage": true
+          },
+          {
+            "phase": "finish",
+            "label": "Finishing",
+            "score": 0.057,
+            "home_advantage": true
+          },
+          {
+            "phase": "context",
+            "label": "Context / Form",
+            "score": 0.0,
+            "home_advantage": false
+          }
+        ],
+        "players": {
+          "home": [
+            {
+              "name": "Luke Mcdonald",
+              "phase_impact": {
+                "contest": 0.232,
+                "territory": 0.0178,
+                "chance": 0.0,
+                "finish": 0.0005,
+                "context": 0.0
+              },
+              "total_impact": 0.2503
+            },
+            {
+              "name": "George Wardlaw",
+              "phase_impact": {
+                "contest": 0.2276,
+                "territory": 0.0126,
+                "chance": 0.0,
+                "finish": 0.0005,
+                "context": 0.0
+              },
+              "total_impact": 0.2407
+            },
+            {
+              "name": "Riley Hardeman",
+              "phase_impact": {
+                "contest": 0.2107,
                 "territory": 0.0166,
-                "chance": 0.0392,
-                "conversion": 0.0084,
-                "momentum": 0.0
+                "chance": 0.0,
+                "finish": 0.0005,
+                "context": 0.0
               },
-              "total_impact": 0.1908
+              "total_impact": 0.2277
             },
             {
-              "name": "Max Holmes",
+              "name": "Josh Goater",
               "phase_impact": {
-                "accumulation": 0.1104,
-                "territory": 0.0164,
-                "chance": 0.0379,
-                "conversion": 0.0077,
-                "momentum": 0.0
+                "contest": 0.1938,
+                "territory": 0.0099,
+                "chance": 0.0,
+                "finish": 0.0005,
+                "context": 0.0
               },
-              "total_impact": 0.1724
+              "total_impact": 0.2042
             },
             {
-              "name": "Gryan Miers",
+              "name": "Tristan Xerri",
               "phase_impact": {
-                "accumulation": 0.073,
-                "territory": 0.0101,
-                "chance": 0.0379,
-                "conversion": 0.0067,
-                "momentum": 0.0
+                "contest": 0.1246,
+                "territory": 0.0046,
+                "chance": 0.0,
+                "finish": 0.0005,
+                "context": 0.0
               },
-              "total_impact": 0.1277
+              "total_impact": 0.1297
+            }
+          ],
+          "away": [
+            {
+              "name": "Miles Bergman",
+              "phase_impact": {
+                "contest": -0.2246,
+                "territory": -0.0163,
+                "chance": 0.0,
+                "finish": -0.0005,
+                "context": 0.0
+              },
+              "total_impact": 0.2414
             },
             {
-              "name": "Tom Atkins",
+              "name": "Will Brodie",
               "phase_impact": {
-                "accumulation": 0.0804,
-                "territory": 0.0093,
-                "chance": 0.0292,
-                "conversion": 0.0061,
-                "momentum": 0.0
+                "contest": -0.2141,
+                "territory": -0.0121,
+                "chance": 0.0,
+                "finish": -0.0005,
+                "context": 0.0
               },
-              "total_impact": 0.125
+              "total_impact": 0.2267
             },
             {
-              "name": "Shaun Mannagh",
+              "name": "Joe Richards",
               "phase_impact": {
-                "accumulation": 0.0666,
-                "territory": 0.0124,
-                "chance": 0.035,
-                "conversion": 0.0051,
-                "momentum": 0.0
+                "contest": -0.2176,
+                "territory": -0.0063,
+                "chance": 0.0,
+                "finish": -0.0005,
+                "context": 0.0
               },
-              "total_impact": 0.1191
+              "total_impact": 0.2244
+            },
+            {
+              "name": "Jacob Wehr",
+              "phase_impact": {
+                "contest": -0.1893,
+                "territory": -0.0133,
+                "chance": 0.0,
+                "finish": -0.0005,
+                "context": 0.0
+              },
+              "total_impact": 0.2031
+            },
+            {
+              "name": "Ollie Wines",
+              "phase_impact": {
+                "contest": -0.156,
+                "territory": -0.0129,
+                "chance": 0.0,
+                "finish": -0.0005,
+                "context": 0.0
+              },
+              "total_impact": 0.1694
+            }
+          ]
+        }
+      },
+      "result": null
+    },
+    {
+      "mid": 7007,
+      "home_team": "West Coast",
+      "away_team": "Gold Coast",
+      "venue": "Optus Stadium",
+      "prediction": {
+        "home_win_prob": 0.05,
+        "away_win_prob": 0.95,
+        "predicted_winner": "Gold Coast",
+        "confidence": "high",
+        "margin_pts": -44.7,
+        "sigma_pts": 53.0,
+        "phase_scores": [
+          {
+            "phase": "contest",
+            "label": "Contest",
+            "score": -0.9917,
+            "home_advantage": false
+          },
+          {
+            "phase": "territory",
+            "label": "Territory",
+            "score": -3.8395,
+            "home_advantage": false
+          },
+          {
+            "phase": "chance",
+            "label": "Chance Creation",
+            "score": 0.4769,
+            "home_advantage": true
+          },
+          {
+            "phase": "finish",
+            "label": "Finishing",
+            "score": 1.1333,
+            "home_advantage": true
+          },
+          {
+            "phase": "context",
+            "label": "Context / Form",
+            "score": 0.0,
+            "home_advantage": false
+          }
+        ],
+        "players": {
+          "home": [
+            {
+              "name": "Jack Graham",
+              "phase_impact": {
+                "contest": 0.5496,
+                "territory": 0.4807,
+                "chance": 0.0,
+                "finish": 0.0107,
+                "context": 0.0
+              },
+              "total_impact": 1.041
+            },
+            {
+              "name": "Liam Baker",
+              "phase_impact": {
+                "contest": 0.4253,
+                "territory": 0.5255,
+                "chance": 0.0,
+                "finish": 0.0107,
+                "context": 0.0
+              },
+              "total_impact": 0.9615
+            },
+            {
+              "name": "Tom Cole",
+              "phase_impact": {
+                "contest": 0.3618,
+                "territory": 0.4429,
+                "chance": 0.0,
+                "finish": 0.0107,
+                "context": 0.0
+              },
+              "total_impact": 0.8154
+            },
+            {
+              "name": "Tom Gross",
+              "phase_impact": {
+                "contest": 0.3372,
+                "territory": 0.4258,
+                "chance": 0.0,
+                "finish": 0.0107,
+                "context": 0.0
+              },
+              "total_impact": 0.7738
+            },
+            {
+              "name": "Brandon Starcevich",
+              "phase_impact": {
+                "contest": 0.2906,
+                "territory": 0.3338,
+                "chance": 0.0,
+                "finish": 0.0107,
+                "context": 0.0
+              },
+              "total_impact": 0.6351
             }
           ],
           "away": [
             {
               "name": "Matt Rowell",
               "phase_impact": {
-                "accumulation": -0.1226,
-                "territory": -0.0132,
-                "chance": -0.0408,
-                "conversion": -0.0081,
-                "momentum": 0.0
+                "contest": -0.4339,
+                "territory": -0.3955,
+                "chance": 0.0,
+                "finish": -0.0107,
+                "context": 0.0
               },
-              "total_impact": 0.1847
+              "total_impact": 0.8402
             },
             {
-              "name": "Noah Anderson",
+              "name": "Daniel Rioli",
               "phase_impact": {
-                "accumulation": -0.1047,
-                "territory": -0.0131,
-                "chance": -0.0462,
-                "conversion": -0.0077,
-                "momentum": 0.0
+                "contest": -0.3619,
+                "territory": -0.3864,
+                "chance": 0.0,
+                "finish": -0.0107,
+                "context": 0.0
               },
-              "total_impact": 0.1717
+              "total_impact": 0.759
             },
             {
-              "name": "Christian Petracca",
+              "name": "Bailey Humphrey",
               "phase_impact": {
-                "accumulation": -0.0978,
-                "territory": -0.0119,
-                "chance": -0.0522,
-                "conversion": -0.0069,
-                "momentum": 0.0
+                "contest": -0.3746,
+                "territory": -0.314,
+                "chance": 0.0,
+                "finish": -0.0107,
+                "context": 0.0
               },
-              "total_impact": 0.1688
+              "total_impact": 0.6993
             },
             {
-              "name": "Touk Miller",
+              "name": "Sam Clohesy",
               "phase_impact": {
-                "accumulation": -0.0891,
-                "territory": -0.0116,
-                "chance": -0.0425,
-                "conversion": -0.0069,
-                "momentum": 0.0
+                "contest": -0.3088,
+                "territory": -0.3407,
+                "chance": 0.0,
+                "finish": -0.0107,
+                "context": 0.0
               },
-              "total_impact": 0.1502
+              "total_impact": 0.6602
             },
             {
-              "name": "John Noble",
+              "name": "Lachlan Gulbin",
               "phase_impact": {
-                "accumulation": -0.0804,
-                "territory": -0.0078,
-                "chance": -0.0278,
-                "conversion": -0.0068,
-                "momentum": 0.0
+                "contest": -0.277,
+                "territory": -0.2113,
+                "chance": 0.0,
+                "finish": -0.0107,
+                "context": 0.0
               },
-              "total_impact": 0.1228
+              "total_impact": 0.499
             }
           ]
         }
@@ -332,814 +1310,162 @@
       "result": null
     },
     {
-      "mid": 6153,
+      "mid": 7008,
       "home_team": "Melbourne",
       "away_team": "Essendon",
       "venue": "MCG",
       "prediction": {
-        "home_win_prob": 0.755,
-        "away_win_prob": 0.245,
+        "home_win_prob": 0.802,
+        "away_win_prob": 0.198,
         "predicted_winner": "Melbourne",
         "confidence": "high",
-        "margin_pts": 18.4,
-        "sigma_pts": 30.9,
+        "margin_pts": 25.2,
+        "sigma_pts": 32.5,
         "phase_scores": [
           {
-            "phase": "accumulation",
-            "label": "Accumulation",
-            "score": -0.5371,
-            "home_advantage": false
+            "phase": "contest",
+            "label": "Contest",
+            "score": 0.4814,
+            "home_advantage": true
           },
           {
             "phase": "territory",
             "label": "Territory",
-            "score": 0.3153,
+            "score": 0.3823,
             "home_advantage": true
           },
           {
             "phase": "chance",
             "label": "Chance Creation",
-            "score": 0.1316,
+            "score": 0.4769,
             "home_advantage": true
           },
           {
-            "phase": "conversion",
-            "label": "Conversion",
-            "score": 1.5273,
+            "phase": "finish",
+            "label": "Finishing",
+            "score": 0.7841,
             "home_advantage": true
           },
           {
-            "phase": "momentum",
-            "label": "Momentum",
-            "score": -0.6908,
+            "phase": "context",
+            "label": "Context / Form",
+            "score": 0.0,
             "home_advantage": false
           }
         ],
         "players": {
           "home": [
             {
-              "name": "Max Gawn",
-              "phase_impact": {
-                "accumulation": 0.1549,
-                "territory": 0.0252,
-                "chance": 0.0309,
-                "conversion": 0.0146,
-                "momentum": 0.0
-              },
-              "total_impact": 0.2256
-            },
-            {
-              "name": "Jack Steele",
-              "phase_impact": {
-                "accumulation": 0.1447,
-                "territory": 0.0195,
-                "chance": 0.0278,
-                "conversion": 0.017,
-                "momentum": 0.0
-              },
-              "total_impact": 0.209
-            },
-            {
               "name": "Jake Bowey",
               "phase_impact": {
-                "accumulation": 0.0942,
-                "territory": 0.044,
-                "chance": 0.0176,
-                "conversion": 0.0155,
-                "momentum": 0.0
+                "contest": 0.0251,
+                "territory": 0.004,
+                "chance": 0.0,
+                "finish": 0.0457,
+                "context": 0.0
               },
-              "total_impact": 0.1713
+              "total_impact": 0.0748
             },
             {
               "name": "Trent Rivers",
               "phase_impact": {
-                "accumulation": 0.0967,
-                "territory": 0.0367,
-                "chance": 0.0209,
-                "conversion": 0.0151,
-                "momentum": 0.0
+                "contest": 0.0229,
+                "territory": 0.0052,
+                "chance": 0.0,
+                "finish": 0.0457,
+                "context": 0.0
               },
-              "total_impact": 0.1693
+              "total_impact": 0.0737
             },
             {
-              "name": "Kysaiah Pickett",
+              "name": "Xavier Lindsay",
               "phase_impact": {
-                "accumulation": 0.0856,
-                "territory": 0.0277,
-                "chance": 0.0256,
-                "conversion": 0.014,
-                "momentum": 0.0
+                "contest": 0.0157,
+                "territory": 0.0028,
+                "chance": 0.0,
+                "finish": 0.0457,
+                "context": 0.0
               },
-              "total_impact": 0.1529
+              "total_impact": 0.0642
+            },
+            {
+              "name": "Daniel Turner",
+              "phase_impact": {
+                "contest": 0.0163,
+                "territory": 0.0017,
+                "chance": 0.0,
+                "finish": 0.0457,
+                "context": 0.0
+              },
+              "total_impact": 0.0637
+            },
+            {
+              "name": "Tom Mcdonald",
+              "phase_impact": {
+                "contest": 0.0154,
+                "territory": 0.0024,
+                "chance": 0.0,
+                "finish": 0.0457,
+                "context": 0.0
+              },
+              "total_impact": 0.0636
             }
           ],
           "away": [
             {
-              "name": "Sam Durham",
+              "name": "Mason Redman",
               "phase_impact": {
-                "accumulation": -0.1365,
-                "territory": -0.0236,
-                "chance": -0.0272,
-                "conversion": -0.014,
-                "momentum": 0.0
+                "contest": -0.0266,
+                "territory": -0.0056,
+                "chance": 0.0,
+                "finish": -0.0457,
+                "context": 0.0
               },
-              "total_impact": 0.2014
-            },
-            {
-              "name": "Darcy Parish",
-              "phase_impact": {
-                "accumulation": -0.1317,
-                "territory": -0.0232,
-                "chance": -0.0294,
-                "conversion": -0.0161,
-                "momentum": 0.0
-              },
-              "total_impact": 0.2003
+              "total_impact": 0.0779
             },
             {
               "name": "Jye Caldwell",
               "phase_impact": {
-                "accumulation": -0.1293,
-                "territory": -0.0216,
-                "chance": -0.0262,
-                "conversion": -0.016,
-                "momentum": 0.0
+                "contest": -0.0249,
+                "territory": -0.0034,
+                "chance": 0.0,
+                "finish": -0.0457,
+                "context": 0.0
               },
-              "total_impact": 0.1931
+              "total_impact": 0.074
             },
             {
-              "name": "Zachary Merrett",
+              "name": "Andrew Mcgrath",
               "phase_impact": {
-                "accumulation": -0.1019,
-                "territory": -0.0315,
-                "chance": -0.038,
-                "conversion": -0.008,
-                "momentum": 0.0
+                "contest": -0.0234,
+                "territory": -0.0031,
+                "chance": 0.0,
+                "finish": -0.0457,
+                "context": 0.0
               },
-              "total_impact": 0.1794
+              "total_impact": 0.0722
             },
             {
-              "name": "Archie Roberts",
+              "name": "Will Setterfield",
               "phase_impact": {
-                "accumulation": -0.0848,
-                "territory": -0.0485,
-                "chance": -0.0184,
-                "conversion": -0.0173,
-                "momentum": 0.0
+                "contest": -0.0223,
+                "territory": -0.0021,
+                "chance": 0.0,
+                "finish": -0.0457,
+                "context": 0.0
               },
-              "total_impact": 0.169
-            }
-          ]
-        }
-      },
-      "result": null
-    },
-    {
-      "mid": 6154,
-      "home_team": "North Melbourne",
-      "away_team": "West Coast",
-      "venue": "Optus Stadium",
-      "prediction": {
-        "home_win_prob": 0.755,
-        "away_win_prob": 0.245,
-        "predicted_winner": "North Melbourne",
-        "confidence": "high",
-        "margin_pts": 18.7,
-        "sigma_pts": 31.2,
-        "phase_scores": [
-          {
-            "phase": "accumulation",
-            "label": "Accumulation",
-            "score": -0.2361,
-            "home_advantage": false
-          },
-          {
-            "phase": "territory",
-            "label": "Territory",
-            "score": 0.0926,
-            "home_advantage": true
-          },
-          {
-            "phase": "chance",
-            "label": "Chance Creation",
-            "score": 0.6677,
-            "home_advantage": true
-          },
-          {
-            "phase": "conversion",
-            "label": "Conversion",
-            "score": 1.265,
-            "home_advantage": true
-          },
-          {
-            "phase": "momentum",
-            "label": "Momentum",
-            "score": -0.7677,
-            "home_advantage": false
-          }
-        ],
-        "players": {
-          "home": [
-            {
-              "name": "Tristan Xerri",
-              "phase_impact": {
-                "accumulation": 0.1252,
-                "territory": 0.0109,
-                "chance": 0.0207,
-                "conversion": 0.0091,
-                "momentum": 0.0
-              },
-              "total_impact": 0.1659
+              "total_impact": 0.0701
             },
             {
-              "name": "Luke D-uniacke",
+              "name": "Kyle Langford",
               "phase_impact": {
-                "accumulation": 0.107,
-                "territory": 0.0215,
-                "chance": 0.0283,
-                "conversion": 0.0051,
-                "momentum": 0.0
+                "contest": -0.017,
+                "territory": -0.0027,
+                "chance": 0.0,
+                "finish": -0.0457,
+                "context": 0.0
               },
-              "total_impact": 0.1619
-            },
-            {
-              "name": "Harry Sheezel",
-              "phase_impact": {
-                "accumulation": 0.0981,
-                "territory": 0.0193,
-                "chance": 0.0256,
-                "conversion": 0.0127,
-                "momentum": 0.0
-              },
-              "total_impact": 0.1558
-            },
-            {
-              "name": "Luke Parker",
-              "phase_impact": {
-                "accumulation": 0.089,
-                "territory": 0.0189,
-                "chance": 0.0199,
-                "conversion": 0.0105,
-                "momentum": 0.0
-              },
-              "total_impact": 0.1384
-            },
-            {
-              "name": "Finn O'sullivan",
-              "phase_impact": {
-                "accumulation": 0.0815,
-                "territory": 0.0157,
-                "chance": 0.0239,
-                "conversion": 0.0031,
-                "momentum": 0.0
-              },
-              "total_impact": 0.1241
-            }
-          ],
-          "away": [
-            {
-              "name": "Elliot Yeo",
-              "phase_impact": {
-                "accumulation": -0.1168,
-                "territory": -0.0177,
-                "chance": -0.025,
-                "conversion": -0.0105,
-                "momentum": 0.0
-              },
-              "total_impact": 0.17
-            },
-            {
-              "name": "Tim Kelly",
-              "phase_impact": {
-                "accumulation": -0.1003,
-                "territory": -0.0176,
-                "chance": -0.0272,
-                "conversion": -0.0095,
-                "momentum": 0.0
-              },
-              "total_impact": 0.1546
-            },
-            {
-              "name": "Harley Reid",
-              "phase_impact": {
-                "accumulation": -0.0922,
-                "territory": -0.0158,
-                "chance": -0.0239,
-                "conversion": -0.0097,
-                "momentum": 0.0
-              },
-              "total_impact": 0.1417
-            },
-            {
-              "name": "Tom Mccarthy",
-              "phase_impact": {
-                "accumulation": -0.0748,
-                "territory": -0.023,
-                "chance": -0.0197,
-                "conversion": -0.0099,
-                "momentum": 0.0
-              },
-              "total_impact": 0.1274
-            },
-            {
-              "name": "Liam Baker",
-              "phase_impact": {
-                "accumulation": -0.0796,
-                "territory": -0.0153,
-                "chance": -0.0198,
-                "conversion": -0.0097,
-                "momentum": 0.0
-              },
-              "total_impact": 0.1245
-            }
-          ]
-        }
-      },
-      "result": null
-    },
-    {
-      "mid": 6155,
-      "home_team": "Port Adelaide",
-      "away_team": "Sydney",
-      "venue": "Adelaide Oval",
-      "prediction": {
-        "home_win_prob": 0.129,
-        "away_win_prob": 0.871,
-        "predicted_winner": "Sydney",
-        "confidence": "high",
-        "margin_pts": -24.4,
-        "sigma_pts": 37.7,
-        "phase_scores": [
-          {
-            "phase": "accumulation",
-            "label": "Accumulation",
-            "score": 0.7857,
-            "home_advantage": true
-          },
-          {
-            "phase": "territory",
-            "label": "Territory",
-            "score": 0.6705,
-            "home_advantage": true
-          },
-          {
-            "phase": "chance",
-            "label": "Chance Creation",
-            "score": -0.7472,
-            "home_advantage": false
-          },
-          {
-            "phase": "conversion",
-            "label": "Conversion",
-            "score": -0.9572,
-            "home_advantage": false
-          },
-          {
-            "phase": "momentum",
-            "label": "Momentum",
-            "score": -2.4008,
-            "home_advantage": false
-          }
-        ],
-        "players": {
-          "home": [
-            {
-              "name": "Zak Butters",
-              "phase_impact": {
-                "accumulation": 0.1245,
-                "territory": 0.0793,
-                "chance": 0.0201,
-                "conversion": 0.02,
-                "momentum": 0.0
-              },
-              "total_impact": 0.2439
-            },
-            {
-              "name": "Jason H-francis",
-              "phase_impact": {
-                "accumulation": 0.0853,
-                "territory": 0.0589,
-                "chance": 0.0195,
-                "conversion": 0.0074,
-                "momentum": 0.0
-              },
-              "total_impact": 0.1712
-            },
-            {
-              "name": "Willem Drew",
-              "phase_impact": {
-                "accumulation": 0.0885,
-                "territory": 0.0431,
-                "chance": 0.0115,
-                "conversion": 0.0145,
-                "momentum": 0.0
-              },
-              "total_impact": 0.1576
-            },
-            {
-              "name": "Kane Farrell",
-              "phase_impact": {
-                "accumulation": 0.0841,
-                "territory": 0.0483,
-                "chance": 0.0102,
-                "conversion": 0.015,
-                "momentum": 0.0
-              },
-              "total_impact": 0.1576
-            },
-            {
-              "name": "Jase Burgoyne",
-              "phase_impact": {
-                "accumulation": 0.0812,
-                "territory": 0.0419,
-                "chance": 0.0096,
-                "conversion": 0.0139,
-                "momentum": 0.0
-              },
-              "total_impact": 0.1465
-            }
-          ],
-          "away": [
-            {
-              "name": "Isaac Heeney",
-              "phase_impact": {
-                "accumulation": -0.1023,
-                "territory": -0.0498,
-                "chance": -0.0181,
-                "conversion": -0.0134,
-                "momentum": 0.0
-              },
-              "total_impact": 0.1837
-            },
-            {
-              "name": "Nick Blakey",
-              "phase_impact": {
-                "accumulation": -0.0826,
-                "territory": -0.0553,
-                "chance": -0.0137,
-                "conversion": -0.012,
-                "momentum": 0.0
-              },
-              "total_impact": 0.1637
-            },
-            {
-              "name": "Chad Warner",
-              "phase_impact": {
-                "accumulation": -0.0761,
-                "territory": -0.0613,
-                "chance": -0.0127,
-                "conversion": -0.0114,
-                "momentum": 0.0
-              },
-              "total_impact": 0.1615
-            },
-            {
-              "name": "Justin Mcinerney",
-              "phase_impact": {
-                "accumulation": -0.0805,
-                "territory": -0.0469,
-                "chance": -0.0177,
-                "conversion": -0.0122,
-                "momentum": 0.0
-              },
-              "total_impact": 0.1574
-            },
-            {
-              "name": "Brodie Grundy",
-              "phase_impact": {
-                "accumulation": -0.0954,
-                "territory": -0.0274,
-                "chance": -0.017,
-                "conversion": -0.0117,
-                "momentum": 0.0
-              },
-              "total_impact": 0.1514
-            }
-          ]
-        }
-      },
-      "result": null
-    },
-    {
-      "mid": 6156,
-      "home_team": "Richmond",
-      "away_team": "Brisbane Lions",
-      "venue": "Ninja Stadium",
-      "prediction": {
-        "home_win_prob": 0.086,
-        "away_win_prob": 0.914,
-        "predicted_winner": "Brisbane Lions",
-        "confidence": "high",
-        "margin_pts": -40.7,
-        "sigma_pts": 39.2,
-        "phase_scores": [
-          {
-            "phase": "accumulation",
-            "label": "Accumulation",
-            "score": 0.7503,
-            "home_advantage": true
-          },
-          {
-            "phase": "territory",
-            "label": "Territory",
-            "score": 0.5816,
-            "home_advantage": true
-          },
-          {
-            "phase": "chance",
-            "label": "Chance Creation",
-            "score": -2.0927,
-            "home_advantage": false
-          },
-          {
-            "phase": "conversion",
-            "label": "Conversion",
-            "score": -1.7574,
-            "home_advantage": false
-          },
-          {
-            "phase": "momentum",
-            "label": "Momentum",
-            "score": -2.1681,
-            "home_advantage": false
-          }
-        ],
-        "players": {
-          "home": [
-            {
-              "name": "Tim Taranto",
-              "phase_impact": {
-                "accumulation": 0.1014,
-                "territory": 0.0342,
-                "chance": 0.1152,
-                "conversion": 0.0141,
-                "momentum": 0.0
-              },
-              "total_impact": 0.2649
-            },
-            {
-              "name": "Jacob Hopper",
-              "phase_impact": {
-                "accumulation": 0.1022,
-                "territory": 0.0341,
-                "chance": 0.1127,
-                "conversion": 0.0135,
-                "momentum": 0.0
-              },
-              "total_impact": 0.2624
-            },
-            {
-              "name": "Jack Ross",
-              "phase_impact": {
-                "accumulation": 0.0852,
-                "territory": 0.0352,
-                "chance": 0.1203,
-                "conversion": 0.0132,
-                "momentum": 0.0
-              },
-              "total_impact": 0.2539
-            },
-            {
-              "name": "Tom Lynch",
-              "phase_impact": {
-                "accumulation": 0.0456,
-                "territory": 0.0174,
-                "chance": 0.1429,
-                "conversion": 0.0071,
-                "momentum": 0.0
-              },
-              "total_impact": 0.213
-            },
-            {
-              "name": "Seth Campbell",
-              "phase_impact": {
-                "accumulation": 0.0495,
-                "territory": 0.0296,
-                "chance": 0.1216,
-                "conversion": 0.0086,
-                "momentum": 0.0
-              },
-              "total_impact": 0.2093
-            }
-          ],
-          "away": [
-            {
-              "name": "Hugh Mccluggage",
-              "phase_impact": {
-                "accumulation": -0.0824,
-                "territory": -0.0369,
-                "chance": -0.113,
-                "conversion": -0.0104,
-                "momentum": 0.0
-              },
-              "total_impact": 0.2428
-            },
-            {
-              "name": "Lachie Neale",
-              "phase_impact": {
-                "accumulation": -0.0928,
-                "territory": -0.0351,
-                "chance": -0.1026,
-                "conversion": -0.0118,
-                "momentum": 0.0
-              },
-              "total_impact": 0.2423
-            },
-            {
-              "name": "Zac Bailey",
-              "phase_impact": {
-                "accumulation": -0.0623,
-                "territory": -0.0303,
-                "chance": -0.1346,
-                "conversion": -0.0095,
-                "momentum": 0.0
-              },
-              "total_impact": 0.2367
-            },
-            {
-              "name": "Josh Dunkley",
-              "phase_impact": {
-                "accumulation": -0.0729,
-                "territory": -0.0227,
-                "chance": -0.0811,
-                "conversion": -0.0113,
-                "momentum": 0.0
-              },
-              "total_impact": 0.188
-            },
-            {
-              "name": "Will Ashcroft",
-              "phase_impact": {
-                "accumulation": -0.0661,
-                "territory": -0.0355,
-                "chance": -0.0716,
-                "conversion": -0.0113,
-                "momentum": 0.0
-              },
-              "total_impact": 0.1846
-            }
-          ]
-        }
-      },
-      "result": null
-    },
-    {
-      "mid": 6157,
-      "home_team": "St Kilda",
-      "away_team": "Greater Western Sydney",
-      "venue": "Marvel Stadium",
-      "prediction": {
-        "home_win_prob": 0.51,
-        "away_win_prob": 0.49,
-        "predicted_winner": "St Kilda",
-        "confidence": "low",
-        "margin_pts": 5.4,
-        "sigma_pts": 32.2,
-        "phase_scores": [
-          {
-            "phase": "accumulation",
-            "label": "Accumulation",
-            "score": -0.1412,
-            "home_advantage": false
-          },
-          {
-            "phase": "territory",
-            "label": "Territory",
-            "score": 0.353,
-            "home_advantage": true
-          },
-          {
-            "phase": "chance",
-            "label": "Chance Creation",
-            "score": -0.0345,
-            "home_advantage": false
-          },
-          {
-            "phase": "conversion",
-            "label": "Conversion",
-            "score": 0.3765,
-            "home_advantage": true
-          },
-          {
-            "phase": "momentum",
-            "label": "Momentum",
-            "score": -0.8637,
-            "home_advantage": false
-          }
-        ],
-        "players": {
-          "home": [
-            {
-              "name": "Jack Sinclair",
-              "phase_impact": {
-                "accumulation": 0.0421,
-                "territory": 0.0453,
-                "chance": 0.0199,
-                "conversion": 0.0008,
-                "momentum": 0.0
-              },
-              "total_impact": 0.1081
-            },
-            {
-              "name": "Marcus Windhager",
-              "phase_impact": {
-                "accumulation": 0.0438,
-                "territory": 0.0409,
-                "chance": 0.0205,
-                "conversion": 0.0008,
-                "momentum": 0.0
-              },
-              "total_impact": 0.1059
-            },
-            {
-              "name": "Max Hall",
-              "phase_impact": {
-                "accumulation": 0.0343,
-                "territory": 0.0348,
-                "chance": 0.0261,
-                "conversion": 0.0006,
-                "momentum": 0.0
-              },
-              "total_impact": 0.0958
-            },
-            {
-              "name": "Sam Flanders",
-              "phase_impact": {
-                "accumulation": 0.0399,
-                "territory": 0.0335,
-                "chance": 0.0192,
-                "conversion": 0.0007,
-                "momentum": 0.0
-              },
-              "total_impact": 0.0934
-            },
-            {
-              "name": "Rowan Marshall",
-              "phase_impact": {
-                "accumulation": 0.0385,
-                "territory": 0.0285,
-                "chance": 0.0243,
-                "conversion": 0.0006,
-                "momentum": 0.0
-              },
-              "total_impact": 0.0919
-            }
-          ],
-          "away": [
-            {
-              "name": "Finn Callaghan",
-              "phase_impact": {
-                "accumulation": -0.0557,
-                "territory": -0.0507,
-                "chance": -0.025,
-                "conversion": -0.0009,
-                "momentum": 0.0
-              },
-              "total_impact": 0.1324
-            },
-            {
-              "name": "Clayton Oliver",
-              "phase_impact": {
-                "accumulation": -0.0571,
-                "territory": -0.0328,
-                "chance": -0.0243,
-                "conversion": -0.0009,
-                "momentum": 0.0
-              },
-              "total_impact": 0.115
-            },
-            {
-              "name": "Lachlan Ash",
-              "phase_impact": {
-                "accumulation": -0.0348,
-                "territory": -0.0482,
-                "chance": -0.0233,
-                "conversion": -0.0004,
-                "momentum": 0.0
-              },
-              "total_impact": 0.1068
-            },
-            {
-              "name": "Lachie Whitfield",
-              "phase_impact": {
-                "accumulation": -0.0421,
-                "territory": -0.0403,
-                "chance": -0.0189,
-                "conversion": -0.0009,
-                "momentum": 0.0
-              },
-              "total_impact": 0.1023
-            },
-            {
-              "name": "Toby Greene",
-              "phase_impact": {
-                "accumulation": -0.0376,
-                "territory": -0.0359,
-                "chance": -0.0236,
-                "conversion": -0.0007,
-                "momentum": 0.0
-              },
-              "total_impact": 0.0978
+              "total_impact": 0.0653
             }
           ]
         }
@@ -1148,9 +1474,9 @@
     }
   ],
   "summary": {
-    "total": 7,
-    "home_wins": 4,
-    "away_wins": 3,
-    "avg_confidence": 72.2
+    "total": 9,
+    "home_wins": 2,
+    "away_wins": 7,
+    "avg_confidence": 77.8
   }
 }

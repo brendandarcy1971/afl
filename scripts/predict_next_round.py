@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Predict next round of AFL matches using fixtures from data/raw/2026_fixture_adjusted.json
+Predict next round of AFL matches using the active fixture source.
 
 Usage:
     python3 scripts/predict_next_round.py --round "Opening Round"
@@ -18,14 +18,16 @@ sys.path.append(str(project_root))
 
 from scripts.utils.simple_prediction_pipeline import SimplePredictionPipeline
 from config.settings import Settings
+from scripts.fixture_paths import resolve_fixture_path, resolve_fixture_year
 
 
-FIXTURE_PATH = project_root / "data" / "raw" / "2026_fixture_adjusted.json"
+FIXTURE_PATH = resolve_fixture_path()
+CURRENT_YEAR = resolve_fixture_year()
 
 
 def load_round_from_fixture(round_name: str) -> dict:
     """
-    Load matches for a given RoundName from 2026_fixture_adjusted.json.
+    Load matches for a given RoundName from the active fixture source.
 
     Returns a dict with keys: round_name, rid, matches (list of match dicts).
     """
@@ -47,7 +49,7 @@ def load_round_from_fixture(round_name: str) -> dict:
 
 def predict_round(fixture_data, save_results=True):
     """
-    Predict matches for a round using fixture data loaded from 2026_fixture_adjusted.json.
+    Predict matches for a round using fixture data loaded from the active fixture source.
 
     Args:
         fixture_data: Dict with round_name, rid, matches
@@ -60,7 +62,7 @@ def predict_round(fixture_data, save_results=True):
     matches = [(m['HomeTeam'], m['AwayTeam'], m['Location']) for m in matches_raw]
 
     print(f"\n{'='*80}")
-    print(f"🏈 AFL 2026 - {round_name}")
+    print(f"🏈 AFL {CURRENT_YEAR} - {round_name}")
     print(f"{'='*80}")
     print(f"RID: {rid}")
     print(f"Number of Matches: {len(matches)}")
@@ -116,10 +118,10 @@ def predict_round(fixture_data, save_results=True):
     # Save if requested
     if save_results:
         slug = round_name.lower().replace(' ', '_')
-        filename = f"2026_{slug}_predictions.csv"
+        filename = f"{CURRENT_YEAR}_{slug}_predictions.csv"
         pipeline.save_predictions(predictions, filename)
 
-        report_path = pipeline.save_report_to_file(report, f"2026_{slug}_report")
+        report_path = pipeline.save_report_to_file(report, f"{CURRENT_YEAR}_{slug}_report")
 
         print(f"\n✅ Results saved:")
         print(f"   - Predictions: {filename}")
@@ -131,7 +133,7 @@ def predict_round(fixture_data, save_results=True):
 def main():
     """Main entry point with command line arguments."""
     parser = argparse.ArgumentParser(
-        description="Predict an AFL 2026 round from data/raw/2026_fixture_adjusted.json",
+        description="Predict an AFL round from the active fixture source",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:

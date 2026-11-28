@@ -8,6 +8,7 @@ Usage:
     python3 scripts/generate_phase_web_data.py --season 2026
 """
 
+import os
 import sys
 import json
 import joblib
@@ -23,6 +24,7 @@ sys.path.append(str(Path(__file__).parent.parent))
 
 from config import Settings
 from config.columns import PHASE_FEATURES
+from scripts.fixture_paths import resolve_fixture_path, resolve_fixture_year, resolve_public_data_path
 from src.models.phase_nn import PhaseNN
 from src.utils.data_loaders import DataLoader
 from src.utils.feature_preparation import FeaturePreparator
@@ -74,6 +76,7 @@ class PhaseWebDataGenerator:
 
     def __init__(self):
         self.settings = Settings()
+        self.quiet = os.environ.get('AFL_QUIET', '').lower() in {'1', 'true', 'yes', 'on'}
         self.v2_dir = self.settings.PHASE_MODEL_DIR
         self.model: Optional[PhaseNN] = None
         self.calibrator = None
@@ -109,8 +112,9 @@ class PhaseWebDataGenerator:
         calib_path = self.v2_dir / f"calibrator_{self.settings.CALIBRATION_METHOD}.pkl"
         self.calibrator = joblib.load(calib_path) if calib_path.exists() else None
 
-        print(f"Loaded Phase NN: {len(self.feature_cols)} features, "
-              f"{len(self.phase_indices)} phases")
+        if not self.quiet:
+            print(f"Loaded Phase NN: {len(self.feature_cols)} features, "
+                  f"{len(self.phase_indices)} phases")
 
     def _prepare_X(self, features_df: pd.DataFrame) -> np.ndarray:
         """Run feature df through the v2 NN preprocessor (impute + scale, no binning)."""
@@ -118,11 +122,21 @@ class PhaseWebDataGenerator:
         # FEATURE_CONTINUOUS config (which tracks the logistic regression model's features).
         imputer_cols = list(self.imputer.feature_names_in_)
         df_for_imputer = features_df.reindex(columns=imputer_cols, fill_value=0.0)
-        imputed = self.imputer.transform(df_for_imputer)
-        scaled = self.scaler.transform(imputed)
-        X = pd.DataFrame(scaled, columns=imputer_cols, index=features_df.index)
-        # Reindex to match training feature order
-        X = X.reindex(columns=self.feature_cols, fill_value=0.0)
+
+        # Keep a DataFrame at the scaler boundary so sklearn sees the fitted feature names.
+        # Passing a raw ndarray here triggers the warning: "X does not have valid feature names, 
+        # but StandardScaler was fitted with feature names".
+        imputed_df = pd.DataFrame(
+            self.imputer.transform(df_for_imputer),
+            columns=imputer_cols,
+            index=features_df.index,
+        )
+        scaled_df = pd.DataFrame(
+            self.scaler.transform(imputed_df),
+            columns=imputer_cols,
+            index=features_df.index,
+        )
+        X = scaled_df.reindex(columns=self.feature_cols, fill_value=0.0)
         return X.values.astype(np.float32)
 
     def _predict_match(self, X_row: np.ndarray):
@@ -321,7 +335,7 @@ class PhaseWebDataGenerator:
         """Generate Phase NN predictions for a single round."""
         print(f"\n=== Phase NN Predictions: {round_name} ===\n")
 
-        fixture_path = self.settings.DATA_DIR / 'raw' / '2026_fixture_adjusted.json'
+        fixture_path = resolve_fixture_path()
         with open(fixture_path) as f:
             all_matches = json.load(f)
 
@@ -400,7 +414,7 @@ class PhaseWebDataGenerator:
         return {
             'rid': rid,
             'round_name': round_name,
-            'year': 2026,
+            'year': resolve_fixture_year(),
             'generated_at': datetime.now(timezone.utc).isoformat(),
             'model': 'phase_nn',
             'matches': matches_data,
@@ -415,11 +429,12 @@ class PhaseWebDataGenerator:
             },
         }
 
-    def predict_season(self, year: int = 2026) -> Dict[str, Any]:
+    def predict_season(self, year: int | None = None) -> Dict[str, Any]:
         """Generate Phase NN predictions for every round in a season."""
+        year = resolve_fixture_year(year)
         print(f"\n=== Phase NN Season {year} Predictions ===\n")
 
-        fixture_path = self.settings.DATA_DIR / 'raw' / '2026_fixture_adjusted.json'
+        fixture_path = resolve_fixture_path(year)
         with open(fixture_path) as f:
             all_matches = json.load(f)
 
@@ -454,6 +469,40 @@ class _NumpyEncoder(json.JSONEncoder):
         return super().default(obj)
 
 
+def merge_existing_phase_season_data(existing_season: Optional[Dict[str, Any]], generated_data: Dict[str, Any], target_year: int) -> tuple[Dict[str, Any], int]:
+    """Preserve only same-year frozen rounds from an existing phase-season file.
+
+    If the existing file belongs to a different season, it is treated as stale and
+    discarded so 2026 historical results cannot block the fresh 2027 season output.
+    """
+    if not isinstance(existing_season, dict):
+        return generated_data, 0
+
+    existing_year = existing_season.get('season')
+    if existing_year is not None and int(existing_year) != int(target_year):
+        print(f"  Resetting stale phase season file from season {existing_year} to {target_year}")
+        return generated_data, 0
+
+    frozen_by_round = {}
+    for round_data in existing_season.get('rounds', []):
+        round_name = round_data.get('round_name')
+        if not round_name:
+            continue
+        round_year = round_data.get('year')
+        if round_year is not None and int(round_year) != int(target_year):
+            continue
+        if any(m.get('result') is not None for m in round_data.get('matches', [])):
+            frozen_by_round[round_name] = round_data
+
+    preserved = 0
+    for i, rd in enumerate(generated_data.get('rounds', [])):
+        ex = frozen_by_round.get(rd.get('round_name'))
+        if ex:
+            generated_data['rounds'][i] = ex
+            preserved += 1
+    return generated_data, preserved
+
+
 def main():
     parser = argparse.ArgumentParser(description='Generate Phase NN web data')
     parser.add_argument('--round', default=None, help='Round name, e.g. "Round 6"')
@@ -471,7 +520,7 @@ def main():
         out = web_dir / 'phase_next_round.json'
         # Before overwriting, freeze any existing prediction for a different round
         from scripts.update_season_results import _freeze_phase
-        phase_season_path = web_dir / 'phase_season_2026.json'
+        phase_season_path = resolve_public_data_path('phase_season', resolve_fixture_year())
         if out.exists():
             try:
                 with open(out) as _f:
@@ -487,30 +536,20 @@ def main():
 
     if args.season:
         data = gen.predict_season(args.season)
-        out = web_dir / f'phase_season_{args.season}.json'
+        out = resolve_public_data_path('phase_season', args.season)
 
         # Freeze guard: any round in the existing file that already has results
         # filled in represents tips that were locked in at the time. Preserve
-        # both the predictions and the results for those rounds — never let a
-        # retrodict from the current model overwrite a historical live tip.
-        # Rounds with no results (future rounds, or unfilled played rounds) get
-        # regenerated freely.
+        # both the predictions and the results for those rounds — but only when
+        # the existing file is for the same season year. A stale historical file
+        # (e.g. 2026) must never overwrite a forward-prediction 2027 season file.
         if out.exists():
             try:
                 with open(out) as _f:
                     existing_season = json.load(_f)
-                frozen_by_round = {
-                    r['round_name']: r for r in existing_season.get('rounds', [])
-                    if any(m.get('result') is not None for m in r.get('matches', []))
-                }
-                preserved = 0
-                for i, rd in enumerate(data['rounds']):
-                    ex = frozen_by_round.get(rd['round_name'])
-                    if ex:
-                        data['rounds'][i] = ex
-                        preserved += 1
+                data, preserved = merge_existing_phase_season_data(existing_season, data, args.season)
                 if preserved:
-                    print(f"  Preserved {preserved} frozen round(s) with results from existing file")
+                    print(f"  Preserved {preserved} frozen round(s) with results from the same season")
             except Exception as e:
                 print(f"  ⚠ Could not preserve existing rounds: {e}")
 

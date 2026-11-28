@@ -4,6 +4,7 @@ Simple AFL Prediction Pipeline
 Just loads model and makes predictions - no complex analysis.
 """
 
+import os
 import sys
 from pathlib import Path
 import pandas as pd
@@ -28,11 +29,18 @@ class SimplePredictionPipeline:
         self.settings = Settings()
         self.data_loader = DataLoader(settings=self.settings)
         self.feature_engineer = TeamFeatureEngineer()
+        self.quiet = os.environ.get('AFL_QUIET', '').lower() in {'1', 'true', 'yes', 'on'}
+        self.feature_engineer.quiet = self.quiet
 
         # Validate feature configuration
         self.settings.validate_feature_config()
 
         self._load_model_and_artifacts()
+
+    def log(self, message: str) -> None:
+        """Print only when not in quiet mode."""
+        if not self.quiet:
+            print(message)
 
     def _load_model_and_artifacts(self):
         """Load trained model and all preprocessors using DataLoader."""
@@ -40,7 +48,7 @@ class SimplePredictionPipeline:
             # Load all artifacts at once
             artifacts = self.data_loader.load_model_artifacts(
                 include=['model', 'imputer', 'scaler', 'feature_bins', 'calibrator'],
-                verbose=True
+                verbose=not self.quiet
             )
 
             self.model = artifacts['model']
@@ -93,7 +101,7 @@ class SimplePredictionPipeline:
             pldf = pd.read_parquet(pldf_path)
             latest_round = pldf['rid'].max()
             target_round = latest_round + 1
-            print(f"🔍 Auto-detected latest round: {latest_round}, predicting round {target_round}")
+            self.log(f"🔍 Auto-detected latest round: {latest_round}, predicting round {target_round}")
         
         # Generate features for the matches
         # Pass round_name so the feature engineer can locate the correct future lineup CSV
@@ -120,7 +128,7 @@ class SimplePredictionPipeline:
 
         # Apply calibrator if available and enabled
         if self.calibrator is not None:
-            print("   Applying calibration...")
+            self.log("   Applying calibration...")
             # Handle 1D/2D array
             if y_proba.ndim == 1:
                 y_prob_uncalib = y_proba

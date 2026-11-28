@@ -41,6 +41,7 @@ from bs4 import BeautifulSoup
 
 sys.path.append(str(Path(__file__).parent.parent))
 from config import Settings
+from scripts.fixture_paths import resolve_fixture_path
 
 # ── constants ────────────────────────────────────────────────────────────────
 
@@ -115,6 +116,20 @@ FW_TEAM_MAP = {
 
 def our_mid_to_fw_mid(our_mid: int) -> int:
     return our_mid + FW_MID_OFFSET
+
+
+def build_match_stats_url(our_mid: int, advv: bool = False) -> str:
+    """Return the live FootyWire match stat URL used by the scraper.
+
+    The FootyWire site now requires a `mid` query parameter; the bare
+    `/ft_match_statistics` route returns 404. Keep this in one place so all
+    downstream fetches stay aligned with the live site contract.
+    """
+    fw_mid = our_mid_to_fw_mid(our_mid)
+    url = f"{FW_BASE}?mid={fw_mid}"
+    if advv:
+        url += "&advv=Y"
+    return url
 
 
 def get_soup(url: str) -> BeautifulSoup:
@@ -433,9 +448,9 @@ def scrape_match(our_mid: int, fixture_game: dict, players_dir: Path,
     # per-game fetch — suppressed for cleaner output
 
     try:
-        basic_soup = get_soup(f"{FW_BASE}?mid={fw_mid}")
+        basic_soup = get_soup(build_match_stats_url(our_mid))
         time.sleep(0.6)
-        adv_soup = get_soup(f"{FW_BASE}?mid={fw_mid}&advv=Y")
+        adv_soup = get_soup(build_match_stats_url(our_mid, advv=True))
         time.sleep(0.6)
     except Exception as e:
         print(f"  ❌ Fetch failed: {e}")
@@ -930,7 +945,7 @@ def backfill_season(year_from: int, year_to: int, players_dir: Path) -> None:
 # ── main ─────────────────────────────────────────────────────────────────────
 
 def load_fixture() -> list:
-    path = Path(__file__).parent.parent / "data" / "raw" / "2026_fixture_adjusted.json"
+    path = resolve_fixture_path()
     with open(path) as f:
         return json.load(f)
 
